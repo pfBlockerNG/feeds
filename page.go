@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	_ "embed"
 	"html/template"
 	"io"
@@ -23,7 +24,7 @@ type row struct {
 }
 
 // Rows are the group's feeds, each followed by its alternates. As on pfBlockerNG's Feeds page, an alternate has the name
-// and the website of its feed, and its state and notes unless it has its own. A discontinued group has no other feeds.
+// and the website of its feed, and its state, notes and links unless it has its own. A discontinued group has no other feeds.
 func (g Group) Rows() (rows []row) {
 	for _, feed := range g.Feeds {
 		if g.Status == "discontinued" {
@@ -38,6 +39,8 @@ func (g Group) Rows() (rows []row) {
 			if alt.Info == nil {
 				alt.Info = feed.Info
 			}
+			alt.Contact, alt.Delist = cmp.Or(alt.Contact, feed.Contact), cmp.Or(alt.Delist, feed.Delist)
+			alt.Donate, alt.Register = cmp.Or(alt.Donate, feed.Donate), cmp.Or(alt.Register, feed.Register)
 			rows = append(rows, row{alt, true})
 		}
 	}
