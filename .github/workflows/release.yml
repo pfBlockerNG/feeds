@@ -64,7 +64,6 @@ jobs:
       - name: Sign the bundle
         env:
           FEEDS_SIGNING_KEY: ${{ secrets.FEEDS_SIGNING_KEY }}
-          FEEDS_SIGNING_PASSWORD: ${{ secrets.FEEDS_SIGNING_PASSWORD }}
         run: ./sign.sh signing-key.pub.pem bundle.json feeds.bundle
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

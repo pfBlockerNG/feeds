@@ -204,22 +204,8 @@ func keyPair(t *testing.T) (private, public []byte) {
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: publicDER})
 }
 
-const testPassword = "a test's p@ss word"
-
-// locked is the private key under testPassword, as the owner creates it.
-func locked(t *testing.T, private []byte) []byte {
-	t.Helper()
-	cmd := exec.Command("openssl", "pkcs8", "-topk8", "-v2", "aes-256-cbc", "-passout", "env:PASSWORD")
-	cmd.Env, cmd.Stdin = append(os.Environ(), "PASSWORD="+testPassword), bytes.NewReader(private)
-	out, err := cmd.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return out
-}
-
 // bundled runs what a release runs: build this checkout, then sign the result.
-func bundled(t *testing.T, private, public []byte, password string) (file []byte, err error) {
+func bundled(t *testing.T, private, public []byte) (file []byte, err error) {
 	t.Helper()
 	dir := t.TempDir()
 	var payload bytes.Buffer
@@ -231,7 +217,7 @@ func bundled(t *testing.T, private, public []byte, password string) (file []byte
 		t.Fatal("cannot write the files")
 	}
 	cmd := exec.Command("./sign.sh", key, in, out)
-	cmd.Env = append(os.Environ(), "FEEDS_SIGNING_KEY="+string(private), "FEEDS_SIGNING_PASSWORD="+password)
+	cmd.Env = append(os.Environ(), "FEEDS_SIGNING_KEY="+string(private))
 	if text, err := cmd.CombinedOutput(); err != nil {
 		if _, stat := os.Stat(out); stat == nil {
 			t.Error("a failed signing left a bundle")
@@ -243,7 +229,7 @@ func bundled(t *testing.T, private, public []byte, password string) (file []byte
 
 func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 	private, public := keyPair(t)
-	file, err := bundled(t, locked(t, private), public, testPassword)
+	file, err := bundled(t, private, public)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -287,16 +273,11 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 }
 
 func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
-	private, public := keyPair(t)
+	_, public := keyPair(t)
 	other, _ := keyPair(t)
-	for name, key := range map[string][]byte{"another key": locked(t, other), "no key": nil, "no PEM": []byte("x"), "an unprotected key": private} {
-		if _, err := bundled(t, key, public, testPassword); err == nil {
+	for name, private := range map[string][]byte{"another key": other, "no key": nil, "no PEM": []byte("x")} {
+		if _, err := bundled(t, private, public); err == nil {
 			t.Errorf("signed with %s", name)
-		}
-	}
-	for _, password := range []string{"", "wrong"} {
-		if _, err := bundled(t, locked(t, private), public, password); err == nil {
-			t.Errorf("signed with the password %q", password)
 		}
 	}
 }

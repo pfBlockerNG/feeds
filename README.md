@@ -44,7 +44,7 @@ The version is `v<YYYY-MM-DD>.<N>.<commit>`: the UTC date, the day's number from
 
 ## Signing key
 
-The private key and its password are the secrets `FEEDS_SIGNING_KEY` and `FEEDS_SIGNING_PASSWORD` of the `signing` environment. The key is used for nothing else. If it leaks or is lost, create a new pair, replace both secrets and `signing-key.pub.pem`, and release a pfBlockerNG version with the new public key. Until a firewall has that version, it refuses the new bundles and keeps the last one it accepted. Until then, it also accepts a bundle signed with the old key.
+The private key is the secret `FEEDS_SIGNING_KEY` of the `signing` environment and is used for nothing else. If it leaks or is lost, create a new pair, replace the secret and `signing-key.pub.pem`, and release a pfBlockerNG version with the new public key. Until a firewall has that version, it refuses the new bundles and keeps the last one it accepted. Until then, it also accepts a bundle signed with the old key.
 
 ## License
 
