@@ -1,13 +1,14 @@
 #!/bin/sh
 # Writes the hosts that feeds.json changed since the commit or tag $1 to the job's summary, each one also as a warning.
 set -eu
+since=$(git rev-parse --verify --end-of-options "${1:?}^{commit}")
 old=$(mktemp)
 trap 'rm -f "$old"' EXIT
-if ! git cat-file -e "$1:feeds.json" 2>/dev/null; then
-	echo "No feeds.json in $1 to compare with." >>"$GITHUB_STEP_SUMMARY"
-	exit 0
+if [ -z "$(git ls-tree "$since" feeds.json)" ]; then
+	echo '{}' >"$old" # the change that adds the catalog: every feed is new
+else
+	git show "$since:feeds.json" >"$old"
 fi
-git show "$1:feeds.json" >"$old"
 changes=$(go run . changes "$old" feeds.json)
 {
 	echo "### Changed hosts since $1"

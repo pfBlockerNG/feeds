@@ -1133,7 +1133,7 @@
 			"feeds": [
 				{
 					"feed":		"Internic",
-					"Internic6":	"https://www.internic.net/",
+					"website":	"https://www.internic.net/",
 					"url":		"https://www.internic.net/domain/named.root",
 					"header":	"Resolver6"
 				}
@@ -1331,7 +1331,7 @@
 					"header":	"EasyList_Chinese"
 				},
 				{
-					"Feed":		"EasyList CJX Annoyance List",
+					"feed":		"EasyList CJX Annoyance List",
 					"website":	"https://easylist.to/",
 					"url":		"https://raw.githubusercontent.com/cjx82630/cjxlist/master/cjx-annoyance.txt",
 					"header":	"EasyList_CJX"

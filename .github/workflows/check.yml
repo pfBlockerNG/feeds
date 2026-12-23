@@ -1,8 +1,6 @@
 name: Check
 on:
   pull_request:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -24,7 +22,8 @@ jobs:
       - name: Test the scripts in Core's script runner
         run: go -C scripttest test ./...
       - name: List the changed hosts
-        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: ./list-changes.sh "$(git merge-base "$BASE" HEAD)"
+        run: |
+          base=$(git merge-base "$BASE" HEAD)
+          ./list-changes.sh "$base"

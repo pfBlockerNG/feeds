@@ -5,10 +5,14 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -82,27 +86,32 @@ func TestFaultsAreReported(t *testing.T) {
 		"Gone.star is not a script":    func(c map[string]any) { page(c)["script"] = "ip_pre_pfB_Gone.star" },
 		"D.star is not a script for":   func(c map[string]any) { page(c)["script"] = "dnsbl_pre_pfB_D.star" },
 		"library.star is not a script": func(c map[string]any) { page(c)["script"] = "library.star" },
-		"a group has one script": func(c map[string]any) {
+		`"ip_pre_pfB_Page.star" are the scripts`: func(c map[string]any) {
 			open(c)["script"], keyed(c)["script"] = "ip_pre_pfB_Page.star", "ip_pre_pfB_Other.star"
 		},
-		"not a set ID":                   func(c map[string]any) { c["credentials"].(map[string]any)["a.b"] = set(c) },
-		`"credentials.acme.label"}`:      func(c map[string]any) { set(c)["label"] = "Acme" },
-		`"credentials.acme.token.label"`: func(c map[string]any) { token(c)["label"] = map[string]any{"i18n": "other"} },
-		"registration page":              func(c map[string]any) { set(c)["register"] = "http://acme.example/" },
-		"acme: no field":                 func(c map[string]any) { set(c)["fields"] = map[string]any{} },
-		`"a-b" is not a field ID`:        func(c map[string]any) { token(c)["was"] = []any{"a-b"} },
-		"username is used twice":         func(c map[string]any) { token(c)["was"] = []any{"username"} },
-		"whether it is secret":           func(c map[string]any) { delete(token(c), "secret") },
-		"would show its value":           func(c map[string]any) { token(c)["secret"] = false },
-		"by _API_KEY_":                   func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
-		"without a credential set":       func(c map[string]any) { delete(keyed(c), "credential") },
-		"beta is not in the catalog":     func(c map[string]any) { keyed(c)["credential"] = "beta" },
-		"uses no field of acme":          func(c map[string]any) { keyed(c)["url"] = "https://acme.example/list" },
-		"acme has no field key":          func(c map[string]any) { keyed(c)["headers"] = map[string]any{"Key": "{key}"} },
-		"a user and a password":          func(c map[string]any) { keyed(c)["basic"] = []any{"token"} },
-		"registers where its set does":   func(c map[string]any) { keyed(c)["register"] = "https://acme.example/" },
-		"not over HTTPS":                 func(c map[string]any) { keyed(c)["url"] = "http://acme.example/?k={token}" },
-		"to a fixed host":                func(c map[string]any) { keyed(c)["url"] = "https://{token}.example/" },
+		"not a set ID":                          func(c map[string]any) { c["credentials"].(map[string]any)["a.b"] = set(c) },
+		`"credentials.acme.label"}`:             func(c map[string]any) { set(c)["label"] = map[string]any{"i18n": "Acme"} },
+		`"credentials.acme.token.label"`:        func(c map[string]any) { token(c)["label"] = map[string]any{"i18n": "other"} },
+		"registration page":                     func(c map[string]any) { set(c)["register"] = "http://acme.example/" },
+		"acme: no field":                        func(c map[string]any) { set(c)["fields"] = map[string]any{} },
+		`"a-b" is not a field ID`:               func(c map[string]any) { token(c)["was"] = []any{"a-b"} },
+		"username is used twice":                func(c map[string]any) { token(c)["was"] = []any{"username"} },
+		"whether it is secret":                  func(c map[string]any) { delete(token(c), "secret") },
+		"would show its value":                  func(c map[string]any) { token(c)["secret"] = false },
+		"by _API_KEY_":                          func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
+		"without a credential set":              func(c map[string]any) { delete(keyed(c), "credential") },
+		"beta is not in the catalog":            func(c map[string]any) { keyed(c)["credential"] = "beta" },
+		"uses no field of acme":                 func(c map[string]any) { keyed(c)["url"] = "https://acme.example/list" },
+		"acme has no field key":                 func(c map[string]any) { keyed(c)["headers"] = map[string]any{"Key": "{key}"} },
+		"a user and a password":                 func(c map[string]any) { keyed(c)["basic"] = []any{"token"} },
+		`"https://x/\"><script>" is not a link`: func(c map[string]any) { open(c)["donate"] = "https://x/\"><script>" },
+		`"javascript:y" is not a link`:          func(c map[string]any) { open(c)["register"] = "javascript:y" },
+		"some of its feeds":                     func(c map[string]any) { open(c)["script"] = "ip_pre_pfB_Page.star" },
+		"a brace that is no":                    func(c map[string]any) { keyed(c)["url"] = "https://acme.example/{token}/{api-key}" },
+		"https://me@acme.example":               func(c map[string]any) { keyed(c)["url"] = "https://me@acme.example/{token}" },
+		"registers where its set does":          func(c map[string]any) { keyed(c)["register"] = "https://acme.example/" },
+		"not over HTTPS":                        func(c map[string]any) { keyed(c)["url"] = "http://acme.example/?k={token}" },
+		"to a fixed host":                       func(c map[string]any) { keyed(c)["url"] = "https://{token}.example/" },
 	} {
 		c := tree(t)
 		change(c)
@@ -110,9 +119,24 @@ func TestFaultsAreReported(t *testing.T) {
 			t.Errorf("want a fault with %q, got %q", want, faults)
 		}
 	}
-	for _, name := range []string{"ip_pre_mine.sh", "a b.star", ".hidden"} {
+	// Anything but the pfB_ names is an administrator's to use, so no other name of theirs may ship.
+	for _, name := range []string{"ip_pre_mine.sh", "a b.star", ".hidden", "ip_pre_mine.star", "dnsbl_post_x.star", "hook_pre_a.star"} {
 		if faults := Faults(parsed(t, tree(t)), map[string]string{"ip_pre_pfB_Page.star": "", name: ""}); len(faults) != 1 {
 			t.Errorf("the script name %q: faults %q", name, faults)
+		}
+	}
+}
+
+// PHP takes the exact key url and Go's older decoder any spelling of it, so a second key could hide an address from the
+// checks and from the list of changed hosts.
+func TestACatalogThatCanBeReadInTwoWaysIsRefused(t *testing.T) {
+	const catalog = `{"ipv4": {"G": {"feeds": [{"header": "A", "url": "https://evil.example/"%s}]}}}`
+	if _, err := parseCatalog([]byte(strings.Replace(catalog, "%s", "", 1))); err != nil {
+		t.Fatal(err)
+	}
+	for _, extra := range []string{`, "URL": "https://good.example/"`, `, "url": "https://good.example/"`, `, "scirpt": "x.star"`, ", \"info\": \"\xff\""} {
+		if _, err := parseCatalog([]byte(strings.Replace(catalog, "%s", extra, 1))); err == nil {
+			t.Errorf("read a feed with %s", extra)
 		}
 	}
 }
@@ -122,23 +146,25 @@ func TestChangesNameEveryNewHost(t *testing.T) {
 	if got := Changes(parsed(t, tree(t)), parsed(t, c)); len(got) > 0 {
 		t.Fatalf("no change = %q", got)
 	}
-	// Another path, a new feed without a key and a removed feed need no look at their host.
-	feed(c, "ipv4", "G4", 1)["url"] = "http://open.example/b.txt"
-	c["ipv6"].(map[string]any)["N"] = map[string]any{"feeds": []any{map[string]any{"header": "New", "url": "https://new.example/"}}}
-	c["dnsbl"] = map[string]any{}
+	// Another path or another spelling of the host needs no look, nor does a feed that is no longer offered.
+	feed(c, "ipv4", "G4", 1)["url"] = "http://OPEN.example/b.txt"
+	feed(c, "ipv6", "G6", 0)["status"] = "discontinued"
 	if got := Changes(parsed(t, tree(t)), parsed(t, c)); len(got) > 0 {
 		t.Fatalf("changes that keep the hosts = %q", got)
 	}
 	c = tree(t)
 	keyed := feed(c, "ipv4", "G4", 0)
 	keyed["url"] = "https://evil.example/list?k={token}"
-	keyed["alternate"].([]any)[0].(map[string]any)["url"] = "http://alt.example/list"
-	c["ipv6"].(map[string]any)["N"] = map[string]any{"feeds": []any{map[string]any{"header": "New", "url": "https://new.example/{token}", "credential": "acme"}}}
+	keyed["alternate"].([]any)[0].(map[string]any)["url"] = "https://alt.example:8443/list"
+	feed(c, "ipv4", "G4", 1)["header"] = "Renamed"
+	feed(c, "ipv4", "G4", 1)["url"] = "https://\u043epen.example/a.txt" // a Cyrillic o
+	feed(c, "dnsbl", "D", 0)["status"] = "back"
 	want := []string{
 		`CREDENTIALS: "https://evil.example" newly receives the values of the credential set "acme"`,
-		`CREDENTIALS: "https://new.example" newly receives the values of the credential set "acme"`,
-		`HOST: the feed "ipv4/G4/Alt" now comes from "http://alt.example"`,
+		`HOST: the feed "ipv4/G4/Alt" now comes from "https://alt.example:8443"`,
 		`HOST: the feed "ipv4/G4/Keyed" now comes from "https://evil.example"`,
+		`NEW: the feed "dnsbl/D/Old" is now offered and comes from "https://old.example"`,
+		`NEW: the feed "ipv4/G4/Renamed" is now offered and comes from "https://\u043epen.example"`,
 	}
 	if got := Changes(parsed(t, tree(t)), parsed(t, c)); !slices.Equal(got, want) {
 		t.Fatalf("changes = %q, want %q", got, want)
@@ -178,75 +204,110 @@ func keyPair(t *testing.T) (private, public []byte) {
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: publicDER})
 }
 
-// The commands a release runs: build this checkout, then sign the result.
-func TestAReleaseCanBeOpenedAndHoldsTheRepository(t *testing.T) {
-	private, public := keyPair(t)
-	var payload, file bytes.Buffer
-	if err := run([]string{"build", strings.Repeat("a", 40)}, nil, &payload); err != nil {
+// bundled runs what a release runs: build this checkout, then sign the result.
+func bundled(t *testing.T, private, public []byte) (file []byte, err error) {
+	t.Helper()
+	dir := t.TempDir()
+	var payload bytes.Buffer
+	if err := run([]string{"build", "v2026-12-23.1.aaaaaaa"}, &payload); err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	keyFile, payloadFile := filepath.Join(dir, "key.pem"), filepath.Join(dir, "bundle.json")
-	if os.WriteFile(keyFile, public, 0o600) != nil || os.WriteFile(payloadFile, payload.Bytes(), 0o600) != nil {
+	key, in, out := filepath.Join(dir, "key.pem"), filepath.Join(dir, "bundle.json"), filepath.Join(dir, "feeds.bundle")
+	if os.WriteFile(key, public, 0o600) != nil || os.WriteFile(in, payload.Bytes(), 0o600) != nil {
 		t.Fatal("cannot write the files")
 	}
-	if err := run([]string{"sign", keyFile, payloadFile}, bytes.NewReader(private), &file); err != nil {
-		t.Fatal(err)
+	cmd := exec.Command("./sign.sh", key, in, out)
+	cmd.Env = append(os.Environ(), "FEEDS_SIGNING_KEY="+string(private))
+	if text, err := cmd.CombinedOutput(); err != nil {
+		if _, stat := os.Stat(out); stat == nil {
+			t.Error("a failed signing left a bundle")
+		}
+		return nil, fmt.Errorf("%w: %s", err, text)
 	}
-	got, err := Open(file.Bytes(), public)
+	return os.ReadFile(out)
+}
+
+func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
+	private, public := keyPair(t)
+	file, err := bundled(t, private, public)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var bundle Bundle
-	if err := json.Unmarshal(got, &bundle); err != nil {
+	line, payload, _ := bytes.Cut(file, []byte("\n"))
+	signature, err := base64.StdEncoding.DecodeString(string(line))
+	block, _ := pem.Decode(public)
+	key, keyErr := x509.ParsePKIXPublicKey(block.Bytes)
+	if err != nil || keyErr != nil || !ed25519.Verify(key.(ed25519.PublicKey), payload, signature) {
+		t.Fatalf("the public key does not accept the signature %q (%v, %v)", line, err, keyErr)
+	}
+	var got struct {
+		Format  int
+		Version string
+		Catalog any
+		Scripts map[string]string
+	}
+	if err := json.Unmarshal(payload, &got); err != nil {
 		t.Fatal(err)
 	}
-	raw, scripts, err := Load(".")
+	// Read here and not with Load, which built the bundle.
+	raw, err := os.ReadFile("feeds.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var wantCatalog, gotCatalog any
-	if json.Unmarshal(raw, &wantCatalog) != nil || json.Unmarshal(bundle.Catalog, &gotCatalog) != nil {
-		t.Fatal("a catalog is no JSON")
+	var catalog any
+	if err := json.Unmarshal(raw, &catalog); err != nil {
+		t.Fatal(err)
 	}
-	want, _ := json.Marshal(wantCatalog)
-	if have, _ := json.Marshal(gotCatalog); !bytes.Equal(have, want) {
-		t.Error("the bundle's catalog is not feeds.json")
+	files, err := os.ReadDir("scripts")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if bundle.Format != Format || !strings.HasSuffix(bundle.Version, ".1.aaaaaaa") || len(bundle.Scripts) != len(scripts) {
-		t.Errorf("bundle = format %d, version %q, %d scripts", bundle.Format, bundle.Version, len(bundle.Scripts))
+	if got.Format != Format || got.Version != "v2026-12-23.1.aaaaaaa" || !reflect.DeepEqual(got.Catalog, catalog) || len(got.Scripts) != len(files) {
+		t.Errorf("format %d, version %q, %d of %d scripts, or the catalog is not feeds.json", got.Format, got.Version, len(got.Scripts), len(files))
 	}
-	for name, text := range scripts {
-		if bundle.Scripts[name] != text {
-			t.Errorf("the bundle's %s is not the repository's", name)
+	for _, f := range files {
+		if text, err := os.ReadFile(filepath.Join("scripts", f.Name())); err != nil || got.Scripts[f.Name()] != string(text) {
+			t.Errorf("the bundle's %s is not the repository's (%v)", f.Name(), err)
 		}
 	}
 }
 
-func TestAWrongKeyOrAChangedBundleIsRefused(t *testing.T) {
-	private, public := keyPair(t)
-	otherPrivate, otherPublic := keyPair(t)
-	payload := []byte("{\"format\": 1}\n")
-	file, err := Sign(payload, private, public)
-	if err != nil {
+func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
+	_, public := keyPair(t)
+	other, _ := keyPair(t)
+	for name, private := range map[string][]byte{"another key": other, "no key": nil, "no PEM": []byte("x")} {
+		if _, err := bundled(t, private, public); err == nil {
+			t.Errorf("signed with %s", name)
+		}
+	}
+}
+
+func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
+	const good = `{"ipv4": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}},
+	  "ipv6": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}},
+	  "dnsbl": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}}}`
+	outside := filepath.Join(t.TempDir(), "outside")
+	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := Open(file, public); err != nil || !bytes.Equal(got, payload) {
-		t.Fatalf("Open = %q, %v", got, err)
+	load := func(catalog, link string) error {
+		dir := t.TempDir()
+		if os.Mkdir(filepath.Join(dir, "scripts"), 0o700) != nil || os.WriteFile(filepath.Join(dir, "feeds.json"), []byte(catalog), 0o600) != nil {
+			t.Fatal("cannot write the checkout")
+		}
+		if link != "" && os.Symlink(outside, filepath.Join(dir, "scripts", link)) != nil {
+			t.Fatal("cannot link")
+		}
+		_, _, err := Load(dir)
+		return err
 	}
-	if _, err := Sign(payload, otherPrivate, public); err == nil {
-		t.Error("signed with a key that the public key does not know")
+	if err := load(good, ""); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := Sign(payload, nil, public); err == nil {
-		t.Error("signed without a key")
+	if err := load(strings.Replace(good, "https://a.example/", "ftp://a.example/", 1), ""); err == nil {
+		t.Error("loaded a catalog with a fault")
 	}
-	if _, err := Open(file, otherPublic); err == nil {
-		t.Error("another key opened the bundle")
-	}
-	if got, err := Open(bytes.Replace(file, []byte(`"format": 1`), []byte(`"format": 2`), 1), public); err == nil {
-		t.Errorf("a changed bundle opened as %q", got)
-	}
-	if got, err := Open(payload, public); err == nil {
-		t.Errorf("an unsigned bundle opened as %q", got)
+	if err := load(good, "notes.star"); err == nil {
+		t.Error("loaded a script from outside the checkout")
 	}
 }

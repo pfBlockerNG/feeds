@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"maps"
 	"net/url"
@@ -10,8 +9,10 @@ import (
 	"strings"
 )
 
-// Catalog is the part of feeds.json that the checks read.
+// Catalog is feeds.json. Its types name every key that may appear there, as a key they do not name is refused.
 type Catalog struct {
+	Description string                   `json:"description"`
+	Copyright   []string                 `json:"copyright"`
 	Credentials map[string]CredentialSet `json:"credentials"`
 	IPv4        map[string]Group         `json:"ipv4"`
 	IPv6        map[string]Group         `json:"ipv6"`
@@ -19,25 +20,41 @@ type Catalog struct {
 }
 
 type CredentialSet struct {
-	Label    json.RawMessage  `json:"label"`
+	Label    Text             `json:"label"`
 	Register string           `json:"register"`
 	Fields   map[string]Field `json:"fields"`
 }
 
 type Field struct {
-	Label  json.RawMessage `json:"label"`
-	Secret *bool           `json:"secret"`
-	Was    []string        `json:"was"`
+	Label  Text     `json:"label"`
+	Secret *bool    `json:"secret"`
+	Was    []string `json:"was"`
+}
+
+// Text names a text that each GUI has in its own languages.
+type Text struct {
+	Key string `json:"i18n"`
 }
 
 type Group struct {
-	Feeds []Feed `json:"feeds"`
+	Info        string `json:"info"`
+	Description string `json:"description"`
+	Action      string `json:"action"`
+	Cron        string `json:"cron"`
+	Status      string `json:"status"`
+	Feeds       []Feed `json:"feeds"`
 }
 
 type Feed struct {
+	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
+	PastURLs   []string          `json:"past_urls"`
+	Info       string            `json:"info"`
 	Website    string            `json:"website"`
+	Contact    string            `json:"contact"`
+	Delist     string            `json:"delist"`
+	Donate     string            `json:"donate"`
 	Register   string            `json:"register"`
 	Status     string            `json:"status"`
 	Script     string            `json:"script"`
@@ -52,7 +69,9 @@ var (
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
-	scriptName  = regexp.MustCompile(`^((ip|dnsbl)_(pre|post)_pfB_\w+|\w+)\.star$`)
+	scriptName  = regexp.MustCompile(`^\w+\.star$`)
+	shippedName = regexp.MustCompile(`^(ip|dnsbl)_(pre|post)_pfB_`)
+	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
 
 // sections are the catalog's three kinds of groups, with the start of the name of a script that their feeds may use.
@@ -66,15 +85,15 @@ type section struct {
 }
 
 // each calls f for every feed and alternate, in a fixed order; where names it.
-func (c *Catalog) each(f func(where string, group string, scripts string, feed Feed, offered bool)) {
+func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 	for _, s := range c.sections() {
 		for _, g := range slices.Sorted(maps.Keys(s.groups)) {
 			for _, feed := range s.groups[g].Feeds {
 				group := s.name + "/" + g
 				offered := feed.Status != "discontinued" // the Feeds page does not offer such a feed
-				f(group+"/"+feed.Header, group, s.scripts, feed, offered)
+				f(group+"/"+feed.Header, s.scripts, feed, offered)
 				for _, alt := range feed.Alternate {
-					f(group+"/"+alt.Header, group, s.scripts, alt, offered)
+					f(group+"/"+alt.Header, s.scripts, alt, offered)
 				}
 			}
 		}
@@ -87,8 +106,8 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 	fault := func(format string, args ...any) { faults = append(faults, fmt.Sprintf(format, args...)) }
 
 	for file := range scripts {
-		if !scriptName.MatchString(file) {
-			fault("scripts/%s: not a script name", file)
+		if !scriptName.MatchString(file) || (adminName.MatchString(file) && !shippedName.MatchString(file)) {
+			fault("scripts/%s: not a name for a shipped script", file)
 		}
 	}
 	for _, s := range c.sections() {
@@ -99,14 +118,19 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
+			for _, feed := range group.Feeds { // a group has one script, and it runs on all its feeds
+				if feed.Script != group.Feeds[0].Script {
+					fault("%s/%s: %q and %q are the scripts of some of its feeds", s.name, g, group.Feeds[0].Script, feed.Script)
+				}
+			}
 		}
 	}
 	for id, set := range c.Credentials {
 		faults = append(faults, credentialFaults(id, set)...)
 	}
 
-	headers, groupScripts := map[string]bool{}, map[string]string{}
-	c.each(func(where, group, prefix string, feed Feed, offered bool) {
+	headers := map[string]bool{}
+	c.each(func(where, prefix string, feed Feed, offered bool) {
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
 		}
@@ -115,11 +139,14 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 		} else {
 			headers[key] = true
 		}
-		if u, err := url.Parse(feed.URL); err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		if !isLink(feed.URL) || strings.HasPrefix(feed.URL, "mailto:") {
 			fault("%s: %q is not a web address", where, feed.URL)
 		}
-		for _, link := range []string{feed.Website, feed.Register} {
-			if link != "" && !webOrMail(link) {
+		if strings.ContainsAny(placeholder.ReplaceAllString(feed.URL, ""), "{}") {
+			fault("%s: %q has a brace that is no field", where, feed.URL)
+		}
+		for _, link := range []string{feed.Website, feed.Contact, feed.Delist, feed.Donate, feed.Register} {
+			if link != "" && !isLink(link) {
 				fault("%s: %q is not a link", where, link)
 			}
 		}
@@ -127,10 +154,6 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 			if _, ok := scripts[feed.Script]; !ok || !strings.HasPrefix(feed.Script, prefix) {
 				fault("%s: %s is not a script for this feed", where, feed.Script)
 			}
-			if other := groupScripts[group]; other != "" && other != feed.Script {
-				fault("%s: a group has one script, its feeds name %s and %s", where, other, feed.Script)
-			}
-			groupScripts[group] = feed.Script
 		}
 		if offered {
 			faults = append(faults, useFaults(where, feed, c.Credentials)...)
@@ -140,16 +163,20 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 	return faults
 }
 
-func webOrMail(link string) bool {
-	return strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "http://") || strings.HasPrefix(link, "mailto:")
+// isLink accepts what a GUI may put in a link: a web or mail address, without a character that could end the attribute.
+func isLink(link string) bool {
+	u, err := url.Parse(link)
+	if err != nil || strings.ContainsAny(link, "\"'<>`\\ \t\r\n") {
+		return false
+	}
+	return u.Scheme == "mailto" || (u.Scheme == "https" || u.Scheme == "http") && u.Hostname() != ""
 }
 
 // credentialFaults checks one provider's credential set. The texts belong to the GUIs, so a label is only a key.
 func credentialFaults(id string, set CredentialSet) (faults []string) {
 	fault := func(format string, args ...any) { faults = append(faults, id+": "+fmt.Sprintf(format, args...)) }
-	label := func(value json.RawMessage, key string) {
-		var text map[string]string
-		if json.Unmarshal(value, &text) != nil || len(text) != 1 || text["i18n"] != key {
+	label := func(text Text, key string) {
+		if text.Key != key {
 			fault(`the label must be {"i18n": %q}`, key)
 		}
 	}
@@ -157,7 +184,7 @@ func credentialFaults(id string, set CredentialSet) (faults []string) {
 		fault("not a set ID")
 	}
 	label(set.Label, "credentials."+id+".label")
-	if strings.HasPrefix(set.Register, "http://") || !webOrMail(set.Register) {
+	if strings.HasPrefix(set.Register, "http:") || !isLink(set.Register) {
 		fault("has no https:// or mailto: registration page")
 	}
 	if len(set.Fields) == 0 {
@@ -231,38 +258,37 @@ func useFaults(where string, feed Feed, sets map[string]CredentialSet) (faults [
 	return faults
 }
 
-// Changes lists what a reviewer must look at between two catalogs: a feed that now comes from another host, and a host
-// that newly receives the values of a credential set.
+// Changes lists what a reviewer must look at between two catalogs: a feed that comes from another host, a feed that was
+// not offered under its name before, and a host that newly receives the values of a credential set. Hosts are in ASCII, so
+// that one with a lookalike letter does not pass for another.
 func Changes(before, after *Catalog) []string {
 	type at struct{ what, origin string }
-	origins := func(c *Catalog) (feeds map[string]bool, all, keys map[at]bool) {
-		feeds, all, keys = map[string]bool{}, map[at]bool{}, map[at]bool{}
-		c.each(func(where, _, _ string, feed Feed, _ bool) {
-			origin := feed.URL
-			if u, err := url.Parse(feed.URL); err == nil {
-				origin = strings.ToLower(u.Scheme + "://" + u.Host)
-			}
-			feeds[where] = true
-			all[at{where, origin}] = true
-			if feed.Credential != "" {
-				keys[at{feed.Credential, origin}] = true
-			}
-		})
-		return feeds, all, keys
-	}
-	known, old, oldKeys := origins(before)
-	_, now, nowKeys := origins(after)
-	var changes []string
-	for a := range nowKeys {
-		if !oldKeys[a] {
-			changes = append(changes, fmt.Sprintf("CREDENTIALS: %q newly receives the values of the credential set %q", a.origin, a.what))
+	known, oldFeeds, oldKeys := map[string]bool{}, map[at]bool{}, map[at]bool{}
+	before.each(func(where, _ string, feed Feed, offered bool) {
+		known[where] = known[where] || offered
+		oldFeeds[at{where, origin(feed)}] = true
+		oldKeys[at{feed.Credential, origin(feed)}] = true
+	})
+	changes := map[string]bool{} // more than one feed can give the same line
+	after.each(func(where, _ string, feed Feed, offered bool) {
+		from := origin(feed)
+		if feed.Credential != "" && !oldKeys[at{feed.Credential, from}] {
+			changes[fmt.Sprintf("CREDENTIALS: %+q newly receives the values of the credential set %+q", from, feed.Credential)] = true
 		}
-	}
-	for a := range now {
-		if known[a.what] && !old[a] {
-			changes = append(changes, fmt.Sprintf("HOST: the feed %q now comes from %q", a.what, a.origin))
+		if offered && !known[where] {
+			changes[fmt.Sprintf("NEW: the feed %+q is now offered and comes from %+q", where, from)] = true
+		} else if !oldFeeds[at{where, from}] {
+			changes[fmt.Sprintf("HOST: the feed %+q now comes from %+q", where, from)] = true
 		}
+	})
+	return slices.Sorted(maps.Keys(changes))
+}
+
+// origin is the scheme, host and port that a feed comes from.
+func origin(feed Feed) string {
+	u, err := url.Parse(feed.URL)
+	if err != nil {
+		return feed.URL
 	}
-	slices.Sort(changes)
-	return changes
+	return strings.ToLower(u.Scheme + "://" + u.Host)
 }
