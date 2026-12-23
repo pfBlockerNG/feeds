@@ -1,6 +1,6 @@
 # pfBlockerNG feeds
 
-The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, and the list scripts that some of them need. Each release delivers both as one signed bundle, so that a moved feed can be corrected without a new version of pfBlockerNG.
+The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, and the list scripts that some of them need. Each release delivers both as one signed bundle, <https://feeds.pfblockerng.com/feeds.bundle>, so that a moved feed can be corrected without a new version of pfBlockerNG.
 
 pfBlockerNG does not download these bundles yet. [pfBlockerNG#5692](https://github.com/pfBlockerNG/pfBlockerNG/issues/5692) tracks that work, and until its second part is done, change the copies in the pfBlockerNG repository too.
 
@@ -9,8 +9,9 @@ This repository holds addresses and scripts, never the content of a feed.
 | Path | Content |
 |---|---|
 | `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md). |
-| `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. |
-| `*.go` | The tool that checks, builds and signs a bundle, and its tests. It uses only Go's standard library. |
+| `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
+| `*.go` | The tool that checks and builds a bundle, and its tests. It uses only Go's standard library. |
+| `sign.sh` | Signs a bundle with `openssl`. |
 | `scripttest/` | The tests of the scripts. They run in pfBlockerNG's own script runner, at the commit that its `go.mod` names. |
 | `signing-key.pub.pem` | The public key that pfBlockerNG checks a bundle with. |
 
@@ -18,13 +19,15 @@ This repository holds addresses and scripts, never the content of a feed.
 
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. Run `go test ./...`, and `go -C scripttest test ./...` for a script.
-3. Open a pull request. Its check lists every feed whose host changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
+3. Open a pull request. Its check lists every new or renamed feed, every feed whose host changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
 ## Release
 
 1. Run the **Release** workflow on `main`.
-2. Read the summary of its `build` job: the changes since the last release and the changed hosts.
-3. Approve the `signing` environment. The workflow then signs the bundle and publishes it.
+2. Read the summary of its `prepare` job: the changes since the last release and the changed hosts.
+3. Approve the `signing` environment. The workflow then builds and signs the bundle, publishes it with GitHub Pages and tags the commit with the version.
+
+If a job fails, re-run the failed jobs. Without the `tag` job, the next release would not know of this one.
 
 The version is `v<YYYY-MM-DD>.<N>.<commit>`: the UTC date, the day's number from 1, and the start of the commit. A higher date, then a higher number, is newer.
 
@@ -41,7 +44,7 @@ The version is `v<YYYY-MM-DD>.<N>.<commit>`: the UTC date, the day's number from
 
 ## Signing key
 
-The private key is the secret `FEEDS_SIGNING_KEY` of the `signing` environment and is used for nothing else. If it leaks or is lost, create a new pair, replace the secret and `signing-key.pub.pem`, and release a pfBlockerNG version with the new public key. Until a firewall has that version, it refuses the new bundles and keeps the last one it accepted. It also still accepts the old key, so revoke nothing by a new bundle alone.
+The private key is the secret `FEEDS_SIGNING_KEY` of the `signing` environment and is used for nothing else. If it leaks or is lost, create a new pair, replace the secret and `signing-key.pub.pem`, and release a pfBlockerNG version with the new public key. Until a firewall has that version, it refuses the new bundles and keeps the last one it accepted. Until then, it also accepts a bundle signed with the old key.
 
 ## License
 
