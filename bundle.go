@@ -50,11 +50,15 @@ func Load(dir string) (*Bundle, error) {
 	}
 	texts := map[string]map[string]string{}
 	for file, content := range files {
+		locale, ok := strings.CutSuffix(file, ".json")
 		var entries map[string]string
 		if err := jsonv2.Unmarshal([]byte(content), &entries); err != nil {
 			return nil, fmt.Errorf("i18n/%s: %w", file, err)
 		}
-		texts[strings.TrimSuffix(file, ".json")] = entries
+		if !ok || entries == nil {
+			return nil, fmt.Errorf("i18n/%s is not a <locale>.json with an object", file)
+		}
+		texts[locale] = entries
 	}
 	if faults := Faults(catalog, scripts, texts); len(faults) > 0 {
 		return nil, errors.New(strings.Join(faults, "\n"))

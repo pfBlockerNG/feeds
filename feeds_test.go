@@ -60,7 +60,7 @@ func testTexts() map[string]map[string]string {
 	return map[string]map[string]string{
 		"en": {"credentials.acme.label": "Acme", "credentials.acme.username.label": "User name", "credentials.acme.token.label": "Token",
 			"d": "D", "g4": "G4", "about": "About", "large": "Large", "alt": "Alternate", "g6": "G6"},
-		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"},
+		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"}, "zh_Hans_CN": {}, "es_419": {},
 	}
 }
 
@@ -143,6 +143,8 @@ func TestFaultsAreReported(t *testing.T) {
 		`pt_BR: "g4" has markup`:                             func(texts map[string]map[string]string) { texts["pt_BR"]["g4"] = "A-LB-B" },
 		`en: "large" has markup`:                             func(texts map[string]map[string]string) { texts["en"]["large"] = "<b>Large</b>" },
 		`en: "alt" has markup`:                               func(texts map[string]map[string]string) { texts["en"]["alt"] = "A\nB" },
+		`en: "about" has markup`:                             func(texts map[string]map[string]string) { texts["en"]["about"] = "A&nbsp;B" },
+		`en: "g6" is empty`:                                  func(texts map[string]map[string]string) { texts["en"]["g6"] = " \u00a0" },
 		`no English text for "alt"`:                          func(texts map[string]map[string]string) { delete(texts["en"], "alt") },
 		`"README.md" is not a locale`:                        func(texts map[string]map[string]string) { texts["README.md"] = nil },
 	} {
@@ -333,13 +335,18 @@ func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
 	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	load := func(catalog, texts, link string) error {
+	load := func(catalog, texts, link string, locales ...string) error {
 		dir := t.TempDir()
 		if os.Mkdir(filepath.Join(dir, "scripts"), 0o700) != nil || os.WriteFile(filepath.Join(dir, "feeds.json"), []byte(catalog), 0o600) != nil {
 			t.Fatal("cannot write the checkout")
 		}
-		if os.Mkdir(filepath.Join(dir, "i18n"), 0o700) != nil || os.WriteFile(filepath.Join(dir, "i18n", "en.json"), []byte(texts), 0o600) != nil {
+		if os.Mkdir(filepath.Join(dir, "i18n"), 0o700) != nil {
 			t.Fatal("cannot write the texts")
+		}
+		for _, name := range append(locales, "en.json") {
+			if os.WriteFile(filepath.Join(dir, "i18n", name), []byte(texts), 0o600) != nil {
+				t.Fatal("cannot write the texts")
+			}
 		}
 		if link != "" && os.Symlink(outside, filepath.Join(dir, "scripts", link)) != nil {
 			t.Fatal("cannot link")
@@ -358,5 +365,11 @@ func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
 	}
 	if err := load(good, `{"g": "x", "g": "y"}`, ""); err == nil || !strings.Contains(err.Error(), "i18n/en.json") {
 		t.Errorf("loaded a text file that has a key twice: %v", err)
+	}
+	if err := load(good, "null", ""); err == nil || !strings.Contains(err.Error(), "i18n/en.json is not") {
+		t.Errorf("loaded a text file without an object: %v", err)
+	}
+	if err := load(good, `{"g": "G"}`, "", "en"); err == nil {
+		t.Error("loaded two files for one locale")
 	}
 }

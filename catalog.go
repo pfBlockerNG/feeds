@@ -2,11 +2,13 @@ package main
 
 import (
 	"fmt"
+	"html"
 	"maps"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // Catalog is feeds.json. Its types name every key that may appear there, as a key they do not name is refused.
@@ -77,7 +79,7 @@ var (
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
 	scriptName  = regexp.MustCompile(`^\w+\.star$`)
 	shippedName = regexp.MustCompile(`^(ip|dnsbl)_(pre|post)_pfB_`)
-	localeName  = regexp.MustCompile(`^[a-z]{2,3}(_[A-Za-z]+)*$`)
+	localeName  = regexp.MustCompile(`^[a-z]{2,3}(_[A-Za-z0-9]+)*$`)
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
 
@@ -211,9 +213,10 @@ func textFaults(keys map[string]bool, texts map[string]map[string]string) (fault
 			switch {
 			case !keys[key]:
 				fault("/%s: nothing uses %q", locale, key)
-			case text == "":
+			case strings.TrimSpace(text) == "":
 				fault("/%s: %q is empty", locale, key)
-			case strings.ContainsAny(text, "<>\t\r\n") || strings.Contains(text, "-LB-"):
+			case strings.ContainsAny(text, "<>\u2028\u2029") || strings.ContainsFunc(text, unicode.IsControl) ||
+				strings.Contains(text, "-LB-") || html.UnescapeString(text) != text:
 				fault("/%s: %q has markup", locale, key)
 			}
 		}
