@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The catalog of IPv4, IPv6 and DNSBL feeds that pfBlockerNG offers, and its latest signed release.">
+<link rel="canonical" href="https://feeds.pfblockerng.com/"><meta name="theme-color" content="#1F1F1F">
+<title>pfBlockerNG feeds catalog</title>
+<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
+<style>@font-face{font-family:'Archivo';font-style:normal;font-weight:700 800;font-stretch:100% 125%;font-display:swap;src:url(./assets/fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(./assets/fonts/ibm-plex-sans.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(./assets/fonts/jetbrains-mono.woff2) format('woff2')}
+
+:root{--red:#8B181A;--red-hi:#A51D20;--tint:#FF8A8D;--tint2:#FFB4B6;--charcoal:#2B2B2B;
+  --page:#1F1F1F;--text:#F2F2F2;--muted:#BDBDBD;--dim:#9A9A9A;--line:#3A3A3A;--line2:#4A4A4A;
+  --soft:#333333;--ok:#7FD4A8;--amber:#F5A524;--radius:14px;
+  --h:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --b:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:88px}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--b);font-size:16px;line-height:1.6;
+  -webkit-text-size-adjust:100%}
+a{color:var(--text);text-decoration:none}
+main a{color:var(--tint)}
+main a:hover{color:var(--tint2)}
+img{max-width:100%;height:auto}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+code,pre{font-family:var(--m)}
+code{font-size:.86em;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--tint);overflow-wrap:anywhere}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;padding:10px 16px;background:var(--red);color:#fff;border-radius:8px}
+.skip:focus{left:16px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:rgba(31,31,31,.92);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.site-header>.wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;min-height:44px}
+.logo{display:block;width:auto;height:46px;border-radius:8px}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500;white-space:nowrap}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px}
+.nav-links a[aria-current="page"],.mobile-nav nav a[aria-current="page"]{color:var(--tint)}
+.hero-acts{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 0}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:14px 22px;border-radius:10px;font-weight:600}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#A61E21;color:#fff}
+.btn-line{border:1px solid var(--line2)}.btn-line:hover{border-color:#4A2226;color:#fff}
+.nav-links a:hover,.foot-links a:hover{color:#FF6B6F}
+.nav-links a:last-child{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);
+  border-radius:8px;font-weight:600}
+.mobile-nav{display:none}
+.mobile-nav summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line2);
+  border-radius:8px;font-weight:600;list-style:none;cursor:pointer}
+.mobile-nav summary::-webkit-details-marker{display:none}
+.mobile-nav nav{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;padding:4px 20px 12px;
+  border-bottom:1px solid var(--line);background:var(--page)}
+.mobile-nav nav a{display:flex;align-items:center;min-height:44px;font-weight:500}
+.pkg-shell{max-width:1200px;margin:0 auto;padding:0 32px 96px}
+.pkg-hero{padding:72px 0 48px;border-bottom:1px solid var(--soft)}
+.eyebrow{margin:0;font-family:var(--m);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tint)}
+.pkg-hero h1{max-width:900px;margin:12px 0 0;font-family:var(--h);font-stretch:110%;font-weight:800;
+  font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.05;letter-spacing:-.02em}
+.hero-lede{max-width:680px;margin:16px 0 0;color:var(--muted);font-size:clamp(1.02rem,1.5vw,1.2rem)}
+.pkg-section{padding-top:64px}
+.pkg-section>h2{margin:0 0 24px;font-family:var(--h);font-stretch:110%;font-weight:800;
+  font-size:clamp(1.75rem,3.5vw,2.5rem);line-height:1.1;letter-spacing:-.02em}
+.pkg-section h3{margin:32px 0 10px;font-family:var(--h);font-weight:700;font-size:1.3rem}
+.card{--channel:var(--line2);min-width:0;padding:clamp(20px,3vw,28px);border:1px solid var(--line);
+  border-top:3px solid var(--channel);border-radius:var(--radius);background:var(--charcoal)}
+.card h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;font-family:var(--h);font-stretch:110%;
+  font-weight:800;font-size:1.5rem;color:var(--text)}
+.blurb{color:var(--muted);font-size:.95rem}
+.card .blurb{margin:.2rem 0 .9rem}
+.badge{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border:1px solid var(--channel);
+  border-radius:999px;background:rgba(229,72,77,.1);color:var(--tint2);font-family:var(--b);font-stretch:100%;
+  font-size:12px;font-weight:600}
+details{margin-top:12px}
+summary{padding:6px 0;color:var(--muted);font-size:.92rem;font-weight:500;cursor:pointer}
+summary:hover{color:var(--text)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:10px 14px;text-align:left;white-space:nowrap}
+th{background:var(--charcoal);color:var(--text);font-weight:600}
+td{border-top:1px solid var(--line)}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+td.num{color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{color:var(--dim);font-style:italic}
+.foot{margin-top:32px;border-top:1px solid var(--soft)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding-top:40px;padding-bottom:56px;
+  color:var(--dim);font-size:14px}
+.foot-brand{display:flex;align-items:center;gap:10px}
+.foot-brand img{border-radius:6px}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 24px}
+.foot-links a{display:inline-flex;align-items:center;min-height:32px;color:var(--muted)}
+.foot-legal{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;
+  border-top:1px solid var(--soft);font-size:13px}
+.foot-legal a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:1240px){.nav-links{gap:clamp(12px,1.6vw,22px);font-size:14px}}
+@media(max-width:1080px){.site-header .nav-links{display:none}.mobile-nav{display:block}.logo{height:40px}}
+@media(max-width:640px){.wrap,.pkg-shell{padding-left:20px;padding-right:20px}.pkg-hero{padding:48px 0 36px}
+  .pkg-section{padding-top:48px}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:0}
+.facts dt{font-family:var(--m);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.find input{flex:1 1 280px;max-width:520px;min-height:48px;padding:0 16px;border:1px solid var(--line2);border-radius:10px;
+  background:#151515;color:var(--text);font:inherit}
+.find output{color:var(--muted);font-size:.92rem}
+.group{padding:4px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--charcoal)}
+.group>summary{padding:12px 0;font-size:1rem}
+.group>summary b{color:var(--text)}
+.group .tablewrap{margin-bottom:16px;background:var(--page)}
+.notes{margin:4px 0 12px;padding-left:20px;color:var(--muted);font-size:.95rem}
+.notes .warning{color:var(--amber)}
+td{vertical-align:top}
+td .notes{min-width:240px;margin:0;padding:0;list-style:none;white-space:normal}
+td.addr{min-width:300px;white-space:normal;overflow-wrap:anywhere}
+.badge{margin-left:6px}
+.badge.off{--channel:var(--line2);background:none;color:var(--muted)}
+[hidden]{display:none!important}
+</style></head><body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="https://pfblockerng.com/" aria-label="pfBlockerNG home">
+<picture>
+<source srcset="./assets/img/logo-lockup.webp" type="image/webp">
+<img class="logo" src="./assets/img/logo-lockup.png" alt="pfBlockerNG" width="737" height="229">
+</picture>
+</a>
+<nav class="nav-links" aria-label="Primary">
+<a href="https://pfblockerng.com/#features">Features</a>
+<a href="https://pfblockerng.com/#install">Install</a>
+<a href="https://pfblockerng.com/guide/">Docs</a>
+<a href="https://pfblockerng.com/faq/">FAQ</a>
+<a href="https://pkg.pfblockerng.com/">Packages</a>
+<a href="https://feeds.pfblockerng.com/" aria-current="page">Feeds</a>
+<a href="https://pfblockerng.com/#news">News</a>
+<a href="https://pfblockerng.com/#github">Open source</a>
+<a href="https://pfblockerng.com/#team">Team</a>
+<a href="https://pfblockerng.com/#community">Community</a>
+<a href="https://github.com/pfBlockerNG/pfBlockerNG">GitHub</a>
+</nav>
+<details class="mobile-nav">
+<summary aria-label="Open navigation">Menu</summary>
+<nav aria-label="Mobile">
+<a href="https://pfblockerng.com/#features">Features</a>
+<a href="https://pfblockerng.com/#install">Install</a>
+<a href="https://pfblockerng.com/guide/">Docs</a>
+<a href="https://pfblockerng.com/faq/">FAQ</a>
+<a href="https://pkg.pfblockerng.com/">Packages</a>
+<a href="https://feeds.pfblockerng.com/" aria-current="page">Feeds</a>
+<a href="https://pfblockerng.com/#news">News</a>
+<a href="https://pfblockerng.com/#github">Open source</a>
+<a href="https://pfblockerng.com/#team">Team</a>
+<a href="https://pfblockerng.com/#community">Community</a>
+<a href="https://github.com/pfBlockerNG/pfBlockerNG">GitHub</a>
+</nav>
+</details>
+</div>
+</header>
+{{define "time"}}<time datetime="{{.Format "2006-01-02T15:04:05Z07:00"}}">{{.Format "02 Jan 2006, 15:04"}} UTC</time>{{end}}
+{{define "notes"}}{{if .}}<ul class="notes">{{range .}}<li{{if .Warning}} class="warning"{{end}}>{{if .Warning}}Warning: {{end}}{{text .Key}}</li>{{end}}</ul>{{end}}{{end}}
+<main id="main-content" class="pkg-shell">
+<section class="pkg-hero"><p class="eyebrow">Official feeds catalog</p><h1>pfBlockerNG feeds.</h1>
+<p class="hero-lede">The IPv4, IPv6 and DNSBL feeds that pfBlockerNG offers. Each release delivers them as one signed file.</p>
+<p class="hero-lede">This page lists addresses and descriptions. The content of a feed comes from its own provider.</p>
+<p class="hero-acts"><a class="btn btn-red" href="#catalog">Browse the catalog &darr;</a><a class="btn btn-line" href="https://github.com/pfBlockerNG/feeds">Source on GitHub</a></p></section>
+
+<section class="pkg-section"><h2>Current release</h2><div class="card"><dl class="facts">
+<div><dt>Last updated</dt><dd>{{template "time" .Now}}</dd></div>
+<div><dt>GitHub release</dt><dd><a href="https://github.com/pfBlockerNG/feeds/releases/tag/{{.Version}}">{{.Version}}</a></dd></div>
+<div><dt>Content</dt><dd>{{.GroupCount}} groups, {{.FeedCount}} feeds</dd></div>
+<div><dt>Signed file</dt><dd><a href="./feeds.bundle">feeds.bundle</a></dd></div>
+</dl></div></section>
+
+<section class="pkg-section" id="catalog"><h2>Catalog</h2>
+<div class="find" hidden><input type="search" id="find" placeholder="Find a feed, a group or an address" aria-label="Find a feed, a group or an address"><output for="find"></output></div>
+{{range .Kinds}}<section class="kind"><h3 id="{{.ID}}">{{.Title}}</h3>
+{{range $name, $group := .Groups}}{{$rows := .Rows}}<details class="group"><summary><b>{{$name}}</b> &middot; {{len $rows}} feed{{if ne (len $rows) 1}}s{{end}}{{if eq .Status "discontinued"}}<span class="badge off">Discontinued</span>{{end}}</summary>
+<p class="blurb">{{text .Description.Key}}</p>
+{{template "notes" .Info}}
+<p class="blurb">Suggested action: <code>{{.Action}}</code> &middot; Suggested update: {{updates .Cron}}</p>
+<div class="tablewrap"><table><thead><tr><th>Feed</th><th>Header</th><th>Address</th><th>Notes</th></tr></thead><tbody>
+{{range $rows}}<tr><td>{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge off">Alternate</span>{{end}}{{if .Discontinued}}<span class="badge off">Discontinued</span>{{else if .Status}}<span class="badge off">{{.Status}}</span>{{end}}</td><td><code>{{.Header}}</code></td><td class="addr">{{if complete .URL}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{template "notes" .Info}}{{if or .Credential .Script .Register}}<ul class="notes">{{with .Credential}}{{with index $.Credentials .}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}</ul>{{end}}</td></tr>
+{{end}}</tbody></table></div></details>
+{{end}}</section>
+{{end}}</section></main>
+<footer class="foot">
+<div class="wrap">
+<div class="foot-brand">
+<img src="./assets/img/mark-144.webp" alt="" width="28" height="28">
+<span>pfBlockerNG · Free and open-source software for pfSense</span>
+</div>
+<nav class="foot-links" aria-label="Footer">
+<a href="https://pfblockerng.com/guide/">Docs</a>
+<a href="https://pfblockerng.com/faq/">FAQ</a>
+<a href="https://pkg.pfblockerng.com/">Packages</a>
+<a href="https://feeds.pfblockerng.com/">Feeds</a>
+<a href="https://github.com/pfBlockerNG/pfBlockerNG" target="_blank" rel="noopener">GitHub</a>
+<a href="https://www.reddit.com/r/pfBlockerNG/" target="_blank" rel="noopener">Reddit</a>
+<a href="https://www.patreon.com/pfBlockerNG" target="_blank" rel="noopener">Patreon</a>
+<a href="https://x.com/bbcan177" target="_blank" rel="noopener">X @bbcan177</a>
+<a href="https://x.com/andrebrait" target="_blank" rel="noopener">X @andrebrait</a>
+<a href="https://pfblockerng.com/beta/">v4 beta</a>
+<a href="https://pfblockerng.com/rss/">RSS</a>
+<a href="mailto:contact@pfblockerng.com">contact@pfblockerng.com</a>
+</nav>
+<div class="foot-legal">
+<span>© {{.Now.Year}} pfBlockerNG. All rights reserved. · Site updated {{template "time" .Now}}</span>
+<span>Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>, provided "as is", without warranties or conditions of any kind. pfSense is a trademark of its owner.</span>
+<span>feeds.pfblockerng.com is hosted on GitHub Pages from the public <a href="https://github.com/pfBlockerNG/feeds" target="_blank" rel="noopener">pfBlockerNG/feeds</a> repository.</span>
+</div>
+</div>
+</footer>
+<script>
+document.querySelectorAll('time').forEach(function(t){t.textContent=new Date(t.dateTime).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})});
+(function(){var box=document.querySelector('.find'),find=document.getElementById('find'),out=box.querySelector('output');box.hidden=false;
+find.addEventListener('input',function(){var q=find.value.trim().toLowerCase(),total=0;
+document.querySelectorAll('.kind').forEach(function(kind){var any=false;
+kind.querySelectorAll('.group').forEach(function(g){var all=g.querySelector('summary b').textContent.toLowerCase().includes(q),n=0;
+g.querySelectorAll('tbody tr').forEach(function(r){r.hidden=!all&&!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++});
+g.hidden=!n;g.open=!!q&&!!n;total+=n;any=any||!!n});kind.hidden=!any});
+out.textContent=q?(total===1?'1 feed':total+' feeds'):''})})();
+</script></body></html>

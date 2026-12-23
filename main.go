@@ -2,6 +2,7 @@
 //
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
+//	feeds page VERSION               write the web page that shows this checkout to stdout
 //	feeds changes BEFORE AFTER       list the changed hosts between two feeds.json files, for a reviewer
 package main
 
@@ -37,6 +38,17 @@ func run(args []string, stdout io.Writer) error {
 		}
 		bundle.Version = args[1]
 		return json.NewEncoder(stdout).Encode(bundle)
+	case len(args) == 2 && args[0] == "page":
+		bundle, err := Load(".")
+		if err != nil {
+			return err
+		}
+		catalog, err := parseCatalog(bundle.Catalog)
+		if err != nil {
+			return err
+		}
+		bundle.Version = args[1]
+		return writePage(stdout, bundle, catalog, time.Now())
 	case len(args) == 3 && args[0] == "changes":
 		var catalogs [2]*Catalog
 		for i, path := range args[1:] {
@@ -53,5 +65,5 @@ func run(args []string, stdout io.Writer) error {
 		}
 		return nil
 	}
-	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | changes BEFORE AFTER")
+	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | changes BEFORE AFTER")
 }

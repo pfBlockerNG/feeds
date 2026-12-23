@@ -1,6 +1,6 @@
 # pfBlockerNG feeds
 
-The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, the list scripts that some of them need, and the texts that describe them. Each release delivers all of it as one signed bundle, <https://feeds.pfblockerng.com/feeds.bundle>, so that a moved feed can be corrected without a new version of pfBlockerNG.
+The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, the list scripts that some of them need, and the texts that describe them. Each release delivers all of it as one signed bundle, <https://feeds.pfblockerng.com/feeds.bundle>, so that a moved feed can be corrected without a new version of pfBlockerNG. <https://feeds.pfblockerng.com/> shows the catalog of the latest release.
 
 pfBlockerNG does not download these bundles yet. [pfBlockerNG#5692](https://github.com/pfBlockerNG/pfBlockerNG/issues/5692) tracks that work, and until its second part is done, change the copies in the pfBlockerNG repository too.
 
@@ -12,6 +12,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
 | `i18n/<locale>.json` | The texts that `feeds.json` names by a key: the labels of the credential sets, and the descriptions and notes of the groups and feeds. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
 | `*.go` | The tool that checks and builds a bundle, and its tests. It uses only Go's standard library. |
+| `page.html`, `site/` | The template of the web page, and its logo, icons and fonts. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html`, open that file, and do not commit it. |
 | `sign.sh` | Signs a bundle with `openssl`. |
 | `scripttest/` | The tests of the scripts. They run in pfBlockerNG's own script runner, at the commit that its `go.mod` names. |
 | `signing-key.pub.pem` | The public key that pfBlockerNG checks a bundle with. |
@@ -42,7 +43,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 1. Run the **Release** workflow on `main`.
 2. Read the summary of its `prepare` job: the changes since the last release and the changed hosts.
-3. Approve the `signing` environment. The workflow then builds and signs the bundle, publishes it with GitHub Pages and tags the commit with the version.
+3. Approve the `signing` environment. The workflow then builds and signs the bundle, publishes it with GitHub Pages, together with the page that shows it, and creates a GitHub release with the version as its tag.
 
 If a job fails, choose "Re-run failed jobs", not "Re-run all jobs". If it is the `tag` job, do so before any other release: the next one would not know of this one.
 
@@ -66,4 +67,4 @@ The private key is the secret `FEEDS_SIGNING_KEY` of the `signing` environment a
 
 ## License
 
-Apache-2.0, except the scripts that name another license in their header: the AWS scripts are GPL-2.0-only.
+Apache-2.0, except the scripts that name another license in their header: the AWS scripts are GPL-2.0-only. The fonts in `site/assets/fonts/` are under the SIL Open Font License, whose texts are beside them. The logo and icons are pfBlockerNG's brand.
