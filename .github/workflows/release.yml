@@ -60,16 +60,18 @@ jobs:
       - name: Build the bundle
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: go run . build "$VERSION" >bundle.json
+        run: |
+          mkdir site
+          go run . build "$VERSION" >bundle.json
       - name: Sign the bundle
         env:
           FEEDS_SIGNING_KEY: ${{ secrets.FEEDS_SIGNING_KEY }}
-        run: ./sign.sh signing-key.pub.pem bundle.json feeds.bundle
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        run: ./sign.sh signing-key.pub.pem bundle.json site/feeds.bundle
+      # Not in the publish job: deploy-pages refuses a run that has two of these, as after a re-run of that job.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          name: signed
-          path: feeds.bundle
-          if-no-files-found: error
+          path: site
+          retention-days: 30 # as long as a run can be re-run
 
   # https://feeds.pfblockerng.com/feeds.bundle
   publish:
@@ -89,13 +91,6 @@ jobs:
         run: |
           now=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref' | sort -V | tail -n 1)
           test "$now" = "${LAST:+refs/tags/$LAST}"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: signed
-          path: site
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # After the publication, as the next release is compared with the last tag: a tag means that firewalls can have it.

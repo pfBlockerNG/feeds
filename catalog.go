@@ -284,11 +284,17 @@ func Changes(before, after *Catalog) []string {
 	return slices.Sorted(maps.Keys(changes))
 }
 
-// origin is the scheme, host and port that a feed comes from.
+// origin is the scheme, host and port that a feed comes from. Only ASCII letters lose their case: strings.ToLower would
+// also turn some other letters into ASCII ones, and so into the name of another host.
 func origin(feed Feed) string {
 	u, err := url.Parse(feed.URL)
 	if err != nil {
 		return feed.URL
 	}
-	return strings.ToLower(u.Scheme + "://" + u.Host)
+	return strings.Map(func(r rune) rune {
+		if 'A' <= r && r <= 'Z' {
+			return r + 'a' - 'A'
+		}
+		return r
+	}, u.Scheme+"://"+u.Host)
 }

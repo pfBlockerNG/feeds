@@ -27,7 +27,7 @@ This repository holds addresses and scripts, never the content of a feed.
 2. Read the summary of its `prepare` job: the changes since the last release and the changed hosts.
 3. Approve the `signing` environment. The workflow then builds and signs the bundle, publishes it with GitHub Pages and tags the commit with the version.
 
-If a job fails, re-run the failed jobs. Without the `tag` job, the next release would not know of this one.
+If a job fails, choose "Re-run failed jobs", not "Re-run all jobs". If it is the `tag` job, do so before any other release: the next one would not know of this one.
 
 The version is `v<YYYY-MM-DD>.<N>.<commit>`: the UTC date, the day's number from 1, and the start of the commit. A higher date, then a higher number, is newer.
 

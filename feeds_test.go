@@ -169,6 +169,13 @@ func TestChangesNameEveryNewHost(t *testing.T) {
 	if got := Changes(parsed(t, tree(t)), parsed(t, c)); !slices.Equal(got, want) {
 		t.Fatalf("changes = %q, want %q", got, want)
 	}
+	// Unicode's lower case of \u0130 is an i, but a firewall connects to another host for it.
+	before, after := tree(t), tree(t)
+	feed(before, "ipv4", "G4", 1)["url"] = "https://list.example/a.txt"
+	feed(after, "ipv4", "G4", 1)["url"] = "https://l\u0130st.example/a.txt"
+	if got := Changes(parsed(t, before), parsed(t, after)); len(got) != 1 || !strings.HasSuffix(got[0], `"https://l\u0130st.example"`) {
+		t.Fatalf("a host with another i = %q", got)
+	}
 }
 
 func TestNextVersion(t *testing.T) {
