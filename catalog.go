@@ -31,7 +31,7 @@ type Field struct {
 	Was    []string `json:"was"`
 }
 
-// Text names a text that each GUI has in its own languages.
+// Text names a text of the files in i18n/.
 type Text struct {
 	Key string `json:"i18n"`
 }
@@ -71,6 +71,7 @@ var (
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
 	scriptName  = regexp.MustCompile(`^\w+\.star$`)
 	shippedName = regexp.MustCompile(`^(ip|dnsbl)_(pre|post)_pfB_`)
+	localeName  = regexp.MustCompile(`^[a-z]{2,3}(_[A-Za-z]+)*$`)
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
 
@@ -100,8 +101,8 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 	}
 }
 
-// Faults says why the catalog and the scripts cannot be released; none when they can.
-func Faults(c *Catalog, scripts map[string]string) []string {
+// Faults says why the catalog, the scripts and the texts cannot be released; none when they can.
+func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]string) []string {
 	var faults []string
 	fault := func(format string, args ...any) { faults = append(faults, fmt.Sprintf(format, args...)) }
 
@@ -125,8 +126,30 @@ func Faults(c *Catalog, scripts map[string]string) []string {
 			}
 		}
 	}
+	labels := map[string]bool{}
 	for id, set := range c.Credentials {
 		faults = append(faults, credentialFaults(id, set)...)
+		labels["credentials."+id+".label"] = true
+		for field := range set.Fields {
+			labels["credentials."+id+"."+field+".label"] = true
+		}
+	}
+	for key := range labels {
+		if _, ok := texts["en"][key]; !ok {
+			fault("i18n: no English text for %q", key)
+		}
+	}
+	for locale, entries := range texts {
+		if !localeName.MatchString(locale) {
+			fault("i18n: %q is not a locale", locale)
+		}
+		for key, text := range entries {
+			if !labels[key] {
+				fault("i18n/%s: nothing uses %q", locale, key)
+			} else if text == "" {
+				fault("i18n/%s: %q is empty", locale, key)
+			}
+		}
 	}
 
 	headers := map[string]bool{}
@@ -172,7 +195,7 @@ func isLink(link string) bool {
 	return u.Scheme == "mailto" || (u.Scheme == "https" || u.Scheme == "http") && u.Hostname() != ""
 }
 
-// credentialFaults checks one provider's credential set. The texts belong to the GUIs, so a label is only a key.
+// credentialFaults checks one provider's credential set.
 func credentialFaults(id string, set CredentialSet) (faults []string) {
 	fault := func(format string, args ...any) { faults = append(faults, id+": "+fmt.Sprintf(format, args...)) }
 	label := func(text Text, key string) {

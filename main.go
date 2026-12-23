@@ -31,11 +31,12 @@ func run(args []string, stdout io.Writer) error {
 		_, err = fmt.Fprintln(stdout, version)
 		return err
 	case len(args) == 2 && args[0] == "build":
-		catalog, scripts, err := Load(".")
+		bundle, err := Load(".")
 		if err != nil {
 			return err
 		}
-		return json.NewEncoder(stdout).Encode(Bundle{Format, args[1], catalog, scripts})
+		bundle.Version = args[1]
+		return json.NewEncoder(stdout).Encode(bundle)
 	case len(args) == 3 && args[0] == "changes":
 		var catalogs [2]*Catalog
 		for i, path := range args[1:] {

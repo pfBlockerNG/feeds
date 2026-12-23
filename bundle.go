@@ -18,43 +18,65 @@ const Format = 1
 
 // Bundle is what a release delivers. sign.sh puts its signature before it.
 type Bundle struct {
-	Format  int               `json:"format"`
-	Version string            `json:"version"`
-	Catalog json.RawMessage   `json:"catalog"`
-	Scripts map[string]string `json:"scripts"`
+	Format  int                          `json:"format"`
+	Version string                       `json:"version"`
+	Catalog json.RawMessage              `json:"catalog"`
+	Scripts map[string]string            `json:"scripts"`
+	Texts   map[string]map[string]string `json:"texts"` // by locale, then by the key that the catalog names
 }
 
-// Load reads the catalog and the scripts of a checkout, and refuses them when they have a fault.
-func Load(dir string) (json.RawMessage, map[string]string, error) {
+// Load reads the bundle of a checkout, which has no version yet, and refuses one with a fault.
+func Load(dir string) (*Bundle, error) {
 	root, err := os.OpenRoot(dir) // no link leads out of it, to a file of the machine that builds the bundle
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	defer root.Close()
 	raw, err := root.ReadFile("feeds.json")
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	catalog, err := parseCatalog(raw)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	files, err := fs.ReadDir(root.FS(), "scripts")
+	scripts, err := readAll(root, "scripts")
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	scripts := map[string]string{}
-	for _, file := range files {
-		text, err := root.ReadFile("scripts/" + file.Name())
-		if err != nil {
-			return nil, nil, err
+	files, err := readAll(root, "i18n")
+	if err != nil {
+		return nil, err
+	}
+	texts := map[string]map[string]string{}
+	for file, content := range files {
+		var entries map[string]string
+		if err := jsonv2.Unmarshal([]byte(content), &entries); err != nil {
+			return nil, fmt.Errorf("i18n/%s: %w", file, err)
 		}
-		scripts[file.Name()] = string(text)
+		texts[strings.TrimSuffix(file, ".json")] = entries
 	}
-	if faults := Faults(catalog, scripts); len(faults) > 0 {
-		return nil, nil, errors.New(strings.Join(faults, "\n"))
+	if faults := Faults(catalog, scripts, texts); len(faults) > 0 {
+		return nil, errors.New(strings.Join(faults, "\n"))
 	}
-	return raw, scripts, nil
+	return &Bundle{Format: Format, Catalog: raw, Scripts: scripts, Texts: texts}, nil
+}
+
+// readAll reads the files of a directory, by name.
+func readAll(root *os.Root, dir string) (map[string]string, error) {
+	files, err := fs.ReadDir(root.FS(), dir)
+	if err != nil {
+		return nil, err
+	}
+	contents := map[string]string{}
+	for _, file := range files {
+		content, err := root.ReadFile(dir + "/" + file.Name())
+		if err != nil {
+			return nil, err
+		}
+		contents[file.Name()] = string(content)
+	}
+	return contents, nil
 }
 
 func parseCatalog(raw []byte) (*Catalog, error) {

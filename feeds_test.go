@@ -55,14 +55,21 @@ func feed(c map[string]any, section, group string, i int) map[string]any {
 
 var testScripts = map[string]string{"ip_pre_pfB_Page.star": "", "ip_pre_pfB_Other.star": "", "dnsbl_pre_pfB_D.star": "", "library.star": ""}
 
+func testTexts() map[string]map[string]string {
+	return map[string]map[string]string{
+		"en":    {"credentials.acme.label": "Acme", "credentials.acme.username.label": "User name", "credentials.acme.token.label": "Token"},
+		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"},
+	}
+}
+
 func TestTheRepositoryCanBeReleased(t *testing.T) {
-	if _, scripts, err := Load("."); err != nil || len(scripts) == 0 {
-		t.Fatalf("Load = %d scripts, %v", len(scripts), err)
+	if bundle, err := Load("."); err != nil || len(bundle.Scripts) == 0 {
+		t.Fatalf("Load = %+v, %v", bundle, err)
 	}
 }
 
 func TestFaultsAreReported(t *testing.T) {
-	if faults := Faults(parsed(t, tree(t)), testScripts); len(faults) > 0 {
+	if faults := Faults(parsed(t, tree(t)), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("the valid catalog has faults: %q", faults)
 	}
 	set := func(c map[string]any) map[string]any {
@@ -115,14 +122,26 @@ func TestFaultsAreReported(t *testing.T) {
 	} {
 		c := tree(t)
 		change(c)
-		if faults := Faults(parsed(t, c), testScripts); !strings.Contains(strings.Join(faults, "\n"), want) {
+		if faults := Faults(parsed(t, c), testScripts, testTexts()); !strings.Contains(strings.Join(faults, "\n"), want) {
 			t.Errorf("want a fault with %q, got %q", want, faults)
 		}
 	}
 	// Anything but the pfB_ names is an administrator's to use, so no other name of theirs may ship.
 	for _, name := range []string{"ip_pre_mine.sh", "a b.star", ".hidden", "ip_pre_mine.star", "dnsbl_post_x.star", "hook_pre_a.star"} {
-		if faults := Faults(parsed(t, tree(t)), map[string]string{"ip_pre_pfB_Page.star": "", name: ""}); len(faults) != 1 {
+		if faults := Faults(parsed(t, tree(t)), map[string]string{"ip_pre_pfB_Page.star": "", name: ""}, testTexts()); len(faults) != 1 {
 			t.Errorf("the script name %q: faults %q", name, faults)
+		}
+	}
+	for want, change := range map[string]func(texts map[string]map[string]string){
+		`no English text for "credentials.acme.token.label"`: func(texts map[string]map[string]string) { delete(texts["en"], "credentials.acme.token.label") },
+		`pt_BR: "credentials.acme.username.label" is empty`:  func(texts map[string]map[string]string) { texts["pt_BR"]["credentials.acme.username.label"] = "" },
+		`pt_BR: nothing uses "credentials.gone.label"`:       func(texts map[string]map[string]string) { texts["pt_BR"]["credentials.gone.label"] = "Gone" },
+		`"README.md" is not a locale`:                        func(texts map[string]map[string]string) { texts["README.md"] = nil },
+	} {
+		texts := testTexts()
+		change(texts)
+		if faults := Faults(parsed(t, tree(t)), testScripts, texts); len(faults) != 1 || !strings.Contains(faults[0], want) {
+			t.Errorf("want one fault with %q, got %q", want, faults)
 		}
 	}
 }
@@ -252,6 +271,7 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 		Version string
 		Catalog any
 		Scripts map[string]string
+		Texts   map[string]map[string]string
 	}
 	if err := json.Unmarshal(payload, &got); err != nil {
 		t.Fatal(err)
@@ -277,6 +297,13 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 			t.Errorf("the bundle's %s is not the repository's (%v)", f.Name(), err)
 		}
 	}
+	var english map[string]string
+	if raw, err := os.ReadFile("i18n/en.json"); err != nil || json.Unmarshal(raw, &english) != nil {
+		t.Fatalf("cannot read the English texts (%v)", err)
+	}
+	if len(english) == 0 || !reflect.DeepEqual(got.Texts["en"], english) {
+		t.Errorf("the bundle's English texts are %q, not the repository's", got.Texts["en"])
+	}
 }
 
 func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
@@ -297,24 +324,30 @@ func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
 	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	load := func(catalog, link string) error {
+	load := func(catalog, texts, link string) error {
 		dir := t.TempDir()
 		if os.Mkdir(filepath.Join(dir, "scripts"), 0o700) != nil || os.WriteFile(filepath.Join(dir, "feeds.json"), []byte(catalog), 0o600) != nil {
 			t.Fatal("cannot write the checkout")
 		}
+		if os.Mkdir(filepath.Join(dir, "i18n"), 0o700) != nil || os.WriteFile(filepath.Join(dir, "i18n", "en.json"), []byte(texts), 0o600) != nil {
+			t.Fatal("cannot write the texts")
+		}
 		if link != "" && os.Symlink(outside, filepath.Join(dir, "scripts", link)) != nil {
 			t.Fatal("cannot link")
 		}
-		_, _, err := Load(dir)
+		_, err := Load(dir)
 		return err
 	}
-	if err := load(good, ""); err != nil {
+	if err := load(good, "{}", ""); err != nil {
 		t.Fatal(err)
 	}
-	if err := load(strings.Replace(good, "https://a.example/", "ftp://a.example/", 1), ""); err == nil {
+	if err := load(strings.Replace(good, "https://a.example/", "ftp://a.example/", 1), "{}", ""); err == nil {
 		t.Error("loaded a catalog with a fault")
 	}
-	if err := load(good, "notes.star"); err == nil {
+	if err := load(good, "{}", "notes.star"); err == nil {
 		t.Error("loaded a script from outside the checkout")
+	}
+	if err := load(good, `{"a": "x", "a": "y"}`, ""); err == nil || !strings.Contains(err.Error(), "i18n/en.json") {
+		t.Errorf("loaded a text file that has a key twice: %v", err)
 	}
 }
