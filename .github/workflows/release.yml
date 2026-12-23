@@ -57,12 +57,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the bundle
+      - name: Build the bundle and the page that shows it
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir site
           go run . build "$VERSION" >bundle.json
+          go run . page "$VERSION" >site/index.html
       - name: Sign the bundle
         env:
           FEEDS_SIGNING_KEY: ${{ secrets.FEEDS_SIGNING_KEY }}
@@ -73,7 +73,7 @@ jobs:
           path: site
           retention-days: 30 # as long as a run can be re-run
 
-  # https://feeds.pfblockerng.com/feeds.bundle
+  # https://feeds.pfblockerng.com/ and its feeds.bundle
   publish:
     needs: [prepare, sign]
     environment: github-pages
@@ -101,7 +101,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The GitHub release that the page links to. It creates the tag.
       - env:
           GH_TOKEN: ${{ github.token }}
+          LAST: ${{ needs.prepare.outputs.last }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$VERSION" -f "sha=$GITHUB_SHA"
+        run: |
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" \
+            --notes "The catalog and the signed file of the latest release are at <https://feeds.pfblockerng.com/>." \
+            --generate-notes ${LAST:+--notes-start-tag "$LAST"}
