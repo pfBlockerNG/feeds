@@ -69,8 +69,12 @@
 	},
 	"ipv4": {
 		"PRI1": {
-			"info":		"PRI1 alias is a Primary Tier collection of Feeds from the most reputable blocklist providers.-LB-False positives should be minimal due to feed maintainers responsiveness.-LB-The frequency of updates is set to once per hour.",
-			"description":	"PRI1 - Collection of Feeds from the most reputable blocklist providers. (Primary tier)",
+			"info":		[
+				{"i18n": "feeds.ipv4.PRI1.info.1"},
+				{"i18n": "feeds.ipv4.PRI1.info.2"},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.PRI1.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -83,12 +87,12 @@
 							{
 							"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist.txt",
 							"header":	"Abuse_Feodo_C2_med",
-							"info":		"Medium - Indicator of compromise"
+							"info":		[{"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info"}]
 							},
 							{
 							"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist_aggressive.txt",
 							"header":	"Abuse_Feodo_C2_Agr",
-							"info":		"May cause False positives!"
+							"info":		[{"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info", "warning": true}]
 							}
 						]
 				},
@@ -152,7 +156,7 @@
 					"website":	"https://pulsedive.com/products/feed.php",
 					"url":		"https://pulsedive.com/premium?key={api_key}&types=ip",
 					"credential":	"pulsedive",
-					"info":		"Subscription based feed only!",
+					"info":		[{"i18n": "feeds.shared.subscription_only", "warning": true}],
 					"header":	"Pulsedive"
 				},
 				{
@@ -160,7 +164,7 @@
 					"website":	"https://qfeeds.com/",
 					"url":		"https://api.qfeeds.com/api?feed_type=malware_ip&api_token={api_token}",
 					"credential":	"qfeeds",
-					"info":		"API token required (free Community license available). Community data refreshes daily: set 'Update Frequency' to 'Once a day'. Plus refreshes every 4 hours, Premium every 20 minutes.",
+					"info":		[{"i18n": "feeds.shared.qfeeds_token"}],
 					"header":	"QFeeds_Malware_IP"
 				},
 				{
@@ -190,8 +194,12 @@
 			]
 		},
 		"PRI2": {
-			"info":		"PRI2 alias is a collection of Feeds from Secondary Tier providers.-LB-Low False positives.-LB-The frequency of updates is set to once per hour.",
-			"description":	"PRI2 - Collection of Feeds from Secondary Tier providers.",
+			"info":		[
+				{"i18n": "feeds.ipv4.PRI2.info.1"},
+				{"i18n": "feeds.ipv4.PRI2.info.2"},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.PRI2.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -206,8 +214,12 @@
 			]
 		},
 		"PRI3": {
-			"info":		"PRI3 alias is a collection of Feeds from Tertiary Tier providers.-LB-May contain some False positives.-LB-The frequency of updates is set to once per hour.",
-			"description":	"PRI3 - Collection of Feeds from Tertiary Tier providers.",
+			"info":		[
+				{"i18n": "feeds.ipv4.PRI3.info.1"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.PRI3.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -228,7 +240,7 @@
 					"credential":	"bambenek",
 					"basic":	["username", "password"],
 					"header":	"BBC_C2",
-					"info":		"Registration required. https://faf.bambenekconsulting.com/feeds/license.txt",
+					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-ipmasterlist.txt",
@@ -243,7 +255,7 @@
 					"website":	"https://www.blocklist.de/",
 					"contact":	"https://www.blocklist.de/en/contact.html",
 					"url":		"https://lists.blocklist.de/lists/all.txt",
-					"info":		"An alternative Alias exists below for individual BlockList DE Feeds",
+					"info":		[{"i18n": "feeds.ipv4.PRI3.BlockListDE_All.info"}],
 					"delist":	"https://www.blocklist.de/en/delist.html?ip=",
 					"header":	"BlockListDE_All"
 				},
@@ -356,8 +368,12 @@
 			]
 		},
 		"PRI4": {
-			"info":		"PRI4 alias is a collection of Feeds from Fourth Tier providers.-LB-May contain some False positives.-LB-The frequency of updates is set to once per hour.",
-			"description":	"PRI4 - Collection of Feeds from Fourth Tier providers.",
+			"info":		[
+				{"i18n": "feeds.ipv4.PRI4.info.1"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.PRI4.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -420,7 +436,7 @@
 					"website":	"https://zerodot1.gitlab.io/CoinBlockerListsWeb/index.html",
 					"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/MiningServerIPList.txt",
 					"register":	"https://pulsedive.com/feed/?fid=60",
-					"info":		"The final URL for this feed will be provided upon registration.",
+					"info":		[{"i18n": "feeds.ipv4.PRI4.CoinBlocker.info"}],
 					"donate":	"https://bit.ly/2NU3STB",
 					"header":	"CoinBlocker"
 				},
@@ -429,7 +445,7 @@
 					"feed":		"Cyber Crime WHQ",
 					"website":	"https://cybercrime-tracker.net/about.php",
 					"url":		"https://cybercrime-tracker.net/csv.php",
-					"info":		"Discontinued: the provider changed its access rules and format; this feed is not currently supported.",
+					"info":		[{"i18n": "feeds.ipv4.PRI4.CCT_IP.info", "warning": true}],
 					"header":	"CCT_IP"
 				},
 				{
@@ -490,8 +506,12 @@
 			]
 		},
 		"PRI5": {
-			"info":		"PRI5 alias is a collection of Feeds from Fifth Tier providers.-LB-May contain some False positives.-LB-The frequency of updates is set to once per day.",
-			"description":	"PRI5 - Collection of Feeds from Fifth Tier providers.",
+			"info":		[
+				{"i18n": "feeds.ipv4.PRI5.info.1"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.ipv4.PRI5.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -504,8 +524,8 @@
 			]
 		},
 		"DoH_IP": {
-			"info":		"A list of DNS-over-HTTPS servers.",
-			"description":	"List of DNS-over-HTTPS servers.",
+			"info":		[{"i18n": "feeds.shared.doh_list"}],
+			"description":	{"i18n": "feeds.shared.doh"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -524,8 +544,8 @@
 			]
 		},
 		"SCANNERS": {
-			"info":		"These are feeds that scan the Internet for exposed services",
-			"description":	"Scanners - Searching for exposed services",
+			"info":		[{"i18n": "feeds.ipv4.SCANNERS.info"}],
+			"description":	{"i18n": "feeds.ipv4.SCANNERS.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -583,8 +603,12 @@
 			]
 		},
 		"SFS": {
-			"info":		"SFS alias is a feed from Stop Forum Spam.-LB-This is an aggressive feed which is typically used to protect webservers etc.-LB-The frequency of updates is set to once every 8 hours. (3x / Day)",
-			"description":	"SFS - Stop Forum Spam",
+			"info":		[
+				{"i18n": "feeds.shared.sfs_alias"},
+				{"i18n": "feeds.shared.sfs_aggressive", "warning": true},
+				{"i18n": "feeds.ipv4.SFS.info.3"}
+			],
+			"description":	{"i18n": "feeds.shared.sfs"},
 			"action":	"block",
 			"cron":		"08hours",
 			"feeds": [
@@ -623,8 +647,12 @@
 			]
 		},
 		"TOR": {
-			"info":		"TOR is a collection of Feeds for the TOR network (EN = exit nodes, All = exit nodes + relays).-LB-Do not enable this feed if you utilize the TOR service as it will break connectivity.-LB-The frequency of updates is set to once per hour.",
-			"description":	"TOR - Collection of Feeds for the TOR network.",
+			"info":		[
+				{"i18n": "feeds.ipv4.TOR.info.1"},
+				{"i18n": "feeds.ipv4.TOR.info.2", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.TOR.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -676,8 +704,11 @@
 			]
 		},
 		"MAIL": {
-			"info":		"MAIL is a collection of Feeds for Mail Server specific blocklists.-LB-The frequency of updates is set to once per hour.",
-			"description":	"MAIL - Collection of Feeds for Mail Server specific blocklists.",
+			"info":		[
+				{"i18n": "feeds.ipv4.MAIL.info.1"},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.MAIL.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -685,7 +716,7 @@
 					"feed":		"Lashback",
 					"website":	"https://blacklist.lashback.com/",
 					"url":		"http://www.unsubscore.com/blacklist.txt",
-					"info":		"This is a very large Feed (~1.3M lines). To utilize, increase the pfSense 'Firewall Maximum Table entries' limit to 3-4M.",
+					"info":		[{"i18n": "feeds.ipv4.MAIL.LB_BL.info", "warning": true}],
 					"header":	"LB_BL"
 				},
 				{
@@ -723,8 +754,8 @@
 			]
 		},
 		"DNS_4": {
-			"info":		"A list of Public DNS servers.",
-			"description":	"List of Public DNS Servers.",
+			"info":		[{"i18n": "feeds.shared.public_dns_list"}],
+			"description":	{"i18n": "feeds.shared.public_dns"},
 			"action":	"permit",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -743,8 +774,12 @@
 			]
 		},
 		"Internic_4": {
-			"info":		"Internic is a list of the 13 IPv4 Root DNS servers via Internic Domain Registration service.-LB-Typically used with 'Permit Outbound'.-LB-The frequency of updates is set to once per week.",
-			"description":	"Internic - List of the 13 IPv4 Root DNS servers via Internic Domain Registration service.",
+			"info":		[
+				{"i18n": "feeds.ipv4.Internic_4.info.1"},
+				{"i18n": "feeds.shared.permit_outbound"},
+				{"i18n": "feeds.shared.weekly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.Internic_4.description"},
 			"action":	"permit",
 			"cron":		"Weekly",
 			"feeds": [
@@ -757,8 +792,8 @@
 			]
 		},
 		"Proxy_IP": {
-			"info":		"A list of free, public, forward proxy servers.",
-			"description":	"List of public Proxy servers.",
+			"info":		[{"i18n": "feeds.ipv4.Proxy_IP.info"}],
+			"description":	{"i18n": "feeds.ipv4.Proxy_IP.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -771,8 +806,8 @@
 			]
 		},
 		"Torrent_IP": {
-			"info":		"A list of Torrent trackers.",
-			"description":	"List of Torrent trackers.",
+			"info":		[{"i18n": "feeds.shared.torrent_list"}],
+			"description":	{"i18n": "feeds.shared.torrent"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -785,8 +820,8 @@
 			]
 		},
 		"VPN_4": {
-			"info":		"A list of common VPN providers",
-			"description":	"List of common VPN providers.",
+			"info":		[{"i18n": "feeds.shared.vpn_list"}],
+			"description":	{"i18n": "feeds.shared.vpn"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -799,8 +834,13 @@
 			]
 		},
 		"BlockListDE": {
-			"info":		"BlockList.DE is a fail2ban reporting service.-LB-The 'PRI3 Alias' contains a single URL for all BlockList.DE feeds.-LB-This BlockList.DE Alias can be utilized to enable specific BlockList.DE Feeds, as desired.-LB-The frequency of updates is set to once per hour.",
-			"description":	"Collection of specific fail2ban reporting service Feeds.",
+			"info":		[
+				{"i18n": "feeds.shared.blocklistde"},
+				{"i18n": "feeds.shared.blocklistde_pri3"},
+				{"i18n": "feeds.ipv4.BlockListDE.info.3"},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.BlockListDE.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -899,8 +939,13 @@
 			]
 		},
 		"HoneyPot": {
-			"info":		"HoneyPot alias is a collection of nine short lists of Project HoneyPot, 50 addresses each.-LB-The lists are no plain text: the group's 'Pre-process Script' reads them, and is selected with them.-LB-May contain some False positives.-LB-The frequency of updates is set to once per hour.",
-			"description":	"HoneyPot - Collection of Feeds from Project HoneyPot.",
+			"info":		[
+				{"i18n": "feeds.ipv4.HoneyPot.info.1"},
+				{"i18n": "feeds.ipv4.HoneyPot.info.2"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv4.HoneyPot.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -997,8 +1042,8 @@
 			]
 		},
 		"AWS_4": {
-			"info":		"IP ranges for Amazon AWS. Use the 'Advanced Settings' section of 'IPv4' to select the 'Pre-process Script' of one AWS Region; adding the feed selects the one of all Regions",
-			"description":	"IP ranges for Amazon AWS.",
+			"info":		[{"i18n": "feeds.ipv4.AWS_4.info"}],
+			"description":	{"i18n": "feeds.shared.aws"},
 			"action":	"permit",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1014,8 +1059,12 @@
 	},
 	"ipv6": {
 		"PRI1_6": {
-			"info":		"PRI1_6 alias is a Primary Tier collection of IPv6 Feeds.-LB-May contain some False positives.-LB-The frequency of updates is set to once per hour.",
-			"description":	"PRI1_6 - collection of IPv6 Feeds from the most reputable blocklist providers.",
+			"info":		[
+				{"i18n": "feeds.ipv6.PRI1_6.info.1"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv6.PRI1_6.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -1036,7 +1085,7 @@
 					"website":	"https://qfeeds.com/",
 					"url":		"https://api.qfeeds.com/api?feed_type=malware_ip&api_token={api_token}",
 					"credential":	"qfeeds",
-					"info":		"API token required (free Community license available). Community data refreshes daily: set 'Update Frequency' to 'Once a day'. Plus refreshes every 4 hours, Premium every 20 minutes.",
+					"info":		[{"i18n": "feeds.shared.qfeeds_token"}],
 					"header":	"QFeeds_Malware_IP6"
 				},
 				{
@@ -1050,8 +1099,8 @@
 			]
 		},
 		"DoH_6": {
-			"info":		"A list of DNS-over-HTTPS servers.",
-			"description":	"List of DNS-over-HTTPS servers.",
+			"info":		[{"i18n": "feeds.shared.doh_list"}],
+			"description":	{"i18n": "feeds.shared.doh"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1070,8 +1119,12 @@
 			]
 		},
 		"SFS_6": {
-			"info":		"SFS alias is a feed from Stop Forum Spam.-LB-This is an aggressive feed which is typically used to protect webservers etc.-LB-The frequency of updates is set to once every 12 hours. (2x / Day)",
-			"description":	"SFS - Stop Forum Spam",
+			"info":		[
+				{"i18n": "feeds.shared.sfs_alias"},
+				{"i18n": "feeds.shared.sfs_aggressive", "warning": true},
+				{"i18n": "feeds.ipv6.SFS_6.info.3"}
+			],
+			"description":	{"i18n": "feeds.shared.sfs"},
 			"action":	"block",
 			"cron":		"12hours",
 			"feeds": [
@@ -1106,8 +1159,8 @@
 			]
 		},
 		"DNS_6": {
-			"info":		"A list of Public DNS servers.",
-			"description":	"List of Public DNS Servers.",
+			"info":		[{"i18n": "feeds.shared.public_dns_list"}],
+			"description":	{"i18n": "feeds.shared.public_dns"},
 			"action":	"permit",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1126,8 +1179,12 @@
 			]
 		},
 		"Internic_6": {
-			"info":		"Internic is a list of the 13 IPv6 Root DNS servers via Internic Domain Registration service.-LB-Typically used with 'Permit Outbound'.-LB-The frequency of updates is set to once per week.",
-			"description":	"Internic - List of the 13 IPv6 Root DNS servers via Internic Domain Registration service.",
+			"info":		[
+				{"i18n": "feeds.ipv6.Internic_6.info.1"},
+				{"i18n": "feeds.shared.permit_outbound"},
+				{"i18n": "feeds.shared.weekly"}
+			],
+			"description":	{"i18n": "feeds.ipv6.Internic_6.description"},
 			"action":	"permit",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1141,8 +1198,8 @@
 		},
 		"VPN_6": {
 			"status":	"discontinued",
-			"info":		"A list of common VPN providers",
-			"description":	"List of common VPN providers.",
+			"info":		[{"i18n": "feeds.shared.vpn_list"}],
+			"description":	{"i18n": "feeds.shared.vpn"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1155,8 +1212,8 @@
 			]
 		},
 		"AWS_6": {
-			"info":		"IP ranges for Amazon AWS. Use the 'Advanced Settings' section of 'IPv6' to select the 'Pre-process Script' of one AWS Region; adding the feed selects the one of all Regions",
-			"description":	"IP ranges for Amazon AWS.",
+			"info":		[{"i18n": "feeds.ipv6.AWS_6.info"}],
+			"description":	{"i18n": "feeds.shared.aws"},
 			"action":	"permit",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1170,8 +1227,8 @@
 			]
 		},
 		"CC_6": {
-			"info":		"CautiousConnect list blocks all IPv6 space except for known good destinations.",
-			"description":	"CautiousConnect IP block ranges.",
+			"info":		[{"i18n": "feeds.ipv6.CC_6.info", "warning": true}],
+			"description":	{"i18n": "feeds.ipv6.CC_6.description"},
 			"action":	"deny",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1180,14 +1237,19 @@
 					"website":	"https://sixint.io/products/cc_docs/about.html",
 					"url":		"https://block.sixint.io/cc/cautiousconnect-block.txt.gz?key={api_key}",
 					"credential":	"sixint",
-					"info":		"Free list; registration required.",
+					"info":		[{"i18n": "feeds.ipv6.CC_6.CC6.info"}],
 					"header":	"CC6"
 				}
 			]
 		},
 		"BlockListDE_6": {
-			"info":		"BlockList.DE is a fail2ban reporting service.-LB-The 'PRI3 Alias' contains a single URL for all BlockList.DE feeds.-LB-This BlockListDE_6 Alias can be utilized to enable specific BlockList.DE IPv6 Feeds, as desired.-LB-The frequency of updates is set to once per hour.",
-			"description":	"Collection of specific fail2ban reporting service IPv6 Feeds.",
+			"info":		[
+				{"i18n": "feeds.shared.blocklistde"},
+				{"i18n": "feeds.shared.blocklistde_pri3"},
+				{"i18n": "feeds.ipv6.BlockListDE_6.info.3"},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv6.BlockListDE_6.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -1288,8 +1350,8 @@
 	},
 	"dnsbl": {
 		"EasyList": {
-			"info":		"EasyList are Feeds originally designed for filtering on browser based extensions. The DNSBL parser will only utilize those domains which are listed to be blocked in full",
-			"description":	"EasyList Feeds - Utilizing only the domains which are listed to be blocked in full.",
+			"info":		[{"i18n": "feeds.dnsbl.EasyList.info"}],
+			"description":	{"i18n": "feeds.dnsbl.EasyList.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1454,8 +1516,12 @@
 			]
 		},
 		"ADs": {
-			"info":		"ADs group is a collection of ADvertisement Domain Feeds.-LB-Some sites may become slow or unresponsive. Whitelist Domains as required.-LB-The frequency of updates is set to once per day.",
-			"description":	"ADs - Collection of ADvertisement Domain Feeds.",
+			"info":		[
+				{"i18n": "feeds.dnsbl.ADs.info.1"},
+				{"i18n": "feeds.dnsbl.ADs.info.2", "warning": true},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.ADs.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1492,8 +1558,8 @@
 			]
 		},
 		"ADs_Basic": {
-			"info":		"ADs Basic is a minimal collection of ADvertisement Domain Feeds.",
-			"description":	"ADs Basic - Collection of ADvertisement Domain Feeds.", 
+			"info":		[{"i18n": "feeds.dnsbl.ADs_Basic.info"}],
+			"description":	{"i18n": "feeds.dnsbl.ADs_Basic.description"}, 
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1506,8 +1572,8 @@
 			]
 		},
 		"Email": {
-			"info":		"List of email providers. If not filtered by 'TOP1M Whitelist' may block many websites.",
-			"description":	"Email - List of email providers domains.",
+			"info":		[{"i18n": "feeds.dnsbl.Email.info", "warning": true}],
+			"description":	{"i18n": "feeds.dnsbl.Email.description"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1520,8 +1586,12 @@
 			]
 		},
 		"Malicious": {
-			"info":		"Malicious group is a collection of Malicious Domain Feeds.-LB-May contain false positives.-LB-The frequency of updates is set to once per day.",
-			"description":	"Malicious - Collection of Malicious Domain Feeds.",
+			"info":		[
+				{"i18n": "feeds.dnsbl.Malicious.info.1"},
+				{"i18n": "feeds.shared.false_positives", "warning": true},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.Malicious.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1603,7 +1673,7 @@
 					"website":	"https://qfeeds.com/",
 					"url":		"https://api.qfeeds.com/api?feed_type=malware_domains&api_token={api_token}",
 					"credential":	"qfeeds",
-					"info":		"API token required (free Community license available). Community data refreshes daily: set 'Update Frequency' to 'Once a day'. Plus refreshes every 4 hours, Premium every 20 minutes.",
+					"info":		[{"i18n": "feeds.shared.qfeeds_token"}],
 					"header":	"QFeeds_Malware_Domains"
 				},
 				{
@@ -1635,8 +1705,13 @@
 			]
 		},
 		"Phishing": {
-			"info":		"Phishing group is a collection of Phishing Domain Feeds.-LB-These phishing domains are based on full URLs, so there may be some False Positives.-LB-It's recommended to use the 'TOP1M Whitelist'.-LB-The frequency of updates is set to once per day.",
-			"description":	"Phishing - Collection of Phishing Domain Feeds.",
+			"info":		[
+				{"i18n": "feeds.dnsbl.Phishing.info.1"},
+				{"i18n": "feeds.dnsbl.Phishing.info.2", "warning": true},
+				{"i18n": "feeds.dnsbl.Phishing.info.3"},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.Phishing.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1663,7 +1738,7 @@
 					"credential":	"bambenek",
 					"basic":	["username", "password"],
 					"header":	"BBC_DC2",
-					"info":		"Registration required. https://faf.bambenekconsulting.com/feeds/license.txt",
+					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist.txt",
@@ -1678,7 +1753,7 @@
 					"feed":		"Internet Storm Center",
 					"website":	"https://isc.sans.edu/suspicious_domains.html",
 					"url":		"https://isc.sans.edu/feeds/suspiciousdomains_High.txt",
-					"info":		"Currently suspended: (06-2020) - https://isc.sans.edu/suspicious_domains.html",
+					"info":		[{"i18n": "feeds.dnsbl.Phishing.ISC_SDH.info", "warning": true}],
 					"header":	"ISC_SDH",
 					"alternate": [
 							{
@@ -1714,15 +1789,18 @@
 							"url":		"https://data.phishtank.com/data/{app_key}/online-valid.csv.bz2",
 							"credential":	"phishtank",
 							"header":	"PhishTank_R",
-							"info":		"Register for an API key to download more frequently."
+							"info":		[{"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
 							}
 					]
 				}
 			]
 		},
 		"BBcan177": {
-			"info":		"BBcan177 is a Domain feed as provided by BBcan177.-LB-The frequency of updates is set to once per day.",
-			"description":	"BBcan177 - Feed as provided by BBcan177.",
+			"info":		[
+				{"i18n": "feeds.dnsbl.BBcan177.info.1"},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.BBcan177.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1735,8 +1813,8 @@
 			]
 		},
 		"URL_Shorteners": {
-			"info":		"A list of URL Shorteners",
-			"description":	"List of URL Shorteners",
+			"info":		[{"i18n": "feeds.dnsbl.URL_Shorteners.info"}],
+			"description":	{"i18n": "feeds.dnsbl.URL_Shorteners.description"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1750,8 +1828,8 @@
 			]
 		},
 		"Skype_Resolvers": {
-			"info":		"A list of Skype Resolvers",
-			"description":	"List of Skype Resolvers",
+			"info":		[{"i18n": "feeds.dnsbl.Skype_Resolvers.info"}],
+			"description":	{"i18n": "feeds.dnsbl.Skype_Resolvers.description"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1765,8 +1843,8 @@
 			]
 		},
 		"STUN": {
-			"info":		"A list of public STUN servers.",
-			"description":	"List of STUN servers.",
+			"info":		[{"i18n": "feeds.dnsbl.STUN.info"}],
+			"description":	{"i18n": "feeds.dnsbl.STUN.description"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -1779,8 +1857,8 @@
 			]
 		},
 		"DoH": {
-			"info":		"A list of DNS-over-HTTPS servers.",
-			"description":	"List of DNS-over-HTTPS servers.",
+			"info":		[{"i18n": "feeds.shared.doh_list"}],
+			"description":	{"i18n": "feeds.shared.doh"},
 			"action":	"block",
 			"cron":		"Weekly",
 			"feeds": [
@@ -1795,7 +1873,7 @@
 					"website":	"https://github.com/bambenek/block-doh",
 					"url":		"https://raw.githubusercontent.com/bambenek/block-doh/master/doh-hosts.txt",
 					"header":	"Bambenek_DoH",
-					"info":		"https://osint.bambenekconsulting.com/feeds/license.txt"
+					"info":		[{"i18n": "feeds.dnsbl.DoH.Bambenek_DoH.info"}]
 				},
 				{
 					"feed":		"Dallas Haselhorst",
@@ -1812,8 +1890,8 @@
 			]
 		},
 		"Torrent": {
-			"info":		"A list of Torrent trackers.",
-			"description":	"List of Torrent trackers.",
+			"info":		[{"i18n": "feeds.shared.torrent_list"}],
+			"description":	{"i18n": "feeds.shared.torrent"},
 			"action":	"block",
 			"cron":		"01hour",
 			"feeds": [
@@ -1826,8 +1904,11 @@
 			]
 		},
 		"BBC": {
-			"info":		"BBC is a DGA type feed of malicious domains (3 day window).-LB-This is a large feed (~400k Domains / [Agr: ~800k] ).",
-			"description":	"BBC - DGA type feed of malicious domains (3 day window).",
+			"info":		[
+				{"i18n": "feeds.dnsbl.BBC.info.1"},
+				{"i18n": "feeds.dnsbl.BBC.info.2", "warning": true}
+			],
+			"description":	{"i18n": "feeds.dnsbl.BBC.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1838,7 +1919,7 @@
 					"credential":	"bambenek",
 					"basic":	["username", "password"],
 					"header":	"BBC_DGA",
-					"info":		"Registration required. https://faf.bambenekconsulting.com/feeds/license.txt",
+					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed.gz",
@@ -1851,8 +1932,12 @@
 			]
 		},
 		"Malicious2": {
-			"info":		"Malicious2 group is a second tier collection of Malicious Domain Feeds.-LB-May contain false positives.-LB-The frequency of updates is set to once per day.",
-			"description":	"Malicious2 - Collection of Feeds from Secondary Tier providers.",
+			"info":		[
+				{"i18n": "feeds.dnsbl.Malicious2.info.1"},
+				{"i18n": "feeds.shared.false_positives", "warning": true},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.Malicious2.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -1860,7 +1945,7 @@
 					"feed":		"Abuse",
 					"website":	"https://threatfox.abuse.ch/",
 					"url":		"https://threatfox.abuse.ch/downloads/hostfile/",
-					"info":		"Feed of shared IOCs from the infosec community, may contain FPs",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.Abuse_ThreatFox.info", "warning": true}],
 					"header":	"Abuse_ThreatFox"
 				},
 				{
@@ -1868,7 +1953,7 @@
 					"feed":		"The AntiSocial Engineer",
 					"website":	"https://theantisocialengineer.com/blacklist/",
 					"url":		"https://theantisocialengineer.com/AntiSocial_Blacklist_Community_V1.txt",
-					"info":		"Discontinued: the publisher decommissioned this blocklist on 30 September 2025.",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.AntiSocial_UK_BD.info", "warning": true}],
 					"header":	"AntiSocial_UK_BD"
 				},
 				{
@@ -1947,7 +2032,7 @@
 					"website":	"https://pulsedive.com/products/feed.php",
 					"url":		"https://pulsedive.com/premium?key={api_key}&types=domain",
 					"credential":	"pulsedive",
-					"info":		"Subscription based feed only!",
+					"info":		[{"i18n": "feeds.shared.subscription_only", "warning": true}],
 					"header":	"Pulsedive_BD"
 				},
 				{
@@ -1978,7 +2063,7 @@
 					"feed":		"Kowabit",
 					"website":	"https://www.kowabit.de/blcklst/",
 					"url":		"https://list.kwbt.de/fritzboxliste.txt",
-					"info":		"Contains false positives!",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.Kowabit.info", "warning": true}],
 					"header":	"Kowabit"
 				},
 				{
@@ -2035,14 +2120,18 @@
 					"feed":		"Elad Karako",
 					"website":	"https://github.com/eladkarako/hosts",
 					"url":		"https://raw.githubusercontent.com/eladkarako/hosts/master/_raw__hosts.txt",
-					"info":		"This is a large feed ~480k lines",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.EladKarako_BD.info", "warning": true}],
 					"header":	"EladKarako_BD"
 				}
 			]
 		},
 		"Cryptojackers": {
-			"info":		"Cryptojackers group is a collection of Malicious Domain crypto mining Feeds.-LB-May contain false positives.-LB-The frequency of updates is set to once per day.",
-			"description":	"Cryptojackers - Collection of Malicious Domain crypto mining Feeds",
+			"info":		[
+				{"i18n": "feeds.dnsbl.Cryptojackers.info.1"},
+				{"i18n": "feeds.shared.false_positives", "warning": true},
+				{"i18n": "feeds.shared.daily"}
+			],
+			"description":	{"i18n": "feeds.dnsbl.Cryptojackers.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2070,7 +2159,7 @@
 					"feed":		"Monero Miner",
 					"website":	"https://laskowski-tech.com/2017/12/15/crypto-miners-on-webservers-part-2/",
 					"url":		"https://raw.githubusercontent.com/Hestat/minerchk/master/hostslist.txt",
-					"info":		"This feed is also contained in the CoinBlocker feed",
+					"info":		[{"i18n": "feeds.dnsbl.Cryptojackers.MoneroMiner.info"}],
 					"header":	"MoneroMiner"
 				},
 				{
@@ -2082,8 +2171,8 @@
 			]
 		},
 		"Compilation": {
-			"info":		"Compilation group is a collection of feeds containing data from a group of other feeds.",
-			"description":	"Compilation - feeds that aggregate other feeds",
+			"info":		[{"i18n": "feeds.dnsbl.Compilation.info"}],
+			"description":	{"i18n": "feeds.dnsbl.Compilation.description"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2092,7 +2181,7 @@
 					"website":	"https://oisd.nl/",
 					"url":		"https://dbl.oisd.nl/",
 					"header":	"OISD",
-					"info":		"Ads, (Mobile) App Ads, Phishing, Malvertising, Malware, Spyware, Ransomware, CryptoJacking, Scam, Telemetry, Analytics, Tracking (Where not needed for proper functionality)."
+					"info":		[{"i18n": "feeds.dnsbl.Compilation.OISD.info"}]
 				},
 				{
 					"feed":		"Phishing Army",
@@ -2105,13 +2194,13 @@
 							"header":	"PhishingArmy_agr"
 							}
 						],
-					"info":		"Generated every 6 hours from PhishTank, OpenPhish, Cert.pl and PhishFindR reports. Each domain is analyzed to eliminate false positives, through the Whitelist of Anudeep and the Alexa Rank."
+					"info":		[{"i18n": "feeds.dnsbl.Compilation.PhishingArmy.info"}]
 				}
 			]
 		},
 		"Firebog_Suspicious": {
-			"info":		"Suspicious domains",
-			"description":	"Suspicious domains",
+			"info":		[{"i18n": "feeds.shared.suspicious"}],
+			"description":	{"i18n": "feeds.shared.suspicious"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2132,7 +2221,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/static/w3kbl.txt",
 					"header":	"WaLLy3Ks",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Matomo Referrer Spam",
@@ -2167,8 +2256,8 @@
 			]
 		},
 		"Firebog_Advertising": {
-			"info":		"Advertising domains",
-			"description":	"Advertising domains",
+			"info":		[{"i18n": "feeds.shared.advertising"}],
+			"description":	{"i18n": "feeds.shared.advertising"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2177,14 +2266,14 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/AdguardDNS.txt",
 					"header":	"Adguard_DNS",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"LanikSJ's Admiral Anti-Adblock",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Admiral.txt",
 					"header":	"LanikSJ",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Anudeep ND's Blacklist",
@@ -2197,7 +2286,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Easylist.txt",
 					"header":	"Easylist_FB",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Peter Lowe's Adservers",
@@ -2226,8 +2315,8 @@
 			]
 		},
 		"Firebog_Trackers": {
-			"info":		"Tracking domains",
-			"description":	"Tracking domains",
+			"info":		[{"i18n": "feeds.shared.tracking"}],
+			"description":	{"i18n": "feeds.shared.tracking"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2236,14 +2325,14 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Easyprivacy.txt",
 					"header":	"Easyprivacy",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Fabrice Prigent's Ads",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Ads.txt",
 					"header":	"Prigent_Ads",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Fademind's 2o7 Network Trackers",
@@ -2296,8 +2385,8 @@
 			]
 		},
 		"Firebog_Malicious": {
-			"info":		"Malicious domains",
-			"description":	"Malicious domains",
+			"info":		[{"i18n": "feeds.shared.malicious"}],
+			"description":	{"i18n": "feeds.shared.malicious"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [
@@ -2318,7 +2407,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Crypto.txt",
 					"header":	"Prigent_Crypto",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"status":	"discontinued",
@@ -2345,7 +2434,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Shalla-mal.txt",
 					"header":	"Shalla_Malicious",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Fademind's Risky Hosts",
@@ -2364,7 +2453,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Malware.txt",
 					"header":	"Prigent_Malware",
-					"info":		"This feed is a formatted copy of the original source feed. See https://firebog.net for more information."
+					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
 					"feed":		"Turkey High Risk Phishing Blacklist",
@@ -2375,8 +2464,8 @@
 			]
 		},
 		"Firebog_Other": {
-			"info":		"Other lists: cryptocurrency mining, adult content and social-network domains",
-			"description":	"Other lists: cryptocurrency mining, adult content and social-network domains",
+			"info":		[{"i18n": "feeds.shared.other"}],
+			"description":	{"i18n": "feeds.shared.other"},
 			"action":	"block",
 			"cron":		"EveryDay",
 			"feeds": [

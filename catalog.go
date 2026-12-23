@@ -36,9 +36,15 @@ type Text struct {
 	Key string `json:"i18n"`
 }
 
+// Note is a sentence about a group or a feed. A warning is one that a user should see before they choose it.
+type Note struct {
+	Key     string `json:"i18n"`
+	Warning bool   `json:"warning"`
+}
+
 type Group struct {
-	Info        string `json:"info"`
-	Description string `json:"description"`
+	Info        []Note `json:"info"`
+	Description Text   `json:"description"`
 	Action      string `json:"action"`
 	Cron        string `json:"cron"`
 	Status      string `json:"status"`
@@ -50,7 +56,7 @@ type Feed struct {
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
 	PastURLs   []string          `json:"past_urls"`
-	Info       string            `json:"info"`
+	Info       []Note            `json:"info"`
 	Website    string            `json:"website"`
 	Contact    string            `json:"contact"`
 	Delist     string            `json:"delist"`
@@ -126,31 +132,10 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 			}
 		}
 	}
-	labels := map[string]bool{}
 	for id, set := range c.Credentials {
 		faults = append(faults, credentialFaults(id, set)...)
-		labels["credentials."+id+".label"] = true
-		for field := range set.Fields {
-			labels["credentials."+id+"."+field+".label"] = true
-		}
 	}
-	for key := range labels {
-		if _, ok := texts["en"][key]; !ok {
-			fault("i18n: no English text for %q", key)
-		}
-	}
-	for locale, entries := range texts {
-		if !localeName.MatchString(locale) {
-			fault("i18n: %q is not a locale", locale)
-		}
-		for key, text := range entries {
-			if !labels[key] {
-				fault("i18n/%s: nothing uses %q", locale, key)
-			} else if text == "" {
-				fault("i18n/%s: %q is empty", locale, key)
-			}
-		}
-	}
+	faults = append(faults, textFaults(c.keys(), texts)...)
 
 	headers := map[string]bool{}
 	c.each(func(where, prefix string, feed Feed, offered bool) {
@@ -183,6 +168,56 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 		}
 	})
 	slices.Sort(faults) // the maps above have no order
+	return faults
+}
+
+// keys are those of the texts that the catalog names.
+func (c *Catalog) keys() map[string]bool {
+	keys := map[string]bool{}
+	note := func(notes []Note) {
+		for _, n := range notes {
+			keys[n.Key] = true
+		}
+	}
+	for _, set := range c.Credentials {
+		keys[set.Label.Key] = true
+		for _, field := range set.Fields {
+			keys[field.Label.Key] = true
+		}
+	}
+	for _, s := range c.sections() {
+		for _, group := range s.groups {
+			keys[group.Description.Key] = true
+			note(group.Info)
+		}
+	}
+	c.each(func(_, _ string, feed Feed, _ bool) { note(feed.Info) })
+	return keys
+}
+
+// textFaults checks the texts against the keys that the catalog names. Each GUI has a layout of its own, so a text has none.
+func textFaults(keys map[string]bool, texts map[string]map[string]string) (faults []string) {
+	fault := func(format string, args ...any) { faults = append(faults, fmt.Sprintf("i18n"+format, args...)) }
+	for key := range keys {
+		if _, ok := texts["en"][key]; !ok {
+			fault(": no English text for %q", key)
+		}
+	}
+	for locale, entries := range texts {
+		if !localeName.MatchString(locale) {
+			fault(": %q is not a locale", locale)
+		}
+		for key, text := range entries {
+			switch {
+			case !keys[key]:
+				fault("/%s: nothing uses %q", locale, key)
+			case text == "":
+				fault("/%s: %q is empty", locale, key)
+			case strings.ContainsAny(text, "<>\t\r\n") || strings.Contains(text, "-LB-"):
+				fault("/%s: %q has markup", locale, key)
+			}
+		}
+	}
 	return faults
 }
 

@@ -27,10 +27,11 @@ func tree(t *testing.T) map[string]any {
 	  "credentials": {"acme": {"label": {"i18n": "credentials.acme.label"}, "register": "https://acme.example/", "fields": {
 	    "username": {"label": {"i18n": "credentials.acme.username.label"}, "secret": false},
 	    "token": {"label": {"i18n": "credentials.acme.token.label"}, "secret": true}}}},
-	  "ipv4": {"G4": {"feeds": [{"header": "Keyed", "url": "https://acme.example/list?k={token}", "credential": "acme",
-	    "alternate": [{"header": "Alt", "url": "https://alt.example/list"}]}, {"header": "Open", "url": "http://open.example/a.txt"}]}},
-	  "ipv6": {"G6": {"feeds": [{"header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
-	  "dnsbl": {"D": {"feeds": [{"header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`), &c); err != nil {
+	  "ipv4": {"G4": {"description": {"i18n": "g4"}, "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}],
+	    "feeds": [{"header": "Keyed", "url": "https://acme.example/list?k={token}", "credential": "acme",
+	    "alternate": [{"header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"header": "Open", "url": "http://open.example/a.txt"}]}},
+	  "ipv6": {"G6": {"description": {"i18n": "g6"}, "feeds": [{"header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
+	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`), &c); err != nil {
 		t.Fatal(err)
 	}
 	return c
@@ -57,7 +58,8 @@ var testScripts = map[string]string{"ip_pre_pfB_Page.star": "", "ip_pre_pfB_Othe
 
 func testTexts() map[string]map[string]string {
 	return map[string]map[string]string{
-		"en":    {"credentials.acme.label": "Acme", "credentials.acme.username.label": "User name", "credentials.acme.token.label": "Token"},
+		"en": {"credentials.acme.label": "Acme", "credentials.acme.username.label": "User name", "credentials.acme.token.label": "Token",
+			"d": "D", "g4": "G4", "about": "About", "large": "Large", "alt": "Alternate", "g6": "G6"},
 		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"},
 	}
 }
@@ -96,6 +98,8 @@ func TestFaultsAreReported(t *testing.T) {
 		`"ip_pre_pfB_Page.star" are the scripts`: func(c map[string]any) {
 			open(c)["script"], keyed(c)["script"] = "ip_pre_pfB_Page.star", "ip_pre_pfB_Other.star"
 		},
+		`no English text for ""`:                func(c map[string]any) { delete(c["ipv4"].(map[string]any)["G4"].(map[string]any), "description") },
+		`no English text for "new"`:             func(c map[string]any) { open(c)["info"] = []any{map[string]any{"i18n": "new"}} },
 		"not a set ID":                          func(c map[string]any) { c["credentials"].(map[string]any)["a.b"] = set(c) },
 		`"credentials.acme.label"}`:             func(c map[string]any) { set(c)["label"] = map[string]any{"i18n": "Acme"} },
 		`"credentials.acme.token.label"`:        func(c map[string]any) { token(c)["label"] = map[string]any{"i18n": "other"} },
@@ -136,6 +140,10 @@ func TestFaultsAreReported(t *testing.T) {
 		`no English text for "credentials.acme.token.label"`: func(texts map[string]map[string]string) { delete(texts["en"], "credentials.acme.token.label") },
 		`pt_BR: "credentials.acme.username.label" is empty`:  func(texts map[string]map[string]string) { texts["pt_BR"]["credentials.acme.username.label"] = "" },
 		`pt_BR: nothing uses "credentials.gone.label"`:       func(texts map[string]map[string]string) { texts["pt_BR"]["credentials.gone.label"] = "Gone" },
+		`pt_BR: "g4" has markup`:                             func(texts map[string]map[string]string) { texts["pt_BR"]["g4"] = "A-LB-B" },
+		`en: "large" has markup`:                             func(texts map[string]map[string]string) { texts["en"]["large"] = "<b>Large</b>" },
+		`en: "alt" has markup`:                               func(texts map[string]map[string]string) { texts["en"]["alt"] = "A\nB" },
+		`no English text for "alt"`:                          func(texts map[string]map[string]string) { delete(texts["en"], "alt") },
 		`"README.md" is not a locale`:                        func(texts map[string]map[string]string) { texts["README.md"] = nil },
 	} {
 		texts := testTexts()
@@ -153,7 +161,8 @@ func TestACatalogThatCanBeReadInTwoWaysIsRefused(t *testing.T) {
 	if _, err := parseCatalog([]byte(strings.Replace(catalog, "%s", "", 1))); err != nil {
 		t.Fatal(err)
 	}
-	for _, extra := range []string{`, "URL": "https://good.example/"`, `, "url": "https://good.example/"`, `, "scirpt": "x.star"`, ", \"info\": \"\xff\""} {
+	for _, extra := range []string{`, "URL": "https://good.example/"`, `, "url": "https://good.example/"`, `, "scirpt": "x.star"`, ", \"feed\": \"\xff\"",
+		`, "info": "plain text"`, `, "info": ["plain text"]`} {
 		if _, err := parseCatalog([]byte(strings.Replace(catalog, "%s", extra, 1))); err == nil {
 			t.Errorf("read a feed with %s", extra)
 		}
@@ -317,9 +326,9 @@ func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
 }
 
 func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
-	const good = `{"ipv4": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}},
-	  "ipv6": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}},
-	  "dnsbl": {"G": {"feeds": [{"header": "A", "url": "https://a.example/"}]}}}`
+	const good = `{"ipv4": {"G": {"description": {"i18n": "g"}, "feeds": [{"header": "A", "url": "https://a.example/"}]}},
+	  "ipv6": {"G": {"description": {"i18n": "g"}, "feeds": [{"header": "A", "url": "https://a.example/"}]}},
+	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"header": "A", "url": "https://a.example/"}]}}}`
 	outside := filepath.Join(t.TempDir(), "outside")
 	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)
@@ -338,16 +347,16 @@ func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
 		_, err := Load(dir)
 		return err
 	}
-	if err := load(good, "{}", ""); err != nil {
+	if err := load(good, `{"g": "G"}`, ""); err != nil {
 		t.Fatal(err)
 	}
-	if err := load(strings.Replace(good, "https://a.example/", "ftp://a.example/", 1), "{}", ""); err == nil {
+	if err := load(strings.Replace(good, "https://a.example/", "ftp://a.example/", 1), `{"g": "G"}`, ""); err == nil {
 		t.Error("loaded a catalog with a fault")
 	}
-	if err := load(good, "{}", "notes.star"); err == nil {
+	if err := load(good, `{"g": "G"}`, "notes.star"); err == nil {
 		t.Error("loaded a script from outside the checkout")
 	}
-	if err := load(good, `{"a": "x", "a": "y"}`, ""); err == nil || !strings.Contains(err.Error(), "i18n/en.json") {
+	if err := load(good, `{"g": "x", "g": "y"}`, ""); err == nil || !strings.Contains(err.Error(), "i18n/en.json") {
 		t.Errorf("loaded a text file that has a key twice: %v", err)
 	}
 }
