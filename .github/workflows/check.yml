@@ -1,0 +1,29 @@
+name: Check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Format and vet
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go -C scripttest vet ./...
+      - name: Test the catalog and the bundle
+        run: go test ./...
+      - name: Test the scripts in Core's script runner
+        run: go -C scripttest test ./...
+      - name: List the changed hosts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=$(git merge-base "$BASE" HEAD)
+          ./list-changes.sh "$base"

@@ -1,0 +1,107 @@
+name: Release
+# Run by hand from main. The signing job waits for an approval: read the summary of the prepare job first.
+# After a failure, re-run the failed jobs. A run that is no longer the newest cannot publish.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  # Apart from the other jobs, as only this one runs third-party code.
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: go test ./... && go -C scripttest test ./...
+
+  prepare:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      last: ${{ steps.version.outputs.last }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Choose the version
+        id: version
+        run: |
+          # shellcheck disable=SC2046 # one argument for each tag
+          version=$(go run . version "$GITHUB_SHA" $(git tag --list 'v*'))
+          last=$(git tag --merged HEAD --list 'v*' --sort=-version:refname | head -n 1)
+          printf 'version=%s\nlast=%s\n' "$version" "$last" >>"$GITHUB_OUTPUT"
+          echo "## $version" >>"$GITHUB_STEP_SUMMARY"
+      - name: List the changes since the last release
+        if: steps.version.outputs.last != ''
+        env:
+          LAST: ${{ steps.version.outputs.last }}
+        run: |
+          echo "[All changes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$LAST...$GITHUB_SHA)" >>"$GITHUB_STEP_SUMMARY"
+          ./list-changes.sh "$LAST"
+
+  # Alone with the key. It builds the bundle itself, from the approved commit and with Go's standard library alone, and it
+  # cannot publish.
+  sign:
+    needs: prepare
+    environment: signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the bundle
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir site
+          go run . build "$VERSION" >bundle.json
+      - name: Sign the bundle
+        env:
+          FEEDS_SIGNING_KEY: ${{ secrets.FEEDS_SIGNING_KEY }}
+        run: ./sign.sh signing-key.pub.pem bundle.json site/feeds.bundle
+      # Not in the publish job: deploy-pages refuses a run that has two of these, as after a re-run of that job.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 30 # as long as a run can be re-run
+
+  # https://feeds.pfblockerng.com/feeds.bundle
+  publish:
+    needs: [prepare, sign]
+    environment: github-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Stop if there was another release since the prepare job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ needs.prepare.outputs.last }}
+        run: |
+          now=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref' | sort -V | tail -n 1)
+          test "$now" = "${LAST:+refs/tags/$LAST}"
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # After the publication, as the next release is compared with the last tag: a tag means that firewalls can have it.
+  tag:
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$VERSION" -f "sha=$GITHUB_SHA"
