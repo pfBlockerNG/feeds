@@ -1,4 +1,4 @@
-// Command feeds checks and builds the bundle that pfBlockerNG's Core downloads.
+// Command feeds checks and builds the bundle that pfBlockerNG's Core downloads, and the web page that shows it.
 //
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
