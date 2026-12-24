@@ -65,8 +65,19 @@ func testTexts() map[string]map[string]string {
 }
 
 func TestTheRepositoryCanBeReleased(t *testing.T) {
-	if bundle, err := Load("."); err != nil || len(bundle.Scripts) == 0 {
+	bundle, err := Load(".")
+	if err != nil || len(bundle.Scripts) == 0 {
 		t.Fatalf("Load = %+v, %v", bundle, err)
+	}
+	// pfBlockerNG names these groups in its code: its wizard adds the first two, and an upgrade reads the third.
+	c, err := parseCatalog(bundle.Catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, group := range map[string]Group{"ipv4/PRI1": c.IPv4["PRI1"], "dnsbl/ADs_Basic": c.DNSBL["ADs_Basic"], "dnsbl/EasyList": c.DNSBL["EasyList"]} {
+		if len(group.Feeds) == 0 {
+			t.Errorf("%s: pfBlockerNG needs this group", name)
+		}
 	}
 }
 
@@ -84,8 +95,11 @@ func TestFaultsAreReported(t *testing.T) {
 	open := func(c map[string]any) map[string]any { return feed(c, "ipv4", "G4", 1) }
 	page := func(c map[string]any) map[string]any { return feed(c, "ipv6", "G6", 0) }
 	for want, change := range map[string]func(c map[string]any){
-		"dnsbl: no group":              func(c map[string]any) { delete(c, "dnsbl") },
-		"not a group name":             func(c map[string]any) { c["ipv4"].(map[string]any)["a b"] = c["ipv4"].(map[string]any)["G4"] },
+		"dnsbl: no group":  func(c map[string]any) { delete(c, "dnsbl") },
+		"not a group name": func(c map[string]any) { c["ipv4"].(map[string]any)["a b"] = c["ipv4"].(map[string]any)["G4"] },
+		"no alternates of its own": func(c map[string]any) {
+			keyed(c)["alternate"].([]any)[0].(map[string]any)["alternate"] = []any{open(c)}
+		},
 		"without a feed":               func(c map[string]any) { c["ipv4"].(map[string]any)["E"] = map[string]any{"feeds": []any{}} },
 		`"a/b" is not a header`:        func(c map[string]any) { open(c)["header"] = "a/b" },
 		"has this header twice":        func(c map[string]any) { open(c)["header"] = "ALT" },
