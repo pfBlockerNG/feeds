@@ -2,13 +2,13 @@
 
 The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, the list scripts that some of them need, and the texts that describe them. Each release delivers all of it as one signed bundle, <https://feeds.pfblockerng.com/feeds.bundle>, so that a moved feed can be corrected without a new version of pfBlockerNG. <https://feeds.pfblockerng.com/> shows the catalog of the latest release.
 
-pfBlockerNG does not download these bundles yet. [pfBlockerNG#5692](https://github.com/pfBlockerNG/pfBlockerNG/issues/5692) tracks that work, and until its second part is done, change the copies in the pfBlockerNG repository too.
+pfBlockerNG does not download these bundles yet. [pfBlockerNG#5692](https://github.com/pfBlockerNG/pfBlockerNG/issues/5692) tracks that work. Until then, a release reaches users when a pfBlockerNG version [ships it](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md).
 
 This repository holds addresses, scripts and texts, never the content of a feed.
 
 | Path | Content |
 |---|---|
-| `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md), except that a description and a note are plain text there and [keys](#texts) here. |
+| `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md). |
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
 | `i18n/<locale>.json` | The texts that `feeds.json` names by a key: the labels of the credential sets, and the descriptions and notes of the groups and feeds. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
 | `*.go` | The tool that checks and builds a bundle and its web page, and its tests. It uses only Go's standard library. |

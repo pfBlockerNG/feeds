@@ -131,6 +131,11 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 				if feed.Script != group.Feeds[0].Script {
 					fault("%s/%s: %q and %q are the scripts of some of its feeds", s.name, g, group.Feeds[0].Script, feed.Script)
 				}
+				for _, alt := range feed.Alternate {
+					if len(alt.Alternate) > 0 {
+						fault("%s/%s/%s: an alternate has no alternates of its own", s.name, g, alt.Header)
+					}
+				}
 			}
 		}
 	}
