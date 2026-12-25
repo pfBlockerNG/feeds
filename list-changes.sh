@@ -22,4 +22,4 @@ changes=$(go run . changes "$old" feeds.json)
 	echo "${changes:-none}"
 	echo '```'
 } >>"$GITHUB_STEP_SUMMARY"
-[ -z "$changes" ] || printf '%s\n' "$changes" | sed 's/^/::warning::/'
+[ -z "$changes" ] || printf '%s\n' "$changes" | sed 's/%/%25/g; s/^/::warning::/'

@@ -90,12 +90,6 @@ func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, mixed), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("one feed of a group with a script has faults: %q", faults)
 	}
-	retired := tree(t) // an alternate can be dead while its feed is not
-	alt := feed(retired, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)
-	alt["url"], alt["status"] = "https://alt.example/_API_KEY_", "discontinued"
-	if faults := Faults(parsed(t, retired), testScripts, testTexts()); len(faults) > 0 {
-		t.Fatalf("a discontinued alternate has faults: %q", faults)
-	}
 	set := func(c map[string]any) map[string]any {
 		return c["credentials"].(map[string]any)["acme"].(map[string]any)
 	}
@@ -141,17 +135,21 @@ func TestFaultsAreReported(t *testing.T) {
 		"would show its value":                              func(c map[string]any) { token(c)["secret"] = false },
 		"by _API_KEY_":                                      func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
 		"without a credential set":                          func(c map[string]any) { delete(keyed(c), "credential") },
-		"beta is not in the catalog":                        func(c map[string]any) { keyed(c)["credential"] = "beta" },
-		"uses no field of acme":                             func(c map[string]any) { keyed(c)["url"] = "https://acme.example/list" },
-		"acme has no field key":                             func(c map[string]any) { keyed(c)["headers"] = map[string]any{"Key": "{key}"} },
-		"a user and a password":                             func(c map[string]any) { keyed(c)["basic"] = []any{"token"} },
-		`"https://x/\"><script>" is not a link`:             func(c map[string]any) { open(c)["donate"] = "https://x/\"><script>" },
-		`"javascript:y" is not a link`:                      func(c map[string]any) { open(c)["register"] = "javascript:y" },
-		"a brace that is no":                                func(c map[string]any) { keyed(c)["url"] = "https://acme.example/{token}/{api-key}" },
-		"https://me@acme.example":                           func(c map[string]any) { keyed(c)["url"] = "https://me@acme.example/{token}" },
-		"registers where its set does":                      func(c map[string]any) { keyed(c)["register"] = "https://acme.example/" },
-		"not over HTTPS":                                    func(c map[string]any) { keyed(c)["url"] = "http://acme.example/?k={token}" },
-		"to a fixed host":                                   func(c map[string]any) { keyed(c)["url"] = "https://{token}.example/" },
+		"Alt: the credential set gone": func(c map[string]any) { // Core reads no status of an alternate
+			alt := keyed(c)["alternate"].([]any)[0].(map[string]any)
+			alt["status"], alt["credential"] = "discontinued", "gone"
+		},
+		"beta is not in the catalog":            func(c map[string]any) { keyed(c)["credential"] = "beta" },
+		"uses no field of acme":                 func(c map[string]any) { keyed(c)["url"] = "https://acme.example/list" },
+		"acme has no field key":                 func(c map[string]any) { keyed(c)["headers"] = map[string]any{"Key": "{key}"} },
+		"a user and a password":                 func(c map[string]any) { keyed(c)["basic"] = []any{"token"} },
+		`"https://x/\"><script>" is not a link`: func(c map[string]any) { open(c)["donate"] = "https://x/\"><script>" },
+		`"javascript:y" is not a link`:          func(c map[string]any) { open(c)["register"] = "javascript:y" },
+		"a brace that is no":                    func(c map[string]any) { keyed(c)["url"] = "https://acme.example/{token}/{api-key}" },
+		"https://me@acme.example":               func(c map[string]any) { keyed(c)["url"] = "https://me@acme.example/{token}" },
+		"registers where its set does":          func(c map[string]any) { keyed(c)["register"] = "https://acme.example/" },
+		"not over HTTPS":                        func(c map[string]any) { keyed(c)["url"] = "http://acme.example/?k={token}" },
+		"to a fixed host":                       func(c map[string]any) { keyed(c)["url"] = "https://{token}.example/" },
 	} {
 		c := tree(t)
 		change(c)
@@ -245,6 +243,12 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 			`CREDENTIALS: "https://evil.example" newly receives the values of the credential set "acme"`,
 			`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://acme.example/list?k={token}" to "https://evil.example/list?k={token}"`,
 		}},
+		"credentials for another port": {func(_, after map[string]any) {
+			keyed(after)["url"] = "https://acme.example:8443/list?k={token}"
+		}, []string{
+			`CREDENTIALS: "https://acme.example:8443" newly receives the values of the credential set "acme"`,
+			`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://acme.example/list?k={token}" to "https://acme.example:8443/list?k={token}"`,
+		}},
 		"credentials for the same host in another spelling": {func(_, after map[string]any) {
 			keyed(after)["url"] = "https://ACME.example/list?k={token}"
 		}, []string{`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://acme.example/list?k={token}" to "https://ACME.example/list?k={token}"`}},
@@ -287,7 +291,7 @@ func TestLostNamesEveryIDThatIsGone(t *testing.T) {
 // The check of a pull request and the release both run this script.
 func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 	for name, change := range map[string]func(c map[string]any, dir string){
-		"":     func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["url"] = "https://new.example/" },
+		"":     func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["url"] = "https://new.example/a%0Ab" },
 		"open": func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["id"] = "other" },
 		"dnsbl_post_pfB_D.star": func(_ map[string]any, dir string) {
 			if err := os.Remove(dir + "/scripts/dnsbl_post_pfB_D.star"); err != nil {
@@ -337,6 +341,16 @@ func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 		out, err := run("./list-changes.sh", "HEAD~1")
 		if (err == nil) != (name == "") || !strings.Contains(out, name) {
 			t.Errorf("the loss of %q: %v, %s", name, err, out)
+		}
+		if name == "" {
+			const line = `URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "https://new.example/a`
+			summary, err := os.ReadFile(dir + "/summary")
+			if err != nil || !strings.Contains(string(summary), line+`%0Ab"`) {
+				t.Errorf("summary = %s, %v", summary, err)
+			}
+			if want := "::warning::" + line + `%250Ab"`; !strings.Contains(out, want) { // GitHub decodes %0A in a warning
+				t.Errorf("output = %s, want %s", out, want)
+			}
 		}
 	}
 }

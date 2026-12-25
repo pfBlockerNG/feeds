@@ -104,7 +104,7 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 				offered := feed.Status != "discontinued" // the Feeds page does not offer such a feed
 				f(group+"/"+feed.Header, s.scripts, feed, offered)
 				for _, alt := range feed.Alternate {
-					f(group+"/"+alt.Header, s.scripts, alt, offered && alt.Status != "discontinued")
+					f(group+"/"+alt.Header, s.scripts, alt, offered)
 				}
 			}
 		}
