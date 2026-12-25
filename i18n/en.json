@@ -1,4 +1,6 @@
 {
+	"credentials.abuse_ch.label": "abuse.ch",
+	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",
 	"credentials.bambenek.username.label": "User name",
 	"credentials.bambenek.password.label": "Password",
@@ -32,6 +34,7 @@
 	"feeds.ipv4.PRI3.NetAPI_Honeypot.info.2": "Rebuilt every hour. License: CC BY 4.0.",
 	"feeds.ipv4.PRI4.info.1": "PRI4 alias is a collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.description": "PRI4 - Collection of Feeds from Fourth Tier providers.",
+	"feeds.ipv4.PRI4.Darklist.info": "The provider has published this list without any address since at least September 2026.",
 	"feeds.ipv4.PRI4.CoinBlocker.info": "The final URL for this feed will be provided upon registration.",
 	"feeds.ipv4.PRI4.CCT_IP.info": "Discontinued: the provider changed its access rules and format; this feed is not currently supported.",
 	"feeds.ipv4.PRI5.info.1": "PRI5 alias is a collection of Feeds from Fifth Tier providers.",
@@ -100,6 +103,7 @@
 	"feeds.dnsbl.Phishing.info.2": "These phishing domains are based on full URLs, so there may be some False Positives.",
 	"feeds.dnsbl.Phishing.info.3": "It's recommended to use the 'TOP1M Whitelist'.",
 	"feeds.dnsbl.Phishing.description": "Phishing - Collection of Phishing Domain Feeds.",
+	"feeds.dnsbl.Phishing.Abuse_urlhaus_online.info": "No longer available. Use one of the other URLhaus lists.",
 	"feeds.dnsbl.Phishing.ISC_SDH.info": "Currently suspended: (06-2020) - https://isc.sans.edu/suspicious_domains.html",
 	"feeds.dnsbl.Phishing.PhishTank_R.info": "Register for an API key to download more frequently.",
 	"feeds.dnsbl.BBcan177.info.1": "BBcan177 is a Domain feed as provided by BBcan177.",
@@ -132,5 +136,6 @@
 	"feeds.shared.advertising": "Advertising domains",
 	"feeds.shared.tracking": "Tracking domains",
 	"feeds.shared.malicious": "Malicious domains",
+	"feeds.shared.abuse_ch_terms": "Needs a free Auth-Key of abuse.ch. Commercial use may need a paid subscription.",
 	"feeds.shared.other": "Other lists: cryptocurrency mining, adult content and social-network domains"
 }
