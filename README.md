@@ -2,7 +2,7 @@
 
 The catalog of feeds that [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG) offers, the list scripts that some of them need, and the texts that describe them. Each release delivers all of it as one signed bundle, <https://feeds.pfblockerng.com/feeds.bundle>, so that a moved feed can be corrected without a new version of pfBlockerNG. <https://feeds.pfblockerng.com/> shows the catalog of the latest release.
 
-pfBlockerNG does not download these bundles yet. [pfBlockerNG#5692](https://github.com/pfBlockerNG/pfBlockerNG/issues/5692) tracks that work. Until then, a release reaches users when a pfBlockerNG version [ships it](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md).
+The `devel` branch of pfBlockerNG looks for a new release once a day. By default it only tells the administrator, who then accepts the release on the Feeds page. An older version gets a new catalog only with a new version of pfBlockerNG, which [ships a release](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md) of its own.
 
 This repository holds addresses, scripts and texts, never the content of a feed.
 
@@ -22,7 +22,14 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. For a new credential set or field, a description or a note, name its key in `feeds.json` and add its English text to `i18n/en.json`.
 3. Run `go test ./...`, and `go -C scripttest test ./...` for a script.
-4. Open a pull request. Its check lists every new or renamed feed, every feed whose host changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
+4. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
+
+### What must stay
+
+A list of a firewall can name a feed or a script of this repository, so the check refuses a change that removes one that is already on `main`. Existing lists follow an ID to its new address, so look at each changed address.
+
+- **Feed IDs:** every feed and alternate has an `id` that no other one has: lower-case letters, digits and `_`, such as its header in lower case. It never changes, also when the feed gets another name, header, address or group of the same section (`ipv4`, `ipv6` or `dnsbl`). Never give it to another feed: the check cannot tell that from a feed that moves. A dead feed stays in the catalog with `"status": "discontinued"`. pfBlockerNG reads no status of an alternate, so a dead one stays with a warning note.
+- **Scripts:** a script that a feed or an administrator can choose is never removed or renamed.
 
 ### Texts
 
@@ -42,7 +49,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 ## Release
 
 1. Run the **Release** workflow on `main`.
-2. Read the summary of its `prepare` job: the changes since the last release and the changed hosts.
+2. Read the summary of its `prepare` job: the changes since the last release and the changed addresses.
 3. Approve the `signing` environment. The workflow then builds and signs the bundle, publishes it with GitHub Pages, together with the page that shows it, and creates a GitHub release with the version as its tag.
 
 If a job fails, choose "Re-run failed jobs", not "Re-run all jobs". If it is the `tag` job, do so before any other release: the next one would not know of this one.

@@ -54,6 +54,7 @@ type Group struct {
 }
 
 type Feed struct {
+	ID         string            `json:"id"` // a list of a firewall names its feed by it, so it never changes
 	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
@@ -75,6 +76,7 @@ type Feed struct {
 var (
 	name        = regexp.MustCompile(`^\w+$`)
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	feedID      = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
 	scriptName  = regexp.MustCompile(`^\w+\.star$`)
@@ -127,10 +129,7 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
-			for _, feed := range group.Feeds { // a group has one script, and it runs on all its feeds
-				if feed.Script != group.Feeds[0].Script {
-					fault("%s/%s: %q and %q are the scripts of some of its feeds", s.name, g, group.Feeds[0].Script, feed.Script)
-				}
+			for _, feed := range group.Feeds {
 				for _, alt := range feed.Alternate {
 					if len(alt.Alternate) > 0 {
 						fault("%s/%s/%s: an alternate has no alternates of its own", s.name, g, alt.Header)
@@ -144,8 +143,15 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 	}
 	faults = append(faults, textFaults(c.keys(), texts)...)
 
-	headers := map[string]bool{}
+	headers, ids := map[string]bool{}, map[string]string{}
 	c.each(func(where, prefix string, feed Feed, offered bool) {
+		if !feedID.MatchString(feed.ID) {
+			fault("%s: %q is not a feed ID", where, feed.ID)
+		} else if first, ok := ids[feed.ID]; ok {
+			fault("%q is the ID of %s and %s", feed.ID, first, where)
+		} else {
+			ids[feed.ID] = where
+		}
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
 		}
@@ -324,30 +330,59 @@ func useFaults(where string, feed Feed, sets map[string]CredentialSet) (faults [
 	return faults
 }
 
-// Changes lists what a reviewer must look at between two catalogs: a feed that comes from another host, a feed that was
-// not offered under its name before, and a host that newly receives the values of a credential set. Hosts are in ASCII, so
-// that one with a lookalike letter does not pass for another.
+// Changes lists what a reviewer must look at between two catalogs: a feed that is newly offered, a feed whose lists move to
+// another address, and a host that newly receives the values of a credential set. Addresses are in ASCII, so that one with a
+// lookalike letter does not pass for another.
 func Changes(before, after *Catalog) []string {
-	type at struct{ what, origin string }
-	known, oldFeeds, oldKeys := map[string]bool{}, map[at]bool{}, map[at]bool{}
+	type was struct {
+		url     string
+		offered bool
+	}
+	type sent struct{ credential, origin string }
+	feeds, hosts := map[string]was{}, map[sent]bool{}
 	before.each(func(where, _ string, feed Feed, offered bool) {
-		known[where] = known[where] || offered
-		oldFeeds[at{where, origin(feed)}] = true
-		oldKeys[at{feed.Credential, origin(feed)}] = true
+		key := feed.ID
+		if key == "" { // from before feeds had IDs
+			key = where
+		}
+		feeds[key] = was{feed.URL, offered}
+		hosts[sent{feed.Credential, origin(feed)}] = true
 	})
 	changes := map[string]bool{} // more than one feed can give the same line
 	after.each(func(where, _ string, feed Feed, offered bool) {
-		from := origin(feed)
-		if feed.Credential != "" && !oldKeys[at{feed.Credential, from}] {
+		if from := origin(feed); feed.Credential != "" && !hosts[sent{feed.Credential, from}] {
 			changes[fmt.Sprintf("CREDENTIALS: %+q newly receives the values of the credential set %+q", from, feed.Credential)] = true
 		}
-		if offered && !known[where] {
-			changes[fmt.Sprintf("NEW: the feed %+q is now offered and comes from %+q", where, from)] = true
-		} else if !oldFeeds[at{where, from}] {
-			changes[fmt.Sprintf("HOST: the feed %+q now comes from %+q", where, from)] = true
+		old, ok := feeds[feed.ID]
+		if !ok {
+			old, ok = feeds[where]
+		}
+		if ok && old.url != feed.URL {
+			changes[fmt.Sprintf("URL: lists of the feed %+q (%s) move from %+q to %+q", feed.ID, where, old.url, feed.URL)] = true
+		}
+		if offered && !old.offered {
+			changes[fmt.Sprintf("NEW: the feed %+q (%s) is now offered and comes from %+q", feed.ID, where, feed.URL)] = true
 		}
 	})
 	return slices.Sorted(maps.Keys(changes))
+}
+
+// Lost names the feed IDs of before that after does not have, or has for another kind of list. A firewall can have a list
+// with such an ID, so a feed that is dead stays in the catalog as discontinued.
+func Lost(before, after *Catalog) (lost []string) {
+	now := map[string]string{}
+	after.each(func(where, _ string, feed Feed, _ bool) { now[feed.ID] = where })
+	before.each(func(where, _ string, feed Feed, _ bool) {
+		kind, _, _ := strings.Cut(where, "/")
+		switch to, ok := now[feed.ID]; {
+		case feed.ID == "": // from before feeds had IDs
+		case !ok:
+			lost = append(lost, fmt.Sprintf("the ID %q of %s is gone", feed.ID, where))
+		case !strings.HasPrefix(to, kind+"/"):
+			lost = append(lost, fmt.Sprintf("the ID %q of %s is now of %s", feed.ID, where, to))
+		}
+	})
+	return lost
 }
 
 // origin is the scheme, host and port that a feed comes from. Only ASCII letters lose their case: strings.ToLower would
