@@ -1957,6 +1957,7 @@
 							"header":	"Abuse_urlhaus_30d"
 							},
 							{
+							"status":	"discontinued",
 							"url":		"https://urlhaus.abuse.ch/downloads/text_online/",
 							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_online.info", "warning": true}],
 							"id":		"abuse_urlhaus_online",
