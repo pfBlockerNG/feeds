@@ -96,6 +96,8 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .find{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .find input{flex:1 1 280px;max-width:520px;min-height:48px;padding:0 16px;border:1px solid var(--line2);border-radius:10px;
   background:#151515;color:var(--text);font:inherit}
+.find label{display:inline-flex;align-items:center;gap:8px;min-height:48px;color:var(--muted);font-size:.95rem;cursor:pointer}
+.find label input{flex:none;width:18px;min-height:18px;margin:0;accent-color:var(--red)}
 .find output{color:var(--muted);font-size:.92rem}
 .group{padding:4px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--charcoal)}
 .group>summary{padding:12px 0;font-size:1rem}
@@ -164,14 +166,14 @@ td.addr{min-width:300px;white-space:normal;overflow-wrap:anywhere}
 </dl></div></section>
 
 <section class="pkg-section" id="catalog"><h2>Catalog</h2>
-<div class="find" hidden><input type="search" id="find" placeholder="Find a feed, a group or an address" aria-label="Find a feed, a group or an address"><output for="find"></output></div>
+<div class="find" hidden><input type="search" id="find" placeholder="Find a feed, a group or an address" aria-label="Find a feed, a group or an address"><label><input type="checkbox" id="gone">Show discontinued feeds</label><output for="find gone"></output></div>
 {{range .Kinds}}<section class="kind"><h3 id="{{.ID}}">{{.Title}}</h3>
-{{range $name, $group := .Groups}}{{$rows := .Rows}}<details class="group"><summary><b>{{$name}}</b> &middot; {{len $rows}} feed{{if ne (len $rows) 1}}s{{end}}{{if .Discontinued}}<span class="badge">Discontinued</span>{{end}}</summary>
+{{range $name, $group := .Groups}}{{$rows := .Rows}}<details class="group"><summary><b>{{$name}}</b> &middot; <span class="count">{{len $rows}} feed{{if ne (len $rows) 1}}s{{end}}</span>{{if .Discontinued}}<span class="badge">Discontinued</span>{{end}}</summary>
 <p class="blurb">{{text .Description.Key}}</p>
 {{template "notes" .Info}}
 <p class="blurb">Suggested action: <code>{{.Action}}</code> &middot; Suggested update: {{updates .Cron}}</p>
 <div class="tablewrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Header</th><th scope="col">Address</th><th scope="col">Notes</th></tr></thead><tbody>
-{{range $rows}}<tr><td>{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge">Alternate</span>{{end}}{{if eq .Status "discontinued"}}<span class="badge">Discontinued</span>{{else if .Status}}<span class="badge">{{.Status}}</span>{{end}}</td><td><code>{{.Header}}</code></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{template "notes" .Info}}<ul class="notes">{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></td></tr>
+{{range $rows}}<tr{{if eq .Status "discontinued"}} class="gone"{{end}}><td>{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge">Alternate</span>{{end}}{{if eq .Status "discontinued"}}<span class="badge">Discontinued</span>{{else if .Status}}<span class="badge">{{.Status}}</span>{{end}}</td><td><code>{{.Header}}</code></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{template "notes" .Info}}<ul class="notes">{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></td></tr>
 {{end}}</tbody></table></div></details>
 {{end}}</section>
 {{end}}</section></main>
@@ -204,12 +206,15 @@ td.addr{min-width:300px;white-space:normal;overflow-wrap:anywhere}
 </footer>
 <script>
 document.querySelectorAll('time').forEach(function(t){t.textContent=new Date(t.dateTime).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})});
-(function(){var box=document.querySelector('.find'),find=document.getElementById('find'),out=box.querySelector('output');box.hidden=false;
-function filter(){var q=find.value.trim().toLowerCase(),total=0;
+(function(){var box=document.querySelector('.find'),find=document.getElementById('find'),gone=document.getElementById('gone'),out=box.querySelector('output');box.hidden=false;
+function feeds(n){return n===1?'1 feed':n+' feeds'}
+function filter(e){var q=find.value.trim().toLowerCase(),total=0;
 document.querySelectorAll('.kind').forEach(function(kind){var any=false;
-kind.querySelectorAll('.group').forEach(function(g){var all=g.querySelector('summary b').textContent.toLowerCase().includes(q),n=0;
-g.querySelectorAll('tbody tr').forEach(function(r){r.hidden=!all&&!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++});
-g.hidden=!n;g.open=!!q&&!!n;total+=n;any=any||!!n});kind.hidden=!any});
-out.textContent=q?(total===1?'1 feed':total+' feeds'):''}
-find.addEventListener('input',filter);addEventListener('pageshow',filter)})(); // after Back, the browser fills the box again
+kind.querySelectorAll('.group').forEach(function(g){var all=g.querySelector('summary b').textContent.toLowerCase().includes(q),n=0,offered=0;
+g.querySelectorAll('tbody tr').forEach(function(r){var off=!gone.checked&&r.classList.contains('gone');if(!off)offered++;
+r.hidden=off||!all&&!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++});
+g.querySelector('.count').textContent=feeds(offered);
+g.hidden=!n;if(q||e.target===find)g.open=!!q&&!!n;total+=n;any=any||!!n});kind.hidden=!any});
+out.textContent=q?feeds(total):''}
+find.addEventListener('input',filter);gone.addEventListener('change',filter);addEventListener('pageshow',filter);filter({})})(); // after Back, the browser fills the box again
 </script></body></html>

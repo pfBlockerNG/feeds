@@ -21,7 +21,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. For a new credential set or field, a description or a note, name its key in `feeds.json` and add its English text to `i18n/en.json`.
-3. Run `go test ./...`, and `go -C scripttest test ./...` for a script.
+3. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 4. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
 ### What must stay
