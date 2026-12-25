@@ -28,6 +28,8 @@
 	"feeds.ipv4.PRI3.description": "PRI3 - Collection of Feeds from Tertiary Tier providers.",
 	"feeds.shared.bambenek_registration": "Registration required. https://faf.bambenekconsulting.com/feeds/license.txt",
 	"feeds.ipv4.PRI3.BlockListDE_All.info": "An alternative Alias exists below for individual BlockList DE Feeds",
+	"feeds.ipv4.PRI3.NetAPI_Honeypot.info.1": "IPv4 addresses that attacked NetAPI's honeypot sensors in the last 48 hours.",
+	"feeds.ipv4.PRI3.NetAPI_Honeypot.info.2": "Rebuilt every hour. License: CC BY 4.0.",
 	"feeds.ipv4.PRI4.info.1": "PRI4 alias is a collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.description": "PRI4 - Collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.CoinBlocker.info": "The final URL for this feed will be provided upon registration.",

@@ -324,6 +324,18 @@
 					"header":	"MaxMind_BD_Proxy"
 				},
 				{
+					"feed":		"NetAPI",
+					"website":	"https://netapi.com/compromised-ips/",
+					"contact":	"https://netapi.com/contact-us/",
+					"url":		"https://netapi.com/api2/netapi-compromised-ips.txt",
+					"info": [
+						{"i18n": "feeds.ipv4.PRI3.NetAPI_Honeypot.info.1"},
+						{"i18n": "feeds.ipv4.PRI3.NetAPI_Honeypot.info.2"}
+					],
+					"id":		"netapi_honeypot",
+					"header":	"NetAPI_Honeypot"
+				},
+				{
 					"status":	"discontinued",
 					"feed":		"NoThink",
 					"website":	"https://www.nothink.org/",
