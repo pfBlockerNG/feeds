@@ -214,7 +214,7 @@ kind.querySelectorAll('.group').forEach(function(g){var all=g.querySelector('sum
 g.querySelectorAll('tbody tr').forEach(function(r){var off=!gone.checked&&r.classList.contains('gone');if(!off)offered++;
 r.hidden=off||!all&&!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++});
 g.querySelector('.count').textContent=feeds(offered);
-g.hidden=!n;if(q||e.target!==gone)g.open=!!q&&!!n;total+=n;any=any||!!n});kind.hidden=!any});
+g.hidden=!n;if(q||e.target===find)g.open=!!q&&!!n;total+=n;any=any||!!n});kind.hidden=!any});
 out.textContent=q?feeds(total):''}
-find.addEventListener('input',filter);gone.addEventListener('change',filter);addEventListener('pageshow',filter)})(); // after Back, the browser fills the box again
+find.addEventListener('input',filter);gone.addEventListener('change',filter);addEventListener('pageshow',filter);filter({})})(); // after Back, the browser fills the box again
 </script></body></html>

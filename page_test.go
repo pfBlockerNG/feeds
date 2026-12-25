@@ -125,35 +125,45 @@ func TestDiscontinuedFeedsShowOnlyOnRequest(t *testing.T) {
 	}
 	c := tree(t)
 	feed(c, "ipv4", "G4", 1)["status"] = "discontinued"
+	c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{
+		map[string]any{"id": "dead", "header": "Dead", "url": "https://dead.example/", "status": "discontinued"}}}
 	var out bytes.Buffer
 	if err := writePage(&out, &Bundle{Version: "v2026-12-23.1.aaaaaaa", Texts: testTexts()}, parsed(t, c), time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	// Each step adds the feeds that show, with the summary of their group, and what the search says.
-	page := strings.Replace(out.String(), "</body>", `<pre id="steps"></pre><script>addEventListener('pageshow',function(){
+	// Each step adds the headings and feeds that show, with the summary of their group, and what the search says.
+	page := strings.Replace(out.String(), "</body>", `<pre id="steps"></pre><script>(function(){
 var gone=document.getElementById('gone'),find=document.getElementById('find'),steps=document.getElementById('steps');
-function step(name){var s=[];document.querySelectorAll('.group').forEach(function(g){if(!g.checkVisibility())return;
+function step(name){var s=[];document.querySelectorAll('.kind h3,.group').forEach(function(g){if(!g.checkVisibility())return;
+if(g.tagName==='H3'){s.push(g.textContent);return}
 s.push(g.querySelector('summary').textContent+(g.open?' open':'')+':');
 g.querySelectorAll('tbody tr').forEach(function(r){if(!r.hidden)s.push(r.querySelector('code').textContent)})});
 steps.textContent+=name+' = '+s.join(' ')+' ['+document.querySelector('.find output').textContent+']\n'}
 function type(q){find.value=q;find.dispatchEvent(new Event('input'))}
-step('first');document.querySelector('.group').open=true;gone.click();step('shown');
-type('old');step('found');gone.click();step('not found');type('');step('last')})</script></body>`, 1)
+step('loading');document.querySelector('.group').open=true;
+addEventListener('pageshow',function(){step('loaded');gone.click();step('shown');
+type('old');step('found');gone.click();step('not found');type('');step('last')})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
 	if err := os.WriteFile(file, []byte(page), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	dom, err := exec.CommandContext(t.Context(), chrome, "--headless", "--no-sandbox", "--disable-gpu", "--user-data-dir="+t.TempDir(), "--dump-dom", "file://"+file).Output()
+	profile, err := os.MkdirTemp("", "chrome") // not t.TempDir: Chrome can still write to it after its exit, and that would fail the test
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(profile)
+	dom, err := exec.CommandContext(t.Context(), chrome, "--headless", "--no-sandbox", "--disable-gpu", "--user-data-dir="+profile, "--dump-dom", "file://"+file).Output()
 	if err != nil {
 		t.Fatal(err)
 	}
 	_, steps, _ := strings.Cut(string(dom), `<pre id="steps">`)
 	steps, _, _ = strings.Cut(steps, "</pre>")
-	want := `first = G4 · 2 feeds: Keyed Alt G6 · 1 feed: Page []
-shown = G4 · 3 feeds open: Keyed Alt Open G6 · 1 feed: Page D · 1 feedDiscontinued: Old []
-found = D · 1 feedDiscontinued open: Old [1 feed]
+	want := `loading = IPv4 G4 · 2 feeds: Keyed Alt IPv6 G6 · 1 feed: Page []
+loaded = IPv4 G4 · 2 feeds open: Keyed Alt IPv6 G6 · 1 feed: Page []
+shown = IPv4 G4 · 3 feeds open: Keyed Alt Open H4 · 1 feedDiscontinued: Dead IPv6 G6 · 1 feed: Page DNSBL D · 1 feedDiscontinued: Old []
+found = DNSBL D · 1 feedDiscontinued open: Old [1 feed]
 not found =  [0 feeds]
-last = G4 · 2 feeds: Keyed Alt G6 · 1 feed: Page []
+last = IPv4 G4 · 2 feeds: Keyed Alt IPv6 G6 · 1 feed: Page []
 `
 	if steps != want {
 		t.Errorf("the page shows\n%swant\n%s", steps, want)
