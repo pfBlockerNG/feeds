@@ -104,7 +104,7 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 				offered := feed.Status != "discontinued" // the Feeds page does not offer such a feed
 				f(group+"/"+feed.Header, s.scripts, feed, offered)
 				for _, alt := range feed.Alternate {
-					f(group+"/"+alt.Header, s.scripts, alt, offered)
+					f(group+"/"+alt.Header, s.scripts, alt, offered && alt.Status != "discontinued")
 				}
 			}
 		}
@@ -330,31 +330,38 @@ func useFaults(where string, feed Feed, sets map[string]CredentialSet) (faults [
 	return faults
 }
 
-// Changes lists what a reviewer must look at between two catalogs: a feed that comes from another host, a feed that was
-// not offered under its name before, a feed whose ID is another, and a host that newly receives the values of a credential
-// set. Hosts are in ASCII, so that one with a lookalike letter does not pass for another.
+// Changes lists what a reviewer must look at between two catalogs: a feed that is newly offered, a feed whose lists move to
+// another address, and a host that newly receives the values of a credential set. Addresses are in ASCII, so that one with a
+// lookalike letter does not pass for another.
 func Changes(before, after *Catalog) []string {
-	type at struct{ what, origin string }
-	known, oldIDs, oldFeeds, oldKeys := map[string]bool{}, map[string]string{}, map[at]bool{}, map[at]bool{}
+	type was struct {
+		url     string
+		offered bool
+	}
+	type sent struct{ credential, origin string }
+	feeds, hosts := map[string]was{}, map[sent]bool{}
 	before.each(func(where, _ string, feed Feed, offered bool) {
-		known[where] = known[where] || offered
-		oldIDs[where] = feed.ID
-		oldFeeds[at{where, origin(feed)}] = true
-		oldKeys[at{feed.Credential, origin(feed)}] = true
+		key := feed.ID
+		if key == "" { // from before feeds had IDs
+			key = where
+		}
+		feeds[key] = was{feed.URL, offered}
+		hosts[sent{feed.Credential, origin(feed)}] = true
 	})
 	changes := map[string]bool{} // more than one feed can give the same line
 	after.each(func(where, _ string, feed Feed, offered bool) {
-		from := origin(feed)
-		if feed.Credential != "" && !oldKeys[at{feed.Credential, from}] {
+		if from := origin(feed); feed.Credential != "" && !hosts[sent{feed.Credential, from}] {
 			changes[fmt.Sprintf("CREDENTIALS: %+q newly receives the values of the credential set %+q", from, feed.Credential)] = true
 		}
-		if old := oldIDs[where]; old != "" && old != feed.ID {
-			changes[fmt.Sprintf("ID: the feed %+q had the ID %+q and now has %+q", where, old, feed.ID)] = true
+		old, ok := feeds[feed.ID]
+		if !ok {
+			old, ok = feeds[where]
 		}
-		if offered && !known[where] {
-			changes[fmt.Sprintf("NEW: the feed %+q is now offered and comes from %+q", where, from)] = true
-		} else if !oldFeeds[at{where, from}] {
-			changes[fmt.Sprintf("HOST: the feed %+q now comes from %+q", where, from)] = true
+		if ok && old.url != feed.URL {
+			changes[fmt.Sprintf("URL: lists of the feed %+q (%s) move from %+q to %+q", feed.ID, where, old.url, feed.URL)] = true
+		}
+		if offered && !old.offered {
+			changes[fmt.Sprintf("NEW: the feed %+q (%s) is now offered and comes from %+q", feed.ID, where, feed.URL)] = true
 		}
 	})
 	return slices.Sorted(maps.Keys(changes))

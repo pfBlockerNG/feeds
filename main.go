@@ -3,7 +3,7 @@
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
 //	feeds page VERSION               write the web page that shows this checkout to stdout
-//	feeds changes BEFORE AFTER       list the changed hosts between two feeds.json files, for a reviewer; a lost feed ID is an error
+//	feeds changes BEFORE AFTER       list the changed addresses between two feeds.json files, for a reviewer; a lost feed ID is an error
 package main
 
 import (

@@ -1,5 +1,5 @@
 # ip_pre_pfB_ProjectHoneyPot.star - the addresses of a Project Honey Pot feed (list_of_ips.php?rss=1), for pfb-core.
-# A group's script runs on each of its feeds, so text that opens with no tag goes through unchanged but for its final line end.
+# An upgrade from scripts for a group gives this one to every feed of the group, so text that opens with no tag goes through unchanged but for its final line end.
 
 load("aws_region_prefixes.star", "is_prefix")
 

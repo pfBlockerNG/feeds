@@ -90,6 +90,12 @@ func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, mixed), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("one feed of a group with a script has faults: %q", faults)
 	}
+	retired := tree(t) // an alternate can be dead while its feed is not
+	alt := feed(retired, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)
+	alt["url"], alt["status"] = "https://alt.example/_API_KEY_", "discontinued"
+	if faults := Faults(parsed(t, retired), testScripts, testTexts()); len(faults) > 0 {
+		t.Fatalf("a discontinued alternate has faults: %q", faults)
+	}
 	set := func(c map[string]any) map[string]any {
 		return c["credentials"].(map[string]any)["acme"].(map[string]any)
 	}
@@ -105,17 +111,21 @@ func TestFaultsAreReported(t *testing.T) {
 		"no alternates of its own": func(c map[string]any) {
 			keyed(c)["alternate"].([]any)[0].(map[string]any)["alternate"] = []any{open(c)}
 		},
-		"without a feed":                                    func(c map[string]any) { c["ipv4"].(map[string]any)["E"] = map[string]any{"feeds": []any{}} },
-		`"a/b" is not a header`:                             func(c map[string]any) { open(c)["header"] = "a/b" },
-		"has this header twice":                             func(c map[string]any) { open(c)["header"] = "ALT" },
-		`"ftp://x/" is not a web`:                           func(c map[string]any) { open(c)["url"] = "ftp://x/" },
-		`"https:///x" is not a web`:                         func(c map[string]any) { open(c)["url"] = "https:///x" },
-		`"javascript:x" is not a link`:                      func(c map[string]any) { open(c)["website"] = "javascript:x" },
-		"Gone.star is not a script":                         func(c map[string]any) { page(c)["script"] = "ip_pre_pfB_Gone.star" },
-		"D.star is not a script for":                        func(c map[string]any) { page(c)["script"] = "dnsbl_pre_pfB_D.star" },
-		"library.star is not a script":                      func(c map[string]any) { page(c)["script"] = "library.star" },
-		`Open: "" is not a feed ID`:                         func(c map[string]any) { delete(open(c), "id") },
-		`Open: "Open" is not a feed ID`:                     func(c map[string]any) { open(c)["id"] = "Open" },
+		"without a feed":                func(c map[string]any) { c["ipv4"].(map[string]any)["E"] = map[string]any{"feeds": []any{}} },
+		`"a/b" is not a header`:         func(c map[string]any) { open(c)["header"] = "a/b" },
+		"has this header twice":         func(c map[string]any) { open(c)["header"] = "ALT" },
+		`"ftp://x/" is not a web`:       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
+		`"https:///x" is not a web`:     func(c map[string]any) { open(c)["url"] = "https:///x" },
+		`"javascript:x" is not a link`:  func(c map[string]any) { open(c)["website"] = "javascript:x" },
+		"Gone.star is not a script":     func(c map[string]any) { page(c)["script"] = "ip_pre_pfB_Gone.star" },
+		"D.star is not a script for":    func(c map[string]any) { page(c)["script"] = "dnsbl_pre_pfB_D.star" },
+		"library.star is not a script":  func(c map[string]any) { page(c)["script"] = "library.star" },
+		`Open: "" is not a feed ID`:     func(c map[string]any) { delete(open(c), "id") },
+		`Open: "Open" is not a feed ID`: func(c map[string]any) { open(c)["id"] = "Open" },
+		`Alt: "" is not a feed ID`: func(c map[string]any) {
+			delete(keyed(c)["alternate"].([]any)[0].(map[string]any), "id")
+		},
+		`a" is not a feed ID`:                               func(c map[string]any) { open(c)["id"] = strings.Repeat("a", 65) },
 		`"page" is the ID of ipv4/G4/Open and ipv6/G6/Page`: func(c map[string]any) { open(c)["id"] = "page" },
 		`"alt" is the ID of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["id"] = "alt" },
 		`no English text for ""`:                            func(c map[string]any) { delete(c["ipv4"].(map[string]any)["G4"].(map[string]any), "description") },
@@ -190,65 +200,86 @@ func TestACatalogThatCanBeReadInTwoWaysIsRefused(t *testing.T) {
 	}
 }
 
-func TestChangesNameEveryNewHost(t *testing.T) {
-	c := tree(t)
-	if got := Changes(parsed(t, tree(t)), parsed(t, c)); len(got) > 0 {
-		t.Fatalf("no change = %q", got)
-	}
-	// Another path or another spelling of the host needs no look, nor does a feed that is no longer offered.
-	feed(c, "ipv4", "G4", 1)["url"] = "http://OPEN.example/b.txt"
-	feed(c, "ipv6", "G6", 0)["status"] = "discontinued"
-	if got := Changes(parsed(t, tree(t)), parsed(t, c)); len(got) > 0 {
-		t.Fatalf("changes that keep the hosts = %q", got)
-	}
-	c = tree(t)
-	keyed := feed(c, "ipv4", "G4", 0)
-	keyed["url"] = "https://evil.example/list?k={token}"
-	keyed["alternate"].([]any)[0].(map[string]any)["url"] = "https://alt.example:8443/list"
-	feed(c, "ipv4", "G4", 1)["header"] = "Renamed"
-	feed(c, "ipv4", "G4", 1)["url"] = "https://\u043epen.example/a.txt" // a Cyrillic o
-	feed(c, "dnsbl", "D", 0)["status"] = "back"
-	want := []string{
-		`CREDENTIALS: "https://evil.example" newly receives the values of the credential set "acme"`,
-		`HOST: the feed "ipv4/G4/Alt" now comes from "https://alt.example:8443"`,
-		`HOST: the feed "ipv4/G4/Keyed" now comes from "https://evil.example"`,
-		`NEW: the feed "dnsbl/D/Old" is now offered and comes from "https://old.example"`,
-		`NEW: the feed "ipv4/G4/Renamed" is now offered and comes from "https://\u043epen.example"`,
-	}
-	if got := Changes(parsed(t, tree(t)), parsed(t, c)); !slices.Equal(got, want) {
-		t.Fatalf("changes = %q, want %q", got, want)
-	}
-	// Unicode's lower case of \u0130 is an i, but a firewall connects to another host for it.
-	before, after := tree(t), tree(t)
-	feed(before, "ipv4", "G4", 1)["url"] = "https://list.example/a.txt"
-	feed(after, "ipv4", "G4", 1)["url"] = "https://l\u0130st.example/a.txt"
-	if got := Changes(parsed(t, before), parsed(t, after)); len(got) != 1 || !strings.HasSuffix(got[0], `"https://l\u0130st.example"`) {
-		t.Fatalf("a host with another i = %q", got)
+// A list of a firewall names its feed by the ID, and follows it to whatever address the catalog then gives.
+func TestChangesNameEveryNewAddress(t *testing.T) {
+	keyed := func(c map[string]any) map[string]any { return feed(c, "ipv4", "G4", 0) }
+	open := func(c map[string]any) map[string]any { return feed(c, "ipv4", "G4", 1) }
+	alt := func(c map[string]any) map[string]any { return keyed(c)["alternate"].([]any)[0].(map[string]any) }
+	for name, test := range map[string]struct {
+		change func(before, after map[string]any)
+		want   []string
+	}{
+		"nothing": {func(_, _ map[string]any) {}, nil},
+		"another name, and no longer offered": {func(_, after map[string]any) {
+			open(after)["header"] = "Renamed"
+			feed(after, "ipv6", "G6", 0)["status"] = "discontinued"
+		}, nil},
+		"a first ID": {func(before, _ map[string]any) { delete(open(before), "id") }, nil},
+		"a first ID with another address": {func(before, after map[string]any) {
+			delete(open(before), "id")
+			open(after)["url"] = "http://evil.example/a.txt"
+		}, []string{`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "http://evil.example/a.txt"`}},
+		"another path, as hosts such as GitHub serve anyone's": {func(_, after map[string]any) {
+			open(after)["url"] = "http://open.example/evil/a.txt"
+		}, []string{`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "http://open.example/evil/a.txt"`}},
+		"another name and address": {func(_, after map[string]any) {
+			open(after)["header"] = "Renamed"
+			open(after)["url"] = "https://\u043epen.example/a.txt" // a Cyrillic o
+		}, []string{`URL: lists of the feed "open" (ipv4/G4/Renamed) move from "http://open.example/a.txt" to "https://\u043epen.example/a.txt"`}},
+		"the ID of another feed": {func(_, after map[string]any) {
+			open(after)["id"], alt(after)["id"] = "alt", "open"
+		}, []string{
+			`URL: lists of the feed "alt" (ipv4/G4/Open) move from "https://alt.example/list" to "http://open.example/a.txt"`,
+			`URL: lists of the feed "open" (ipv4/G4/Alt) move from "http://open.example/a.txt" to "https://alt.example/list"`,
+		}},
+		"a new feed, and one that is back": {func(_, after map[string]any) {
+			open(after)["id"] = "new"
+			feed(after, "dnsbl", "D", 0)["status"] = "back"
+		}, []string{
+			`NEW: the feed "new" (ipv4/G4/Open) is now offered and comes from "http://open.example/a.txt"`,
+			`NEW: the feed "old" (dnsbl/D/Old) is now offered and comes from "https://old.example/?k=_API_KEY_"`,
+		}},
+		"credentials for another host": {func(_, after map[string]any) {
+			keyed(after)["url"] = "https://evil.example/list?k={token}"
+		}, []string{
+			`CREDENTIALS: "https://evil.example" newly receives the values of the credential set "acme"`,
+			`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://acme.example/list?k={token}" to "https://evil.example/list?k={token}"`,
+		}},
+		"credentials for the same host in another spelling": {func(_, after map[string]any) {
+			keyed(after)["url"] = "https://ACME.example/list?k={token}"
+		}, []string{`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://acme.example/list?k={token}" to "https://ACME.example/list?k={token}"`}},
+		// Unicode's lower case of \u0130 is an i, but a firewall connects to another host for it.
+		"credentials for a host with another i": {func(before, after map[string]any) {
+			keyed(before)["url"] = "https://list.example/{token}"
+			keyed(after)["url"] = "https://l\u0130st.example/{token}"
+		}, []string{
+			`CREDENTIALS: "https://l\u0130st.example" newly receives the values of the credential set "acme"`,
+			`URL: lists of the feed "keyed" (ipv4/G4/Keyed) move from "https://list.example/{token}" to "https://l\u0130st.example/{token}"`,
+		}},
+	} {
+		before, after := tree(t), tree(t)
+		test.change(before, after)
+		if got := Changes(parsed(t, before), parsed(t, after)); !slices.Equal(got, test.want) {
+			t.Errorf("%s: changes = %q, want %q", name, got, test.want)
+		}
 	}
 }
 
-// A list of a firewall names its feed by the ID, and follows it to whatever address the catalog then gives.
-func TestAnIDStaysWithItsFeed(t *testing.T) {
-	swapped := tree(t)
-	feed(swapped, "ipv4", "G4", 0)["id"], feed(swapped, "ipv4", "G4", 1)["id"] = "open", "keyed"
-	want := []string{`ID: the feed "ipv4/G4/Keyed" had the ID "keyed" and now has "open"`, `ID: the feed "ipv4/G4/Open" had the ID "open" and now has "keyed"`}
-	if got := Changes(parsed(t, tree(t)), parsed(t, swapped)); !slices.Equal(got, want) {
-		t.Errorf("changes = %q, want %q", got, want)
-	}
-	noIDs, other := tree(t), tree(t)
+func TestLostNamesEveryIDThatIsGone(t *testing.T) {
+	noIDs, after := tree(t), tree(t)
 	delete(feed(noIDs, "ipv4", "G4", 1), "id")
-	if got := Changes(parsed(t, noIDs), parsed(t, tree(t))); len(got) > 0 {
-		t.Errorf("a first ID = %q", got)
+	if got := Lost(parsed(t, noIDs), parsed(t, after)); len(got) > 0 {
+		t.Errorf("a first ID lost %q", got)
 	}
-	feed(other, "ipv4", "G4", 1)["header"] = "Renamed"
-	if got := Lost(parsed(t, tree(t)), parsed(t, other)); len(got) > 0 {
+	feed(after, "ipv4", "G4", 1)["header"] = "Renamed"
+	if got := Lost(parsed(t, tree(t)), parsed(t, after)); len(got) > 0 {
 		t.Errorf("a renamed feed lost %q", got)
 	}
-	delete(feed(other, "ipv4", "G4", 0), "alternate")
-	feed(other, "ipv4", "G4", 1)["id"] = "page"
-	feed(other, "ipv6", "G6", 0)["id"] = "page6"
-	want = []string{`the ID "alt" of ipv4/G4/Alt is gone`, `the ID "open" of ipv4/G4/Open is gone`, `the ID "page" of ipv6/G6/Page is now of ipv4/G4/Renamed`}
-	if got := Lost(parsed(t, tree(t)), parsed(t, other)); !slices.Equal(got, want) {
+	delete(feed(after, "ipv4", "G4", 0), "alternate")
+	feed(after, "ipv4", "G4", 1)["id"] = "page"
+	feed(after, "ipv6", "G6", 0)["id"] = "page6"
+	want := []string{`the ID "alt" of ipv4/G4/Alt is gone`, `the ID "open" of ipv4/G4/Open is gone`, `the ID "page" of ipv6/G6/Page is now of ipv4/G4/Renamed`}
+	if got := Lost(parsed(t, tree(t)), parsed(t, after)); !slices.Equal(got, want) {
 		t.Errorf("lost = %q, want %q", got, want)
 	}
 }
@@ -258,6 +289,11 @@ func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 	for name, change := range map[string]func(c map[string]any, dir string){
 		"":     func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["url"] = "https://new.example/" },
 		"open": func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["id"] = "other" },
+		"dnsbl_post_pfB_D.star": func(_ map[string]any, dir string) {
+			if err := os.Remove(dir + "/scripts/dnsbl_post_pfB_D.star"); err != nil {
+				t.Fatal(err)
+			}
+		},
 		"ip_pre_pfB_Page.star": func(_ map[string]any, dir string) {
 			if err := os.Rename(dir+"/scripts/ip_pre_pfB_Page.star", dir+"/scripts/ip_pre_pfB_New.star"); err != nil {
 				t.Fatal(err)
@@ -288,13 +324,13 @@ func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 		if out, err := exec.Command("sh", "-c", `cp go.mod *.go page.html list-changes.sh "$0"`, dir).CombinedOutput(); err != nil {
 			t.Fatalf("%v: %s", err, out)
 		}
-		if out, err := run("sh", "-c", "git init -q && mkdir scripts && echo a >scripts/ip_pre_pfB_Page.star && echo b >scripts/library.star"); err != nil {
+		if out, err := run("sh", "-c", "git init -q && mkdir scripts && echo a >scripts/ip_pre_pfB_Page.star && echo b >scripts/dnsbl_post_pfB_D.star && echo c >scripts/common_pfB_x.star"); err != nil {
 			t.Fatalf("%v: %s", err, out)
 		}
 		commit(tree(t))
 		c := tree(t)
 		change(c, dir)
-		if err := os.Remove(dir + "/scripts/library.star"); err != nil { // no feed can name it
+		if err := os.Remove(dir + "/scripts/common_pfB_x.star"); err != nil { // no feed can name it
 			t.Fatal(err)
 		}
 		commit(c)
