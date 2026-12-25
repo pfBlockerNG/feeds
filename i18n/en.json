@@ -28,6 +28,8 @@
 	"feeds.ipv4.PRI3.description": "PRI3 - Collection of Feeds from Tertiary Tier providers.",
 	"feeds.shared.bambenek_registration": "Registration required. https://faf.bambenekconsulting.com/feeds/license.txt",
 	"feeds.ipv4.PRI3.BlockListDE_All.info": "An alternative Alias exists below for individual BlockList DE Feeds",
+	"feeds.ipv4.PRI3.Vetter.info.1": "Up to 10,000 IPv4 addresses seen attacking Vetter's own servers in the last 7 days, updated hourly.",
+	"feeds.ipv4.PRI3.Vetter.info.2": "Free for networks you own or operate. Networks you manage for clients need the MSP & hosting plan.",
 	"feeds.ipv4.PRI4.info.1": "PRI4 alias is a collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.description": "PRI4 - Collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.CoinBlocker.info": "The final URL for this feed will be provided upon registration.",

@@ -393,6 +393,19 @@
 					"header":	"SFS_Toxic"
 				},
 				{
+					"feed":		"Vetter",
+					"website":	"https://vetter.sh/",
+					"contact":	"mailto:contact@vetter.sh",
+					"url":		"https://vetter.sh/lists/vetter-all-7d.v4.txt",
+					"info": [
+						{"i18n": "feeds.ipv4.PRI3.Vetter.info.1"},
+						{"i18n": "feeds.ipv4.PRI3.Vetter.info.2"}
+					],
+					"delist":	"mailto:delist@vetter.sh",
+					"id":		"vetter",
+					"header":	"Vetter"
+				},
+				{
 					"status":	"discontinued",
 					"feed":		"WatchGuard",
 					"website":	"https://www.reputationauthority.org/",
