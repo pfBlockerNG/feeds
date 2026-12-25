@@ -88,6 +88,7 @@
 	"feeds.dnsbl.ADs.info.1": "ADs group is a collection of ADvertisement Domain Feeds.",
 	"feeds.dnsbl.ADs.info.2": "Some sites may become slow or unresponsive. Whitelist Domains as required.",
 	"feeds.dnsbl.ADs.description": "ADs - Collection of ADvertisement Domain Feeds.",
+	"feeds.dnsbl.ADs.AdGuard_DNS_Filter.info": "The list that AdGuard Home enables by default.",
 	"feeds.dnsbl.ADs_Basic.info": "ADs Basic is a minimal collection of ADvertisement Domain Feeds.",
 	"feeds.dnsbl.ADs_Basic.description": "ADs Basic - Collection of ADvertisement Domain Feeds.",
 	"feeds.dnsbl.Email.info": "List of email providers. If not filtered by 'TOP1M Whitelist' may block many websites.",

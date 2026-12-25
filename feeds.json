@@ -1722,6 +1722,7 @@
 					"feed":		"AdGuard DNS filter",
 					"website":	"https://github.com/AdguardTeam/AdGuardSDNSFilter",
 					"url":		"https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+					"info":		[{"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info"}],
 					"id":		"adguard_dns_filter",
 					"header":	"AdGuard_DNS_Filter"
 				},
