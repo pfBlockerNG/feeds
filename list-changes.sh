@@ -1,7 +1,13 @@
 #!/bin/sh
 # Writes the hosts that feeds.json changed since the commit or tag $1 to the job's summary, each one also as a warning.
+# Fails if a feed ID or a script that a list can use is gone since then.
 set -eu
 since=$(git rev-parse --verify --end-of-options "${1:?}^{commit}")
+gone=$(git diff --name-only --no-renames --diff-filter=D "$since" -- 'scripts/*_pfB_*')
+if [ -n "$gone" ]; then
+	echo "A list can use these scripts, so they must stay:" "$gone" >&2
+	exit 1
+fi
 old=$(mktemp)
 trap 'rm -f "$old"' EXIT
 if [ -z "$(git ls-tree "$since" feeds.json)" ]; then

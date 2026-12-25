@@ -3,7 +3,7 @@
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
 //	feeds page VERSION               write the web page that shows this checkout to stdout
-//	feeds changes BEFORE AFTER       list the changed hosts between two feeds.json files, for a reviewer
+//	feeds changes BEFORE AFTER       list the changed hosts between two feeds.json files, for a reviewer; a lost feed ID is an error
 package main
 
 import (
@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -62,6 +63,9 @@ func run(args []string, stdout io.Writer) error {
 		}
 		for _, change := range Changes(catalogs[0], catalogs[1]) {
 			fmt.Fprintln(stdout, change)
+		}
+		if lost := Lost(catalogs[0], catalogs[1]); len(lost) > 0 {
+			return fmt.Errorf("a feed keeps its ID, and stays in the catalog as discontinued: %s", strings.Join(lost, "; "))
 		}
 		return nil
 	}
