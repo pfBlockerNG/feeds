@@ -29,6 +29,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 A list of a firewall can name a feed or a script of this repository, so the check refuses a change that removes one that is already on `main`. Existing lists follow an ID to its new address, so look at each changed address.
 
 - **Feed IDs:** every feed and alternate has an `id` that no other one has: lower-case letters, digits and `_`, such as its header in lower case. It never changes, also when the feed gets another name, header, address or group of the same section (`ipv4`, `ipv6` or `dnsbl`). Never give it to another feed: the check cannot tell that from a feed that moves. A dead feed stays in the catalog with `"status": "discontinued"`. pfBlockerNG reads no status of an alternate, so a dead one stays with a warning note.
+- **Headers:** a feed's `header` names its file on the firewall, so no other feed or alternate of the same section (`ipv4`, `ipv6` or `dnsbl`) has it.
 - **Scripts:** a script that a feed or an administrator can choose is never removed or renamed.
 
 ### Texts
