@@ -384,7 +384,7 @@ func Changes(before, after *Catalog) []string {
 	return slices.Sorted(maps.Keys(changes))
 }
 
-// Lost names the feed IDs of before that after does not have, or has for another kind of list. A firewall can have a list
+// Lost names the feed IDs and legacy IDs of before that after does not have, or has for another kind of list. A firewall can have a list
 // with such an ID, so a feed that is dead stays in the catalog as discontinued.
 func Lost(before, after *Catalog) (lost []string) {
 	now, legacy := map[string]string{}, map[string]string{} // where each ID is, and the legacy ID of each

@@ -145,6 +145,7 @@ func TestFaultsAreReported(t *testing.T) {
 		},
 		`"` + id("page") + `" is the ID of ipv4/G4/Open and ipv6/G6/Page`: func(c map[string]any) { open(c)["id"] = id("page") },
 		`"` + id("alt") + `" is the ID of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["id"] = id("alt") },
+		`Open: "6ba7b810-9dad-41d1-c0b4-00c04fd430c8" is not a feed ID`:   func(c map[string]any) { open(c)["id"] = "6ba7b810-9dad-41d1-c0b4-00c04fd430c8" },
 		`Open: "Open" is not a legacy ID`:                                 func(c map[string]any) { open(c)["legacy_id"] = "Open" },
 		`Open: "` + strings.Repeat("a", 65) + `" is not a legacy ID`:      func(c map[string]any) { open(c)["legacy_id"] = strings.Repeat("a", 65) },
 		`"open_text" is the legacy ID of ipv4/G4/Open and ipv6/G6/Page`:   func(c map[string]any) { page(c)["legacy_id"] = "open_text" },
@@ -343,6 +344,8 @@ func TestATextIDStaysAsTheLegacyID(t *testing.T) {
 			delete(open(after), "legacy_id")
 		}, []string{`the ID "open_text" of ipv4/G4/Open is gone`}},
 		"dropped later": {func(_, after map[string]any) { delete(open(after), "legacy_id") },
+			[]string{`the legacy ID "open_text" of ipv4/G4/Open is gone`}},
+		"changed later": {func(_, after map[string]any) { open(after)["legacy_id"] = "open_text2" },
 			[]string{`the legacy ID "open_text" of ipv4/G4/Open is gone`}},
 		"given to another feed later": {func(_, after map[string]any) {
 			delete(open(after), "legacy_id")
