@@ -105,9 +105,12 @@ func TestFaultsAreReported(t *testing.T) {
 		"no alternates of its own": func(c map[string]any) {
 			keyed(c)["alternate"].([]any)[0].(map[string]any)["alternate"] = []any{open(c)}
 		},
-		"without a feed":                func(c map[string]any) { c["ipv4"].(map[string]any)["E"] = map[string]any{"feeds": []any{}} },
-		`"a/b" is not a header`:         func(c map[string]any) { open(c)["header"] = "a/b" },
-		"has this header twice":         func(c map[string]any) { open(c)["header"] = "ALT" },
+		"without a feed":        func(c map[string]any) { c["ipv4"].(map[string]any)["E"] = map[string]any{"feeds": []any{}} },
+		`"a/b" is not a header`: func(c map[string]any) { open(c)["header"] = "a/b" },
+		"has this header twice": func(c map[string]any) { open(c)["header"] = "ALT" },
+		`"Open" is the header of ipv4/G4/Open and ipv4/H4/Open`: func(c map[string]any) {
+			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": "other", "header": "Open", "url": "http://open.example/b.txt"}}}
+		},
 		`"ftp://x/" is not a web`:       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
 		`"https:///x" is not a web`:     func(c map[string]any) { open(c)["url"] = "https:///x" },
 		`"javascript:x" is not a link`:  func(c map[string]any) { open(c)["website"] = "javascript:x" },

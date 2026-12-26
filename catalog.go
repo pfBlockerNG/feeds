@@ -144,6 +144,7 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 	faults = append(faults, textFaults(c.keys(), texts)...)
 
 	headers, ids := map[string]bool{}, map[string]string{}
+	files := map[string]string{} // pfBlockerNG names a feed's file by its header, one for each kind of group and letter case
 	c.each(func(where, prefix string, feed Feed, offered bool) {
 		if !feedID.MatchString(feed.ID) {
 			fault("%s: %q is not a feed ID", where, feed.ID)
@@ -155,10 +156,13 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
 		}
-		if key := strings.ToLower(where); headers[key] {
+		kind, _, _ := strings.Cut(where, "/")
+		if key, file := strings.ToLower(where), kind+"/"+feed.Header; headers[key] {
 			fault("%s: the group has this header twice", where)
+		} else if first, ok := files[file]; ok {
+			fault("%q is the header of %s and %s", feed.Header, first, where)
 		} else {
-			headers[key] = true
+			headers[key], files[file] = true, where
 		}
 		if !isLink(feed.URL) || strings.HasPrefix(feed.URL, "mailto:") {
 			fault("%s: %q is not a web address", where, feed.URL)
