@@ -156,16 +156,13 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
 		}
-		if key := strings.ToLower(where); headers[key] {
-			fault("%s: the group has this header twice", where)
-		} else {
-			headers[key] = true
-		}
 		kind, _, _ := strings.Cut(where, "/")
-		if first, ok := files[kind+"/"+feed.Header]; ok && first != where {
+		if key, file := strings.ToLower(where), kind+"/"+feed.Header; headers[key] {
+			fault("%s: the group has this header twice", where)
+		} else if first, ok := files[file]; ok {
 			fault("%q is the header of %s and %s", feed.Header, first, where)
 		} else {
-			files[kind+"/"+feed.Header] = where
+			headers[key], files[file] = true, where
 		}
 		if !isLink(feed.URL) || strings.HasPrefix(feed.URL, "mailto:") {
 			fault("%s: %q is not a web address", where, feed.URL)
