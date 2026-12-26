@@ -23,6 +23,13 @@
 			"*"
 			],
 	"credentials": {
+		"abuse_ch": {
+			"label":	{"i18n": "credentials.abuse_ch.label"},
+			"register":	"https://auth.abuse.ch/",
+			"fields": {
+				"auth_key": {"label": {"i18n": "credentials.abuse_ch.auth_key.label"}, "secret": true}
+			}
+		},
 		"bambenek": {
 			"label":	{"i18n": "credentials.bambenek.label"},
 			"register":	"mailto:sales@bambenekconsulting.com?Subject=Access%20Request%20(pfBlockerNG)",
@@ -426,6 +433,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"AZORult Tracker",
 					"website":	"https://azorult-tracker.net/about",
 					"url":		"https://azorult-tracker.net/api/list/ip?format=plain",
@@ -512,6 +520,7 @@
 					"feed":		"Darklist.de",
 					"website":	"https://www.darklist.de/",
 					"url":		"https://www.darklist.de/raw.php",
+					"info":		[{"i18n": "feeds.ipv4.PRI4.Darklist.info", "warning": true}],
 					"delist":	"https://www.darklist.de/removal.php",
 					"id":		"darklist",
 					"header":	"Darklist"
@@ -812,6 +821,7 @@
 					"header":	"LB_BL"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Nix Spam",
 					"website":	"https://hostblogger.de/blog/archives/7353-Die-AEra-der-ix.dnsbl.manitu.net-geht-zu-Ende.html",
 					"url":		"https://nixspam.net/download/nixspam-ip.dump.gz",
@@ -927,6 +937,7 @@
 			"cron":		"Weekly",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"Ejrv VPN",
 					"website":	"https://github.com/ejrv/VPNs",
 					"url":		"https://raw.githubusercontent.com/ejrv/VPNs/master/vpn-ipv4.txt",
@@ -1638,7 +1649,8 @@
 				{
 					"feed":		"EasyList Latvian",
 					"website":	"https://easylist.to/",
-					"url":		"https://notabug.org/latvian-list/adblock-latvian/raw/master/lists/latvian-list.txt",
+					"url":		"https://raw.githubusercontent.com/Latvian-List/adblock-latvian/master/lists/latvian-list.txt",
+					"past_urls":	["https://notabug.org/latvian-list/adblock-latvian/raw/master/lists/latvian-list.txt"],
 					"id":		"easylist_latvian",
 					"header":	"EasyList_Latvian"
 				},
@@ -1652,7 +1664,8 @@
 				{
 					"feed":		"EasyList Norwegian/Danish/Icelandic",
 					"website":	"https://github.com/DandelionSprout/adfilt",
-					"url":		"https://raw.githubusercontent.com/DandelionSprout/adfilt/master/NorwegianExperimentalList%20alternate%20versions/AdawayHosts",
+					"url":		"https://raw.githubusercontent.com/DandelionSprout/adfilt/master/NorwegianExperimentalList%20alternate%20versions/NordicHosts.txt",
+					"past_urls":	["https://raw.githubusercontent.com/DandelionSprout/adfilt/master/NorwegianExperimentalList%20alternate%20versions/AdawayHosts"],
 					"donate":	"https://sproutsluckycorner.wordpress.com/2017/11/14/my-work-and-contact-resume/#donations",
 					"id":		"easylist_norwegian_danish_icelandic",
 					"header":	"EasyList_Norwegian_Danish_Icelandic"
@@ -1929,17 +1942,24 @@
 				{
 					"feed":		"Abuse URLhaus",
 					"website":	"https://urlhaus.abuse.ch/",
-					"url":		"https://urlhaus.abuse.ch/downloads/hostfile/",
+					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
+					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
+					"credential":	"abuse_ch",
+					"info":		[{"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"abuse_urlhaus",
 					"header":	"Abuse_urlhaus",
 					"alternate": [
 							{
+							"status":	"discontinued",
 							"url":		"https://urlhaus.abuse.ch/downloads/text_recent/",
+							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"abuse_urlhaus_30d",
 							"header":	"Abuse_urlhaus_30d"
 							},
 							{
+							"status":	"discontinued",
 							"url":		"https://urlhaus.abuse.ch/downloads/text_online/",
+							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"abuse_urlhaus_online",
 							"header":	"Abuse_urlhaus_online"
 							}
@@ -1965,7 +1985,7 @@
 						]
 				},
 				{
-					"status":	"Suspended",
+					"status":	"discontinued",
 					"feed":		"Internet Storm Center",
 					"website":	"https://isc.sans.edu/suspicious_domains.html",
 					"url":		"https://isc.sans.edu/feeds/suspiciousdomains_High.txt",
@@ -2178,8 +2198,10 @@
 				{
 					"feed":		"Abuse",
 					"website":	"https://threatfox.abuse.ch/",
-					"url":		"https://threatfox.abuse.ch/downloads/hostfile/",
-					"info":		[{"i18n": "feeds.dnsbl.Malicious2.Abuse_ThreatFox.info", "warning": true}],
+					"url":		"https://threatfox-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
+					"past_urls":	["https://threatfox.abuse.ch/downloads/hostfile/"],
+					"credential":	"abuse_ch",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.Abuse_ThreatFox.info", "warning": true}, {"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"abuse_threatfox",
 					"header":	"Abuse_ThreatFox"
 				},
@@ -2193,6 +2215,7 @@
 					"header":	"AntiSocial_UK_BD"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"AZORult Tracker",
 					"website":	"https://azorult-tracker.net/about",
 					"url":		"https://azorult-tracker.net/api/list/domain?format=plain",
@@ -2207,6 +2230,7 @@
 					"header":	"Botvrij_Dom"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"c-APT-ure",
 					"website":	"https://c-apt-ure.blogspot.com/",
 					"url":		"http://security-research.dyndns.org/pub/malware-feeds/ponmocup-infected-domains-shadowserver.csv",
@@ -2373,7 +2397,8 @@
 				{
 					"feed":		"yHosts",
 					"website":	"https://github.com/vokins/yhosts",
-					"url":		"https://raw.githubusercontent.com/vokins/yhosts/master/hosts.txt",
+					"url":		"https://raw.githubusercontent.com/vokins/yhosts/master/hosts",
+					"past_urls":	["https://raw.githubusercontent.com/vokins/yhosts/master/hosts.txt"],
 					"id":		"yhosts",
 					"header":	"yHosts"
 				},
@@ -2447,7 +2472,8 @@
 				{
 					"feed":		"OISD",
 					"website":	"https://oisd.nl/",
-					"url":		"https://dbl.oisd.nl/",
+					"url":		"https://big.oisd.nl/",
+					"past_urls":	["https://dbl.oisd.nl/"],
 					"id":		"oisd",
 					"header":	"OISD",
 					"info":		[{"i18n": "feeds.dnsbl.Compilation.OISD.info"}]
@@ -2695,6 +2721,7 @@
 					"header":	"DandelionSprouts"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"DigitalSide Threat-Intel",
 					"website":	"https://osint.digitalside.it/",
 					"url":		"https://osint.digitalside.it/Threat-Intel/lists/latestdomains.txt",
@@ -2718,6 +2745,7 @@
 					"header":	"Immortal"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Mandiant APT1 Report",
 					"website":	"https://bitbucket.org/ethanr/dns-blacklists",
 					"url":		"https://bitbucket.org/ethanr/dns-blacklists/raw/8575c9f96e5b4a1308f2f12394abd86d0927a4a0/bad_lists/Mandiant_APT1_Report_Appendix_D.txt",
@@ -2750,7 +2778,10 @@
 				{
 					"feed":		"URLhaus Malicious URL blocklist",
 					"website":	"https://urlhaus.abuse.ch/api/",
-					"url":		"https://urlhaus.abuse.ch/downloads/hostfile/",
+					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
+					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
+					"credential":	"abuse_ch",
+					"info":		[{"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"urlhaus_mal",
 					"header":	"URLhaus_Mal"
 				},
