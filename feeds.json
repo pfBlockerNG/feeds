@@ -2463,6 +2463,30 @@
 				}
 			]
 		},
+		"Adult": {
+			"info":		[{"i18n": "feeds.dnsbl.Adult.info"}],
+			"description":	{"i18n": "feeds.dnsbl.Adult.description"},
+			"action":	"block",
+			"cron":		"EveryDay",
+			"feeds": [
+				{
+					"feed":		"OISD NSFW",
+					"website":	"https://oisd.nl/",
+					"url":		"https://nsfw.oisd.nl/",
+					"info":		[{"i18n": "feeds.dnsbl.Adult.OISD_NSFW.info"}],
+					"id":		"oisd_nsfw",
+					"header":	"OISD_NSFW"
+				},
+				{
+					"feed":		"HaGeZi NSFW",
+					"website":	"https://github.com/hagezi/dns-blocklists",
+					"url":		"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt",
+					"info":		[{"i18n": "feeds.dnsbl.Adult.HaGeZi_NSFW.info"}],
+					"id":		"hagezi_nsfw",
+					"header":	"HaGeZi_NSFW"
+				}
+			]
+		},
 		"Compilation": {
 			"info":		[{"i18n": "feeds.dnsbl.Compilation.info"}],
 			"description":	{"i18n": "feeds.dnsbl.Compilation.description"},
