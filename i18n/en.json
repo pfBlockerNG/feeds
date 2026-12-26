@@ -103,7 +103,7 @@
 	"feeds.dnsbl.Phishing.info.2": "These phishing domains are based on full URLs, so there may be some False Positives.",
 	"feeds.dnsbl.Phishing.info.3": "It's recommended to use the 'TOP1M Whitelist'.",
 	"feeds.dnsbl.Phishing.description": "Phishing - Collection of Phishing Domain Feeds.",
-	"feeds.dnsbl.Phishing.Abuse_urlhaus_online.info": "No longer available. Use one of the other URLhaus lists.",
+	"feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info": "Discontinued: this list holds full web addresses, many of them on GitHub, and not domains to block. Use Abuse_urlhaus.",
 	"feeds.dnsbl.Phishing.ISC_SDH.info": "Currently suspended: (06-2020) - https://isc.sans.edu/suspicious_domains.html",
 	"feeds.dnsbl.Phishing.PhishTank_R.info": "Register for an API key to download more frequently.",
 	"feeds.dnsbl.BBcan177.info.1": "BBcan177 is a Domain feed as provided by BBcan177.",

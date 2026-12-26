@@ -1950,16 +1950,16 @@
 					"header":	"Abuse_urlhaus",
 					"alternate": [
 							{
-							"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/urls_recent.txt",
-							"past_urls":	["https://urlhaus.abuse.ch/downloads/text_recent/"],
-							"credential":	"abuse_ch",
+							"status":	"discontinued",
+							"url":		"https://urlhaus.abuse.ch/downloads/text_recent/",
+							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"abuse_urlhaus_30d",
 							"header":	"Abuse_urlhaus_30d"
 							},
 							{
 							"status":	"discontinued",
 							"url":		"https://urlhaus.abuse.ch/downloads/text_online/",
-							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_online.info", "warning": true}],
+							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"abuse_urlhaus_online",
 							"header":	"Abuse_urlhaus_online"
 							}
