@@ -54,7 +54,8 @@ type Group struct {
 }
 
 type Feed struct {
-	ID         string            `json:"id"` // a list of a firewall names its feed by it, so it never changes
+	ID         string            `json:"id"`        // a list of a firewall names its feed by it, so it never changes
+	LegacyID   string            `json:"legacy_id"` // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
 	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
@@ -76,7 +77,8 @@ type Feed struct {
 var (
 	name        = regexp.MustCompile(`^\w+$`)
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-	feedID      = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
+	feedID      = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`) // a UUID of version 4
+	legacyID    = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
 	scriptName  = regexp.MustCompile(`^\w+\.star$`)
@@ -143,7 +145,7 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 	}
 	faults = append(faults, textFaults(c.keys(), texts)...)
 
-	headers, ids := map[string]bool{}, map[string]string{}
+	headers, ids, legacy := map[string]bool{}, map[string]string{}, map[string]string{}
 	files := map[string]string{} // pfBlockerNG names a feed's file by its header, one for each kind of group and letter case
 	c.each(func(where, prefix string, feed Feed, offered bool) {
 		if !feedID.MatchString(feed.ID) {
@@ -152,6 +154,14 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 			fault("%q is the ID of %s and %s", feed.ID, first, where)
 		} else {
 			ids[feed.ID] = where
+		}
+		if first, ok := legacy[feed.LegacyID]; ok {
+			fault("%q is the legacy ID of %s and %s", feed.LegacyID, first, where)
+		} else if feed.LegacyID != "" {
+			legacy[feed.LegacyID] = where
+			if !legacyID.MatchString(feed.LegacyID) {
+				fault("%s: %q is not a legacy ID", where, feed.LegacyID)
+			}
 		}
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
@@ -358,6 +368,9 @@ func Changes(before, after *Catalog) []string {
 			changes[fmt.Sprintf("CREDENTIALS: %+q newly receives the values of the credential set %+q", from, feed.Credential)] = true
 		}
 		old, ok := feeds[feed.ID]
+		if !ok && feed.LegacyID != "" { // the feed had its text ID
+			old, ok = feeds[feed.LegacyID]
+		}
 		if !ok {
 			old, ok = feeds[where]
 		}
@@ -374,8 +387,13 @@ func Changes(before, after *Catalog) []string {
 // Lost names the feed IDs of before that after does not have, or has for another kind of list. A firewall can have a list
 // with such an ID, so a feed that is dead stays in the catalog as discontinued.
 func Lost(before, after *Catalog) (lost []string) {
-	now := map[string]string{}
-	after.each(func(where, _ string, feed Feed, _ bool) { now[feed.ID] = where })
+	now, legacy := map[string]string{}, map[string]string{} // where each ID is, and the legacy ID of each
+	after.each(func(where, _ string, feed Feed, _ bool) {
+		if feed.LegacyID != "" { // it stands for the text ID that the feed had
+			now[feed.LegacyID] = where
+		}
+		now[feed.ID], legacy[feed.ID] = where, feed.LegacyID
+	})
 	before.each(func(where, _ string, feed Feed, _ bool) {
 		kind, _, _ := strings.Cut(where, "/")
 		switch to, ok := now[feed.ID]; {
@@ -384,6 +402,8 @@ func Lost(before, after *Catalog) (lost []string) {
 			lost = append(lost, fmt.Sprintf("the ID %q of %s is gone", feed.ID, where))
 		case !strings.HasPrefix(to, kind+"/"):
 			lost = append(lost, fmt.Sprintf("the ID %q of %s is now of %s", feed.ID, where, to))
+		case feed.LegacyID != "" && legacy[feed.ID] != feed.LegacyID:
+			lost = append(lost, fmt.Sprintf("the legacy ID %q of %s is gone", feed.LegacyID, where))
 		}
 	})
 	return lost

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
@@ -13,25 +14,43 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
+// id is a feed ID that a test can write as a name.
+func id(name string) string {
+	sum := sha256.Sum256([]byte(name))
+	sum[6], sum[8] = sum[6]&0x0f|0x40, sum[8]&0x3f|0x80 // the version and the variant
+	return fmt.Sprintf("%x-%x-%x-%x-%x", sum[:4], sum[4:6], sum[6:8], sum[8:10], sum[10:16])
+}
+
+var namedID = regexp.MustCompile(`("id": |the feed |the ID )"(\w+)"`)
+
+// withIDs is text with the ID of each feed that it names.
+func withIDs(text string) string {
+	return namedID.ReplaceAllStringFunc(text, func(m string) string {
+		parts := namedID.FindStringSubmatch(m)
+		return parts[1] + `"` + id(parts[2]) + `"`
+	})
+}
+
 // tree is a small valid catalog, as a tree that a test can break.
 func tree(t *testing.T) map[string]any {
 	t.Helper()
 	var c map[string]any
-	if err := json.Unmarshal([]byte(`{
+	if err := json.Unmarshal([]byte(withIDs(`{
 	  "credentials": {"acme": {"label": {"i18n": "credentials.acme.label"}, "register": "https://acme.example/", "fields": {
 	    "username": {"label": {"i18n": "credentials.acme.username.label"}, "secret": false},
 	    "token": {"label": {"i18n": "credentials.acme.token.label"}, "secret": true}}}},
 	  "ipv4": {"G4": {"description": {"i18n": "g4"}, "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}],
 	    "feeds": [{"id": "keyed", "header": "Keyed", "url": "https://acme.example/list?k={token}", "credential": "acme",
-	    "alternate": [{"id": "alt", "header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"id": "open", "header": "Open", "url": "http://open.example/a.txt"}]}},
+	    "alternate": [{"id": "alt", "header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"id": "open", "legacy_id": "open_text", "header": "Open", "url": "http://open.example/a.txt"}]}},
 	  "ipv6": {"G6": {"description": {"i18n": "g6"}, "feeds": [{"id": "page", "header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
-	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"id": "old", "header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`), &c); err != nil {
+	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"id": "old", "header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`)), &c); err != nil {
 		t.Fatal(err)
 	}
 	return c
@@ -109,35 +128,39 @@ func TestFaultsAreReported(t *testing.T) {
 		`"a/b" is not a header`: func(c map[string]any) { open(c)["header"] = "a/b" },
 		"has this header twice": func(c map[string]any) { open(c)["header"] = "ALT" },
 		`"Open" is the header of ipv4/G4/Open and ipv4/H4/Open`: func(c map[string]any) {
-			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": "other", "header": "Open", "url": "http://open.example/b.txt"}}}
+			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "header": "Open", "url": "http://open.example/b.txt"}}}
 		},
-		`"ftp://x/" is not a web`:       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
-		`"https:///x" is not a web`:     func(c map[string]any) { open(c)["url"] = "https:///x" },
-		`"javascript:x" is not a link`:  func(c map[string]any) { open(c)["website"] = "javascript:x" },
-		"Gone.star is not a script":     func(c map[string]any) { page(c)["script"] = "ip_pre_pfB_Gone.star" },
-		"D.star is not a script for":    func(c map[string]any) { page(c)["script"] = "dnsbl_pre_pfB_D.star" },
-		"library.star is not a script":  func(c map[string]any) { page(c)["script"] = "library.star" },
-		`Open: "" is not a feed ID`:     func(c map[string]any) { delete(open(c), "id") },
-		`Open: "Open" is not a feed ID`: func(c map[string]any) { open(c)["id"] = "Open" },
+		`"ftp://x/" is not a web`:                                       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
+		`"https:///x" is not a web`:                                     func(c map[string]any) { open(c)["url"] = "https:///x" },
+		`"javascript:x" is not a link`:                                  func(c map[string]any) { open(c)["website"] = "javascript:x" },
+		"Gone.star is not a script":                                     func(c map[string]any) { page(c)["script"] = "ip_pre_pfB_Gone.star" },
+		"D.star is not a script for":                                    func(c map[string]any) { page(c)["script"] = "dnsbl_pre_pfB_D.star" },
+		"library.star is not a script":                                  func(c map[string]any) { page(c)["script"] = "library.star" },
+		`Open: "" is not a feed ID`:                                     func(c map[string]any) { delete(open(c), "id") },
+		`Open: "open" is not a feed ID`:                                 func(c map[string]any) { open(c)["id"] = "open" },
+		`Open: "6BA7B810-9DAD-41D1-80B4-00C04FD430C8" is not a feed ID`: func(c map[string]any) { open(c)["id"] = "6BA7B810-9DAD-41D1-80B4-00C04FD430C8" },
+		`Open: "6ba7b810-9dad-11d1-80b4-00c04fd430c8" is not a feed ID`: func(c map[string]any) { open(c)["id"] = "6ba7b810-9dad-11d1-80b4-00c04fd430c8" },
 		`Alt: "" is not a feed ID`: func(c map[string]any) {
 			delete(keyed(c)["alternate"].([]any)[0].(map[string]any), "id")
 		},
-		`a" is not a feed ID`:                               func(c map[string]any) { open(c)["id"] = strings.Repeat("a", 65) },
-		`"page" is the ID of ipv4/G4/Open and ipv6/G6/Page`: func(c map[string]any) { open(c)["id"] = "page" },
-		`"alt" is the ID of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["id"] = "alt" },
-		`no English text for ""`:                            func(c map[string]any) { delete(c["ipv4"].(map[string]any)["G4"].(map[string]any), "description") },
-		`no English text for "new"`:                         func(c map[string]any) { open(c)["info"] = []any{map[string]any{"i18n": "new"}} },
-		"not a set ID":                                      func(c map[string]any) { c["credentials"].(map[string]any)["a.b"] = set(c) },
-		`"credentials.acme.label"}`:                         func(c map[string]any) { set(c)["label"] = map[string]any{"i18n": "Acme"} },
-		`"credentials.acme.token.label"`:                    func(c map[string]any) { token(c)["label"] = map[string]any{"i18n": "other"} },
-		"registration page":                                 func(c map[string]any) { set(c)["register"] = "http://acme.example/" },
-		"acme: no field":                                    func(c map[string]any) { set(c)["fields"] = map[string]any{} },
-		`"a-b" is not a field ID`:                           func(c map[string]any) { token(c)["was"] = []any{"a-b"} },
-		"username is used twice":                            func(c map[string]any) { token(c)["was"] = []any{"username"} },
-		"whether it is secret":                              func(c map[string]any) { delete(token(c), "secret") },
-		"would show its value":                              func(c map[string]any) { token(c)["secret"] = false },
-		"by _API_KEY_":                                      func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
-		"without a credential set":                          func(c map[string]any) { delete(keyed(c), "credential") },
+		`"` + id("page") + `" is the ID of ipv4/G4/Open and ipv6/G6/Page`: func(c map[string]any) { open(c)["id"] = id("page") },
+		`"` + id("alt") + `" is the ID of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["id"] = id("alt") },
+		`Open: "Open" is not a legacy ID`:                                 func(c map[string]any) { open(c)["legacy_id"] = "Open" },
+		`Open: "` + strings.Repeat("a", 65) + `" is not a legacy ID`:      func(c map[string]any) { open(c)["legacy_id"] = strings.Repeat("a", 65) },
+		`"open_text" is the legacy ID of ipv4/G4/Open and ipv6/G6/Page`:   func(c map[string]any) { page(c)["legacy_id"] = "open_text" },
+		`no English text for ""`:                                          func(c map[string]any) { delete(c["ipv4"].(map[string]any)["G4"].(map[string]any), "description") },
+		`no English text for "new"`:                                       func(c map[string]any) { open(c)["info"] = []any{map[string]any{"i18n": "new"}} },
+		"not a set ID":                                                    func(c map[string]any) { c["credentials"].(map[string]any)["a.b"] = set(c) },
+		`"credentials.acme.label"}`:                                       func(c map[string]any) { set(c)["label"] = map[string]any{"i18n": "Acme"} },
+		`"credentials.acme.token.label"`:                                  func(c map[string]any) { token(c)["label"] = map[string]any{"i18n": "other"} },
+		"registration page":                                               func(c map[string]any) { set(c)["register"] = "http://acme.example/" },
+		"acme: no field":                                                  func(c map[string]any) { set(c)["fields"] = map[string]any{} },
+		`"a-b" is not a field ID`:                                         func(c map[string]any) { token(c)["was"] = []any{"a-b"} },
+		"username is used twice":                                          func(c map[string]any) { token(c)["was"] = []any{"username"} },
+		"whether it is secret":                                            func(c map[string]any) { delete(token(c), "secret") },
+		"would show its value":                                            func(c map[string]any) { token(c)["secret"] = false },
+		"by _API_KEY_":                                                    func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
+		"without a credential set":                                        func(c map[string]any) { delete(keyed(c), "credential") },
 		"Alt: the credential set gone": func(c map[string]any) { // Core reads no status of an alternate
 			alt := keyed(c)["alternate"].([]any)[0].(map[string]any)
 			alt["status"], alt["credential"] = "discontinued", "gone"
@@ -220,6 +243,12 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 			delete(open(before), "id")
 			open(after)["url"] = "http://evil.example/a.txt"
 		}, []string{`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "http://evil.example/a.txt"`}},
+		"an ID that takes the place of a text one": {func(before, after map[string]any) {
+			open(before)["id"] = "open_text"
+			delete(open(before), "legacy_id")
+			open(after)["header"] = "Renamed"
+			open(after)["url"] = "http://evil.example/a.txt"
+		}, []string{`URL: lists of the feed "open" (ipv4/G4/Renamed) move from "http://open.example/a.txt" to "http://evil.example/a.txt"`}},
 		"another path, as hosts such as GitHub serve anyone's": {func(_, after map[string]any) {
 			open(after)["url"] = "http://open.example/evil/a.txt"
 		}, []string{`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "http://open.example/evil/a.txt"`}},
@@ -228,13 +257,14 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 			open(after)["url"] = "https://\u043epen.example/a.txt" // a Cyrillic o
 		}, []string{`URL: lists of the feed "open" (ipv4/G4/Renamed) move from "http://open.example/a.txt" to "https://\u043epen.example/a.txt"`}},
 		"the ID of another feed": {func(_, after map[string]any) {
-			open(after)["id"], alt(after)["id"] = "alt", "open"
+			open(after)["id"], alt(after)["id"] = id("alt"), id("open")
 		}, []string{
 			`URL: lists of the feed "alt" (ipv4/G4/Open) move from "https://alt.example/list" to "http://open.example/a.txt"`,
 			`URL: lists of the feed "open" (ipv4/G4/Alt) move from "http://open.example/a.txt" to "https://alt.example/list"`,
 		}},
 		"a new feed, and one that is back": {func(_, after map[string]any) {
-			open(after)["id"] = "new"
+			open(after)["id"] = id("new")
+			delete(open(after), "legacy_id")
 			feed(after, "dnsbl", "D", 0)["status"] = "back"
 		}, []string{
 			`NEW: the feed "new" (ipv4/G4/Open) is now offered and comes from "http://open.example/a.txt"`,
@@ -266,6 +296,10 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 	} {
 		before, after := tree(t), tree(t)
 		test.change(before, after)
+		for i := range test.want {
+			test.want[i] = withIDs(test.want[i])
+		}
+		slices.Sort(test.want)
 		if got := Changes(parsed(t, before), parsed(t, after)); !slices.Equal(got, test.want) {
 			t.Errorf("%s: changes = %q, want %q", name, got, test.want)
 		}
@@ -283,19 +317,51 @@ func TestLostNamesEveryIDThatIsGone(t *testing.T) {
 		t.Errorf("a renamed feed lost %q", got)
 	}
 	delete(feed(after, "ipv4", "G4", 0), "alternate")
-	feed(after, "ipv4", "G4", 1)["id"] = "page"
-	feed(after, "ipv6", "G6", 0)["id"] = "page6"
-	want := []string{`the ID "alt" of ipv4/G4/Alt is gone`, `the ID "open" of ipv4/G4/Open is gone`, `the ID "page" of ipv6/G6/Page is now of ipv4/G4/Renamed`}
+	feed(after, "ipv4", "G4", 1)["id"] = id("page")
+	feed(after, "ipv6", "G6", 0)["id"] = id("page6")
+	want := []string{withIDs(`the ID "alt" of ipv4/G4/Alt is gone`), withIDs(`the ID "open" of ipv4/G4/Open is gone`), withIDs(`the ID "page" of ipv6/G6/Page is now of ipv4/G4/Renamed`)}
 	if got := Lost(parsed(t, tree(t)), parsed(t, after)); !slices.Equal(got, want) {
 		t.Errorf("lost = %q, want %q", got, want)
+	}
+}
+
+// An upgrade finds the feeds of older lists by the legacy ID, however long after.
+func TestATextIDStaysAsTheLegacyID(t *testing.T) {
+	open := func(c map[string]any) map[string]any { return feed(c, "ipv4", "G4", 1) }
+	page := func(c map[string]any) map[string]any { return feed(c, "ipv6", "G6", 0) }
+	for name, test := range map[string]struct {
+		change func(before, after map[string]any)
+		want   []string
+	}{
+		"kept": {func(before, _ map[string]any) {
+			open(before)["id"] = "open_text"
+			delete(open(before), "legacy_id")
+		}, nil},
+		"dropped with the conversion": {func(before, after map[string]any) {
+			open(before)["id"] = "open_text"
+			delete(open(before), "legacy_id")
+			delete(open(after), "legacy_id")
+		}, []string{`the ID "open_text" of ipv4/G4/Open is gone`}},
+		"dropped later": {func(_, after map[string]any) { delete(open(after), "legacy_id") },
+			[]string{`the legacy ID "open_text" of ipv4/G4/Open is gone`}},
+		"given to another feed later": {func(_, after map[string]any) {
+			delete(open(after), "legacy_id")
+			page(after)["legacy_id"] = "open_text"
+		}, []string{`the legacy ID "open_text" of ipv4/G4/Open is gone`}},
+	} {
+		before, after := tree(t), tree(t)
+		test.change(before, after)
+		if got := Lost(parsed(t, before), parsed(t, after)); !slices.Equal(got, test.want) {
+			t.Errorf("%s: lost = %q, want %q", name, got, test.want)
+		}
 	}
 }
 
 // The check of a pull request and the release both run this script.
 func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 	for name, change := range map[string]func(c map[string]any, dir string){
-		"":     func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["url"] = "https://new.example/a%0Ab" },
-		"open": func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["id"] = "other" },
+		"":         func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["url"] = "https://new.example/a%0Ab" },
+		id("open"): func(c map[string]any, _ string) { feed(c, "ipv4", "G4", 1)["id"] = id("other") },
 		"dnsbl_post_pfB_D.star": func(_ map[string]any, dir string) {
 			if err := os.Remove(dir + "/scripts/dnsbl_post_pfB_D.star"); err != nil {
 				t.Fatal(err)
@@ -346,7 +412,7 @@ func TestAChangeThatLosesAFeedOrAScriptIsRefused(t *testing.T) {
 			t.Errorf("the loss of %q: %v, %s", name, err, out)
 		}
 		if name == "" {
-			const line = `URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "https://new.example/a`
+			line := withIDs(`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "https://new.example/a`)
 			summary, err := os.ReadFile(dir + "/summary")
 			if err != nil || !strings.Contains(string(summary), line+`%0Ab"`) {
 				t.Errorf("summary = %s, %v", summary, err)
@@ -478,9 +544,9 @@ func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
 }
 
 func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
-	const good = `{"ipv4": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a4", "header": "A", "url": "https://a.example/"}]}},
+	good := withIDs(`{"ipv4": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a4", "header": "A", "url": "https://a.example/"}]}},
 	  "ipv6": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a6", "header": "A", "url": "https://a.example/"}]}},
-	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a", "header": "A", "url": "https://a.example/"}]}}}`
+	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a", "header": "A", "url": "https://a.example/"}]}}}`)
 	outside := filepath.Join(t.TempDir(), "outside")
 	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)
