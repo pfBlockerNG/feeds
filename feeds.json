@@ -2173,6 +2173,7 @@
 					"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist-high.txt",
 					"credential":	"bambenek",
 					"basic":	["username", "password"],
+					"script":	"dnsbl_pre_pfB_Bambenek.star",
 					"id":		"0f92f18c-ab10-4b69-8a7c-f0059c5b5cef",
 					"legacy_id":	"bbc_dc2",
 					"header":	"BBC_DC2",
@@ -2182,6 +2183,7 @@
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist.txt",
 							"credential":	"bambenek",
 							"basic":	["username", "password"],
+							"script":	"dnsbl_pre_pfB_Bambenek.star",
 							"id":		"539d1339-b591-4ecd-ba91-ed4d785968be",
 							"legacy_id":	"bbc_dc2_agr",
 							"header":	"BBC_DC2_Agr"
@@ -2233,6 +2235,7 @@
 					"feed":		"PhishTank",
 					"website":	"https://www.phishtank.com/",
 					"url":		"https://data.phishtank.com/data/online-valid.csv.bz2",
+					"script":	"dnsbl_pre_pfB_PhishTank.star",
 					"id":		"fc4343de-bc05-439b-8057-04eb8fddc1b7",
 					"legacy_id":	"phishtank",
 					"header":	"PhishTank",
@@ -2240,6 +2243,7 @@
 							{
 							"url":		"https://data.phishtank.com/data/{app_key}/online-valid.csv.bz2",
 							"credential":	"phishtank",
+							"script":	"dnsbl_pre_pfB_PhishTank.star",
 							"id":		"dc4a2d87-e7fb-4b46-a669-f2e912b887e0",
 							"legacy_id":	"phishtank_r",
 							"header":	"PhishTank_R",
@@ -2390,6 +2394,7 @@
 					"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed-high.gz",
 					"credential":	"bambenek",
 					"basic":	["username", "password"],
+					"script":	"dnsbl_pre_pfB_Bambenek.star",
 					"id":		"45c05ac3-a1e0-442a-9e5d-0c44d90b9450",
 					"legacy_id":	"bbc_dga",
 					"header":	"BBC_DGA",
@@ -2399,6 +2404,7 @@
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed.gz",
 							"credential":	"bambenek",
 							"basic":	["username", "password"],
+							"script":	"dnsbl_pre_pfB_Bambenek.star",
 							"id":		"3faf20fc-bc7d-453b-8117-64688e27647f",
 							"legacy_id":	"bbc_dga_agr",
 							"header":	"BBC_DGA_Agr"

@@ -8,8 +8,8 @@ github.com/ncruces/julianday v1.0.0 h1:fH0OKwa7NWvniGQtxdJRxAgkBMolni2BjDHaWTxqt
 github.com/ncruces/julianday v1.0.0/go.mod h1:Dusn2KvZrrovOMJuOt0TNXL6tB7U2E8kvza5fFc9G7g=
 github.com/oschwald/maxminddb-golang/v2 v2.9.1 h1:7o5EFBYe8S7+3ppDmYNaoEn1x/GZ4P9P25vxS9vBGpM=
 github.com/oschwald/maxminddb-golang/v2 v2.9.1/go.mod h1:2hxnjBWl4k944SMuyOImUAWfOnrFGXDK99Bz8o5BDpo=
-github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261223162429-66f89762ac7b h1:Ui4iWzw9+YBGPoT2av5hjx4YhozAYyJRt/6T7mAlrzE=
-github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261223162429-66f89762ac7b/go.mod h1:TpdP8YP1y3BNP66ffWr/4Aa+ZCgOj2dvOMqhRggq9is=
+github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261227032820-9b34b788afe0 h1:bQzdCVBxA/Mq0uhR/LwdP2FbLkXirziM9U5Ao8ZsF7Y=
+github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261227032820-9b34b788afe0/go.mod h1:TpdP8YP1y3BNP66ffWr/4Aa+ZCgOj2dvOMqhRggq9is=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/zeebo/xxh3 v1.2.0 h1:J5D9epA3pBi041LR569/d9Adg8FoKMDlRPkipmnvPBg=

@@ -2,7 +2,7 @@ module github.com/pfBlockerNG/feeds/scripttest
 
 go 1.27.5
 
-require github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261223162429-66f89762ac7b
+require github.com/pfBlockerNG/pfBlockerNG/go v0.0.0-20261227032820-9b34b788afe0
 
 require (
 	github.com/ncruces/go-sqlite3 v0.39.0 // indirect
