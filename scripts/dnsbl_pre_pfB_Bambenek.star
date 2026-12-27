@@ -2,17 +2,19 @@
 # A row is the domain name, what uses it, a date and the address of a page about it.
 
 def transform(text, family):
+    if "bambenekconsulting.com" not in text:
+        fail("the download is not a list of Bambenek Consulting")
     rows, damaged = [], 0
     for line in text.splitlines():
         if line.startswith("#"):
             continue
         row = csv.read_row(line)
-        if len(row) == 4 and "bambenekconsulting.com" in row[3]:
-            rows.append(row[0])
+        if len(row) == 4:
+            rows.append("%s" % row[0])  # a copy: row[0] alone would keep the whole row in memory, and the list has some 600,000
         elif row:
             damaged += 1
     if not rows:
-        fail("the download is not a list of Bambenek Consulting, or has no domain name")
+        fail("the list has no domain name")
     if damaged:
         print("Bambenek pre-script: left out %d damaged rows" % damaged)
     return rows

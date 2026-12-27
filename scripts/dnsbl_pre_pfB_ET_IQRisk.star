@@ -2,11 +2,10 @@
 # A row is the domain name, the number of its category and its score.
 
 def transform(text, family):
-    lines = text.splitlines()
-    if not lines or not lines[0].startswith("domain, category, score"):
+    if not text.startswith("domain, category, score"):
         fail("the download is not a list of ET IQRisk")
     rows, damaged = [], 0
-    for line in lines[1:]:
+    for line in text.splitlines()[1:]:
         row = csv.read_row(line)
         if len(row) == 3:
             rows.append(row[0])

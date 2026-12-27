@@ -3,15 +3,14 @@
 # A web address keeps its path, because the list's Feed Line Parsing decides what becomes of it.
 
 def transform(text, family):
-    lines = text.splitlines()
-    if not lines or not lines[0].startswith("Indicator type,Indicator,Description"):
+    if not text.startswith("Indicator type,Indicator,Description"):
         fail("the download is not a list of AlienVault OTX")
     rows, damaged = [], 0
-    for line in lines[1:]:
+    for line in text.splitlines()[1:]:
         row = csv.read_row(line)
         if len(row) == 3:
             if row[0] in ("domain", "hostname", "URL"):
-                rows.append(row[1])
+                rows.append("".join(row[1].split()))  # text after a blank would be read as a name of its own
         elif row:
             damaged += 1
     if not rows:

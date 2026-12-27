@@ -16,7 +16,8 @@ const (
 
 // GIVEN a DNSBL list in CSV
 // THEN its script returns the column with the domain name or web address as it is, path included, so that the list's
-// Feed Line Parsing decides what it blocks. It leaves damaged rows out and says how many.
+// Feed Line Parsing decides what it blocks. It takes blanks out of a web address, where the text after one would be read as a
+// name of its own, leaves damaged rows out and says how many.
 func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 	t.Parallel()
 	for name, tc := range map[string]struct{ script, text, want, says string }{
@@ -24,9 +25,9 @@ func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 			"dnsbl_pre_pfB_PhishTank.star",
 			phishTankHeader + "1,https://a.example" + phishTankEnd + "2,https://b.example/login.php?x=1" + phishTankEnd +
 				"3,\"https://c.example/a,b?q=\"\"1\"\"\"" + phishTankEnd + "4,https://d.example/a b.example" + phishTankEnd +
-				"\n5,https://cut.example,http://www.phish\n",
-			"https://a.example\nhttps://b.example/login.php?x=1\nhttps://c.example/a,b?q=\"1\"\nhttps://d.example/ab.example\n",
-			"left out 1 damaged",
+				"5,https://e.example/a\tb.example" + phishTankEnd + "\n6,https://cut.example,http://www.phish\n7,https://wide.example,x" + phishTankEnd,
+			"https://a.example\nhttps://b.example/login.php?x=1\nhttps://c.example/a,b?q=\"1\"\nhttps://d.example/ab.example\nhttps://e.example/ab.example\n",
+			"left out 2 damaged",
 		},
 		"PhishTank with other line ends": {
 			"dnsbl_pre_pfB_PhishTank.star",
@@ -34,18 +35,18 @@ func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 		},
 		"Bambenek": {
 			"dnsbl_pre_pfB_Bambenek.star",
-			"####\n## Feed generated at: now, by, John, Bambenek\n####\n\na.example" + bambenekEnd + "b.example" + bambenekEnd + "c.example,Domain used\n",
-			"a.example\nb.example\n", "left out 1 damaged",
+			"####\n## Feed generated at: now, by, John, Bambenek\n####\n\na.example" + bambenekEnd + "b.example,Domain used by Example,2026-01-01,\nc.example,Domain used\nwide.example,x" + bambenekEnd,
+			"a.example\nb.example\n", "left out 2 damaged",
 		},
 		"AlienVault OTX": {
 			"dnsbl_pre_pfB_AlienVault_OTX.star",
-			"Indicator type,Indicator,Description\ndomain,a.example,x\nhostname,b.example,\"x, y\"\nURL,http://c.example/x,\n" +
-				"IPv4,192.0.2.1,x\nFileHash-MD5,00,x\n\ndomain,cut.example\n",
-			"a.example\nb.example\nhttp://c.example/x\n", "left out 1 damaged",
+			"Indicator type,Indicator,Description\ndomain,a.example,x\nhostname,b.example,\"x, y\"\nURL,http://c.example/x,\nURL,http://d.example/a b.example,x\n" +
+				"IPv4,192.0.2.1,x\nFileHash-MD5,00,x\n\ndomain,cut.example\ndomain,wide.example,x,x\n",
+			"a.example\nb.example\nhttp://c.example/x\nhttp://d.example/ab.example\n", "left out 2 damaged",
 		},
 		"ET IQRisk": {
 			"dnsbl_pre_pfB_ET_IQRisk.star",
-			"domain, category, score\na.example,1,99\nb.example,2,50\n\ncut.example,1\n", "a.example\nb.example\n", "left out 1 damaged",
+			"domain, category, score\na.example,1,99\nb.example,2,50\n\ncut.example,1\nwide.example,1,1,1\n", "a.example\nb.example\n", "left out 2 damaged",
 		},
 	} {
 		r, rows, log := runShippedStar(t, tc.script, tc.text, "_v4")
@@ -68,6 +69,7 @@ func TestDNSBLCSVScriptsRefuseAnotherDocument(t *testing.T) {
 		for name, text := range map[string]string{
 			"a web page":           "<!DOCTYPE html>\n<html>\n<body>a,b,c,d</body>\n</html>\n",
 			"plain domain names":   "a.example\nb.example\n",
+			"another list in CSV":  "id,name,x\ndomain,a.example,x\nb.example,x,x,x\n1,http://c.example,x,x,x,x,x,x\n",
 			"a list without a row": header,
 			"only a damaged row":   header + "a.example\n",
 		} {

@@ -3,14 +3,13 @@
 # as blocking its domain name would block the whole site.
 
 def transform(text, family):
-    lines = text.splitlines()
-    if not lines or not lines[0].startswith("phish_id,url,"):
+    if not text.startswith("phish_id,url,"):
         fail("the download is not a list of PhishTank")
     rows, damaged = [], 0
-    for line in lines[1:]:
+    for line in text.splitlines()[1:]:
         row = csv.read_row(line)
         if len(row) == 8:
-            rows.append(row[1].replace(" ", ""))  # text after a space would be read as a name of its own
+            rows.append("".join(row[1].split()))  # text after a blank would be read as a name of its own
         elif row:
             damaged += 1
     if not rows:
