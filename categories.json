@@ -55,12 +55,12 @@
 			}
 		},
 		{
-			"id": "cat.ip.file_sharing",
+			"id": "cat.ip.file-sharing",
 			"label": {
-				"i18n": "categories.ip.file_sharing.label"
+				"i18n": "categories.ip.file-sharing.label"
 			},
 			"description": {
-				"i18n": "categories.ip.file_sharing.description"
+				"i18n": "categories.ip.file-sharing.description"
 			}
 		},
 		{
@@ -70,6 +70,15 @@
 			},
 			"description": {
 				"i18n": "categories.ip.allow.description"
+			}
+		},
+		{
+			"id": "cat.ip.block-by-default",
+			"label": {
+				"i18n": "categories.ip.block-by-default.label"
+			},
+			"description": {
+				"i18n": "categories.ip.block-by-default.description"
 			}
 		}
 	],
@@ -147,12 +156,12 @@
 			}
 		},
 		{
-			"id": "cat.dnsbl.file_sharing",
+			"id": "cat.dnsbl.file-sharing",
 			"label": {
-				"i18n": "categories.dnsbl.file_sharing.label"
+				"i18n": "categories.dnsbl.file-sharing.label"
 			},
 			"description": {
-				"i18n": "categories.dnsbl.file_sharing.description"
+				"i18n": "categories.dnsbl.file-sharing.description"
 			}
 		},
 		{

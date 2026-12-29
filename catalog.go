@@ -69,7 +69,7 @@ type Group struct {
 type Feed struct {
 	ID         string            `json:"id"`        // a list of a firewall names its feed by it, so it never changes
 	LegacyID   string            `json:"legacy_id"` // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
-	Category   string            `json:"category"`  // the ID of one, also for the feed's alternates
+	Category   string            `json:"category"`  // the ID of one; an alternate has that of its feed and names none
 	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
@@ -92,7 +92,7 @@ var (
 	name        = regexp.MustCompile(`^\w+$`)
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 	feedID      = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`) // a UUID of version 4
-	categoryID  = regexp.MustCompile(`^cat\.(ip|dnsbl)\.[a-z_]+$`)
+	categoryID  = regexp.MustCompile(`^cat\.(ip|dnsbl)\.[a-z]+(-[a-z]+)*$`)
 	legacyID    = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
@@ -102,14 +102,14 @@ var (
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
 
-// sections are the catalog's three kinds of groups, with the start of the name of a script that their feeds may use.
+// sections are the catalog's three kinds of groups, with the kind of the categories and of the scripts that their feeds may use.
 func (c *Catalog) sections() []section {
-	return []section{{"ipv4", "ip_pre_pfB_", c.IPv4}, {"ipv6", "ip_pre_pfB_", c.IPv6}, {"dnsbl", "dnsbl_pre_pfB_", c.DNSBL}}
+	return []section{{"ipv4", "ip", c.IPv4}, {"ipv6", "ip", c.IPv6}, {"dnsbl", "dnsbl", c.DNSBL}}
 }
 
 type section struct {
-	name, scripts string
-	groups        map[string]Group
+	name, kind string
+	groups     map[string]Group
 }
 
 // each calls f for every feed and alternate, in a fixed order; where names it.
@@ -119,9 +119,9 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 			for _, feed := range s.groups[g].Feeds {
 				group := s.name + "/" + g
 				offered := feed.Status != "discontinued" // the Feeds page does not offer such a feed
-				f(group+"/"+feed.Header, s.scripts, feed, offered)
+				f(group+"/"+feed.Header, s.kind+"_pre_pfB_", feed, offered)
 				for _, alt := range feed.Alternate {
-					f(group+"/"+alt.Header, s.scripts, alt, offered)
+					f(group+"/"+alt.Header, s.kind+"_pre_pfB_", alt, offered)
 				}
 			}
 		}
@@ -139,23 +139,26 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		}
 	}
 	keys := c.keys()
-	known := map[string]map[string]bool{"ip": {}, "dnsbl": {}}
+	known := map[string]string{} // the kind of each category
 	for kind, list := range map[string][]Category{"ip": categories.IP, "dnsbl": categories.DNSBL} {
 		for _, category := range list {
 			if m := categoryID.FindStringSubmatch(category.ID); m == nil || m[1] != kind {
 				fault("%q is not an ID for a category of %s", category.ID, kind)
-			} else if known[kind][category.ID] {
+				continue
+			}
+			if known[category.ID] != "" {
 				fault("%q is the ID of two categories", category.ID)
 			}
-			known[kind][category.ID] = true
+			known[category.ID] = kind
+			text := "categories." + strings.TrimPrefix(category.ID, "cat.")
+			if category.Label.Key != text+".label" || category.Description.Key != text+".description" {
+				fault("%s: the texts must be %s.label and %s.description", category.ID, text, text)
+			}
 			keys[category.Label.Key], keys[category.Description.Key] = true, true
 		}
 	}
+	sources := map[string]string{} // the category of each kind and address
 	for _, s := range c.sections() {
-		kind := s.name
-		if kind != "dnsbl" {
-			kind = "ip"
-		}
 		if len(s.groups) == 0 {
 			fault("%s: no group", s.name)
 		}
@@ -164,12 +167,16 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
 			for _, feed := range group.Feeds {
-				if !known[kind][feed.Category] {
-					fault("%s/%s/%s: %q is not a category of %s", s.name, g, feed.Header, feed.Category, kind)
+				if known[feed.Category] != s.kind {
+					fault("%s/%s/%s: %q is not a category of %s", s.name, g, feed.Header, feed.Category, s.kind)
 				}
+				if other, ok := sources[s.kind+feed.URL]; ok && other != feed.Category {
+					fault("%s: one source has one category", feed.URL)
+				}
+				sources[s.kind+feed.URL] = feed.Category
 				for _, alt := range feed.Alternate {
 					if alt.Category != "" {
-						fault("%s/%s/%s: an alternate has the category of its feed", s.name, g, alt.Header)
+						fault("%s/%s/%s: an alternate names no category: it has that of its feed", s.name, g, alt.Header)
 					}
 					if len(alt.Alternate) > 0 {
 						fault("%s/%s/%s: an alternate has no alternates of its own", s.name, g, alt.Header)
@@ -260,7 +267,7 @@ func (c *Catalog) keys() map[string]bool {
 	return keys
 }
 
-// textFaults checks the texts against the keys that the catalog names. Each GUI has a layout of its own, so a text has none.
+// textFaults checks the texts against the keys in use. Each GUI has a layout of its own, so a text has none.
 func textFaults(keys map[string]bool, texts map[string]map[string]string) (faults []string) {
 	fault := func(format string, args ...any) { faults = append(faults, fmt.Sprintf("i18n"+format, args...)) }
 	for key := range keys {

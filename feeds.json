@@ -655,7 +655,7 @@
 					"contact":	"https://myip.ms/view/contact/Contact_Us.html",
 					"url":		"https://www.myip.ms/files/blacklist/csf/latest_blacklist.txt",
 					"id":		"84ac0116-0c04-412d-846e-3c18a75504c4",
-					"category":	"cat.ip.attackers",
+					"category":	"cat.ip.spam",
 					"legacy_id":	"myip_bl",
 					"header":	"Myip_BL",
 					"alternate": [
@@ -1078,7 +1078,7 @@
 					"website":	"https://github.com/ngosang/trackerslist",
 					"url":		"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_ip.txt",
 					"id":		"61456183-4453-4e59-99e1-ad137ea5105a",
-					"category":	"cat.ip.file_sharing",
+					"category":	"cat.ip.file-sharing",
 					"legacy_id":	"ngosang_torrent_ip",
 					"header":	"NGOSANG_TORRENT_IP"
 				}
@@ -1417,7 +1417,7 @@
 					"website":	"https://myip.ms/browse/blacklist/",
 					"url":		"https://www.myip.ms/files/blacklist/csf/latest_blacklist.txt",
 					"id":		"5e1a38e9-04f2-41a1-b130-5654743000d1",
-					"category":	"cat.ip.attackers",
+					"category":	"cat.ip.spam",
 					"legacy_id":	"myip_bl6",
 					"header":	"Myip_BL6",
 					"alternate": [
@@ -1625,9 +1625,9 @@
 					"website":	"https://sixint.io/products/cc_docs/about.html",
 					"url":		"https://block.sixint.io/cc/cautiousconnect-block.txt.gz?key={api_key}",
 					"credential":	"sixint",
-					"info":		[{"i18n": "feeds.ipv6.CC_6.CC6.info"}],
+					"info":		[{"i18n": "feeds.ipv6.CC_6.info", "warning": true}, {"i18n": "feeds.ipv6.CC_6.CC6.info"}],
 					"id":		"a1f493e1-70ff-487f-b787-ca726608464a",
-					"category":	"cat.ip.malware",
+					"category":	"cat.ip.block-by-default",
 					"legacy_id":	"cc6",
 					"header":	"CC6"
 				}
@@ -2056,7 +2056,7 @@
 					"url":		"https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
 					"info":		[{"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info"}],
 					"id":		"9f6c41d1-b25c-49a0-9e59-dafd9bf7c96e",
-					"category":	"cat.dnsbl.ads",
+					"category":	"cat.dnsbl.mixed",
 					"legacy_id":	"adguard_dns_filter",
 					"header":	"AdGuard_DNS_Filter"
 				},
@@ -2551,7 +2551,7 @@
 					"website":	"https://github.com/ngosang/trackerslist",
 					"url":		"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all.txt",
 					"id":		"59b4c612-48b1-4ff3-b9cb-027d5c6d7562",
-					"category":	"cat.dnsbl.file_sharing",
+					"category":	"cat.dnsbl.file-sharing",
 					"legacy_id":	"ngosang_torrent",
 					"header":	"NGOSANG_TORRENT"
 				}
@@ -2765,7 +2765,7 @@
 					"website":	"https://github.com/mitchellkrogza/Badd-Boyz-Hosts",
 					"url":		"https://raw.githubusercontent.com/mitchellkrogza/Badd-Boyz-Hosts/master/hosts",
 					"id":		"5be3127a-efc2-48d4-8a23-03fa6bba2be6",
-					"category":	"cat.dnsbl.malware",
+					"category":	"cat.dnsbl.mixed",
 					"legacy_id":	"krog_bd",
 					"header":	"Krog_BD"
 				},
@@ -3056,7 +3056,7 @@
 					"website":	"https://github.com/neofelhz/neohosts",
 					"url":		"https://cdn.jsdelivr.net/gh/neoFelhz/neohosts@gh-pages/basic/hosts",
 					"id":		"17561ea7-7c19-4a68-856b-b4f73370d024",
-					"category":	"cat.dnsbl.mixed",
+					"category":	"cat.dnsbl.ads",
 					"legacy_id":	"neohosts",
 					"header":	"neoHosts"
 				},
@@ -3065,7 +3065,7 @@
 					"website":	"https://github.com/RooneyMcNibNug/pihole-stuff/",
 					"url":		"https://raw.githubusercontent.com/RooneyMcNibNug/pihole-stuff/master/SNAFU.txt",
 					"id":		"53e0083f-9dbb-4a72-b82e-61fc42fc0b55",
-					"category":	"cat.dnsbl.ads",
+					"category":	"cat.dnsbl.mixed",
 					"legacy_id":	"snafu_list",
 					"header":	"SNAFU_List"
 				},
@@ -3091,7 +3091,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/AdguardDNS.txt",
 					"id":		"33555baa-1cc3-4ce3-8c5b-fc0c0065e8ce",
-					"category":	"cat.dnsbl.ads",
+					"category":	"cat.dnsbl.mixed",
 					"legacy_id":	"adguard_dns",
 					"header":	"Adguard_DNS",
 					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
@@ -3184,7 +3184,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Ads.txt",
 					"id":		"b15fa0cd-8762-43ee-95df-7249c6b45413",
-					"category":	"cat.dnsbl.tracking",
+					"category":	"cat.dnsbl.ads",
 					"legacy_id":	"prigent_ads",
 					"header":	"Prigent_Ads",
 					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
@@ -3230,7 +3230,7 @@
 					"website":	"https://www.github.developerdan.com/hosts/",
 					"url":		"https://www.github.developerdan.com/hosts/lists/ads-and-tracking-extended.txt",
 					"id":		"a3d84ff5-070c-41a2-ac2f-371e01fb19b2",
-					"category":	"cat.dnsbl.tracking",
+					"category":	"cat.dnsbl.mixed",
 					"legacy_id":	"lightswitch05",
 					"header":	"Lightswitch05"
 				},

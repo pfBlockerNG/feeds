@@ -21,7 +21,7 @@ type Bundle struct {
 	Format     int                          `json:"format"`
 	Version    string                       `json:"version"`
 	Catalog    json.RawMessage              `json:"catalog"`
-	Categories *Categories                  `json:"categories"`
+	Categories json.RawMessage              `json:"categories"`
 	Scripts    map[string]string            `json:"scripts"`
 	Texts      map[string]map[string]string `json:"texts"` // by locale, then by the key that the catalog or a category names
 }
@@ -72,7 +72,7 @@ func Load(dir string) (*Bundle, error) {
 	if faults := Faults(catalog, &categories, scripts, texts); len(faults) > 0 {
 		return nil, errors.New(strings.Join(faults, "\n"))
 	}
-	return &Bundle{Format: Format, Catalog: raw, Categories: &categories, Scripts: scripts, Texts: texts}, nil
+	return &Bundle{Format: Format, Catalog: raw, Categories: list, Scripts: scripts, Texts: texts}, nil
 }
 
 // readAll reads the files of a directory, by name.
