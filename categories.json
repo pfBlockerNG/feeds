@@ -172,15 +172,6 @@
 			"description": {
 				"i18n": "categories.dnsbl.services.description"
 			}
-		},
-		{
-			"id": "cat.dnsbl.mixed",
-			"label": {
-				"i18n": "categories.dnsbl.mixed.label"
-			},
-			"description": {
-				"i18n": "categories.dnsbl.mixed.description"
-			}
 		}
 	]
 }

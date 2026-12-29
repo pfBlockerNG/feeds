@@ -67,9 +67,9 @@ type Group struct {
 }
 
 type Feed struct {
-	ID         string            `json:"id"`        // a list of a firewall names its feed by it, so it never changes
-	LegacyID   string            `json:"legacy_id"` // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
-	Category   string            `json:"category"`  // the ID of one; an alternate has that of its feed and names none
+	ID         string            `json:"id"`         // a list of a firewall names its feed by it, so it never changes
+	LegacyID   string            `json:"legacy_id"`  // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
+	Categories []string          `json:"categories"` // the ID of each kind that it blocks; an alternate has those of its feed and names none
 	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
@@ -157,7 +157,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			keys[category.Label.Key], keys[category.Description.Key] = true, true
 		}
 	}
-	sources := map[string]string{} // the category of each kind and address
+	sources := map[string][]string{} // the categories of each kind and address
 	for _, s := range c.sections() {
 		if len(s.groups) == 0 {
 			fault("%s: no group", s.name)
@@ -167,16 +167,25 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
 			for _, feed := range group.Feeds {
-				if known[feed.Category] != s.kind {
-					fault("%s/%s/%s: %q is not a category of %s", s.name, g, feed.Header, feed.Category, s.kind)
+				if len(feed.Categories) == 0 {
+					fault("%s/%s/%s: no category", s.name, g, feed.Header)
 				}
-				if other, ok := sources[s.kind+feed.URL]; ok && other != feed.Category {
-					fault("%s: one source has one category", feed.URL)
+				sorted := slices.Sorted(slices.Values(feed.Categories))
+				for i, category := range sorted {
+					if known[category] != s.kind {
+						fault("%s/%s/%s: %q is not a category of %s", s.name, g, feed.Header, category, s.kind)
+					}
+					if i > 0 && category == sorted[i-1] {
+						fault("%s/%s/%s: names %q twice", s.name, g, feed.Header, category)
+					}
 				}
-				sources[s.kind+feed.URL] = feed.Category
+				if other, ok := sources[s.kind+feed.URL]; ok && !slices.Equal(other, sorted) {
+					fault("%s: one source has the same categories everywhere", feed.URL)
+				}
+				sources[s.kind+feed.URL] = sorted
 				for _, alt := range feed.Alternate {
-					if alt.Category != "" {
-						fault("%s/%s/%s: an alternate names no category: it has that of its feed", s.name, g, alt.Header)
+					if alt.Categories != nil {
+						fault("%s/%s/%s: an alternate names no category: it has those of its feed", s.name, g, alt.Header)
 					}
 					if len(alt.Alternate) > 0 {
 						fault("%s/%s/%s: an alternate has no alternates of its own", s.name, g, alt.Header)

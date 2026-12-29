@@ -37,8 +37,6 @@
 	"categories.dnsbl.file-sharing.description": "Torrent trackers, which help file-sharing programs find each other.",
 	"categories.dnsbl.services.label": "Services",
 	"categories.dnsbl.services.description": "Ordinary services, such as email providers and the STUN servers that calls and video chats use. Block them only if you do not want them to be used on your network.",
-	"categories.dnsbl.mixed.label": "Mixed lists",
-	"categories.dnsbl.mixed.description": "Lists that block several kinds of domains at once, such as ads, tracking and malware.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",
