@@ -114,8 +114,11 @@ const (
 	StatusExperimental Status = "experimental" // a feed without a track record yet; a group is never experimental
 )
 
-// experimentalNote is the key of the note that tells a user what StatusExperimental means.
-const experimentalNote = "feeds.shared.experimental"
+// experimentalNote tells a user what StatusExperimental means.
+var experimentalNote = Note{Key: "feeds.shared.experimental"}
+
+// wizardGroups are the groups of which pfBlockerNG's setup wizard adds every feed.
+var wizardGroups = []string{SectionIPv4 + "/PRI1", SectionDNSBL + "/ADs_Basic"}
 
 // Gone says that it is discontinued.
 func (s Status) Gone() bool { return s == StatusDiscontinued }
@@ -188,8 +191,8 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		}
 	}
 	keys := c.keys()
-	keys[experimentalNote] = true // also while no feed is experimental
-	known := map[string]string{}  // the kind of each category
+	keys[experimentalNote.Key] = true // also while no feed is experimental
+	known := map[string]string{}      // the kind of each category
 	for kind, list := range map[string][]Category{KindIP: categories.IP, KindDNSBL: categories.DNSBL} {
 		for _, category := range list {
 			if m := categoryID.FindStringSubmatch(category.ID); m == nil || m[1] != kind {
@@ -217,18 +220,12 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
-			if group.Status != "" && !group.Status.Gone() {
-				fault("%s/%s: %q is not a status of a group", s.name, g, group.Status)
+			if group.Status != "" && !group.Status.Gone() || slices.Contains(group.Info, experimentalNote) {
+				fault("%s/%s: a group is discontinued or has no status, and is never experimental", s.name, g)
 			}
 			for _, row := range group.Rows() {
 				if !row.Status.Gone() {
 					choices[row.ID] = s.name
-				}
-				if row.Status != "" && !row.Status.Gone() && !row.Status.Experimental() {
-					fault("%s/%s/%s: %q is not a status", s.name, g, row.Header, row.Status)
-				}
-				if row.Status.Experimental() != slices.ContainsFunc(row.Info, func(n Note) bool { return n.Key == experimentalNote }) {
-					fault("%s/%s/%s: an experimental feed, and no other, has the note %s", s.name, g, row.Header, experimentalNote)
 				}
 			}
 			for _, feed := range group.Feeds {
@@ -247,6 +244,17 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				facts := feed.Facts
 				facts.Languages = slices.Sorted(slices.Values(facts.Languages))
 				for _, one := range append([]Feed{feed}, feed.Alternate...) {
+					// pfBlockerNG's Feeds page shows only what an alternate says itself, not what Rows adds.
+					switch where := s.name + "/" + g + "/" + one.Header; {
+					case one.Status != "" && !one.Status.Gone() && !one.Status.Experimental():
+						fault("%s: %q is not a status", where, one.Status)
+					case one.Status == "" && feed.Status.Experimental():
+						fault("%s: an alternate of an experimental feed is experimental or discontinued", where)
+					case one.Status.Experimental() != slices.Contains(one.Info, experimentalNote):
+						fault("%s: an experimental feed, and no other, has the note {\"i18n\": %q}", where, experimentalNote.Key)
+					case one.Status.Experimental() && slices.Contains(wizardGroups, s.name+"/"+g):
+						fault("%s: the setup wizard adds each feed of this group, so none is experimental", where)
+					}
 					if first, ok := sources[s.kind+one.URL]; !ok {
 						sources[s.kind+one.URL] = Feed{Categories: sorted, Facts: facts}
 					} else if !slices.Equal(first.Categories, sorted) {
