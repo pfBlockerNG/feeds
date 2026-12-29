@@ -105,13 +105,14 @@ type Facts struct {
 	Languages         []Language    `json:"languages"` // of a list for some languages only
 }
 
-// Status is the state of a group, a feed or an alternate. An empty one is on offer.
+// Status is the state of a group, a feed or an alternate, as the page shows it. Only StatusDiscontinued has a meaning. Rows says what an
+// alternate, or a feed of a discontinued group, takes from the other.
 type Status string
 
 // StatusDiscontinued is that of a dead feed: it stays in the catalog, but nobody can choose it.
 const StatusDiscontinued Status = "discontinued"
 
-// Gone says that nobody can choose it any more.
+// Gone says that it is discontinued.
 func (s Status) Gone() bool { return s == StatusDiscontinued }
 
 // The sections of the catalog, as its keys name them.
@@ -142,7 +143,7 @@ var (
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
 
-// sections are the catalog's three kinds of groups, with the kind of the categories and of the scripts that their feeds may use.
+// sections are the catalog's three sections, with the kind of the categories and of the scripts that their feeds may use.
 func (c *Catalog) sections() []section {
 	return []section{{SectionIPv4, KindIP, c.IPv4}, {SectionIPv6, KindIP, c.IPv6}, {SectionDNSBL, KindDNSBL, c.DNSBL}}
 }
@@ -276,8 +277,8 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		if !name.MatchString(feed.Header) {
 			fault("%s: %q is not a header", where, feed.Header)
 		}
-		kind, _, _ := strings.Cut(where, "/")
-		if key, file := strings.ToLower(where), kind+"/"+feed.Header; headers[key] {
+		section, _, _ := strings.Cut(where, "/")
+		if key, file := strings.ToLower(where), section+"/"+feed.Header; headers[key] {
 			fault("%s: the group has this header twice", where)
 		} else if first, ok := files[file]; ok {
 			fault("%q is the header of %s and %s", feed.Header, first, where)
@@ -581,12 +582,12 @@ func Lost(before, after *Catalog) (lost []string) {
 		now[feed.ID], legacy[feed.ID] = where, feed.LegacyID
 	})
 	before.each(func(where, _ string, feed Feed, _ bool) {
-		kind, _, _ := strings.Cut(where, "/")
+		section, _, _ := strings.Cut(where, "/")
 		switch to, ok := now[feed.ID]; {
 		case feed.ID == "": // from before feeds had IDs
 		case !ok:
 			lost = append(lost, fmt.Sprintf("the ID %q of %s is gone", feed.ID, where))
-		case !strings.HasPrefix(to, kind+"/"):
+		case !strings.HasPrefix(to, section+"/"):
 			lost = append(lost, fmt.Sprintf("the ID %q of %s is now of %s", feed.ID, where, to))
 		case feed.LegacyID != "" && legacy[feed.ID] != feed.LegacyID:
 			lost = append(lost, fmt.Sprintf("the legacy ID %q of %s is gone", feed.LegacyID, where))
