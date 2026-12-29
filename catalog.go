@@ -95,14 +95,14 @@ type Feed struct {
 // Facts are what a user should know of a feed before they choose it, written by hand. One that is not there is not known. An alternate has
 // those of its feed and names none.
 type Facts struct {
-	Method            string   `json:"method"` // how the list is made
-	FirstPublished    string   `json:"first_published"`
-	FirstPublishedURL string   `json:"first_published_url"` // says so
-	UpdateFrequency   string   `json:"update_frequency"`    // as the provider states it
-	License           string   `json:"license"`
-	LicenseURL        string   `json:"license_url"`
-	CommercialUse     string   `json:"commercial_use"`
-	Languages         []string `json:"languages"` // of a list for some languages only
+	Method            Method        `json:"method"` // how the list is made
+	FirstPublished    string        `json:"first_published"`
+	FirstPublishedURL string        `json:"first_published_url"` // says so
+	UpdateFrequency   string        `json:"update_frequency"`    // as the provider states it
+	License           string        `json:"license"`             // a License, or several with " OR " between them
+	LicenseURL        string        `json:"license_url"`
+	CommercialUse     CommercialUse `json:"commercial_use"`
+	Languages         []Language    `json:"languages"` // of a list for some languages only
 }
 
 var (
@@ -119,17 +119,6 @@ var (
 	localeName  = regexp.MustCompile(`^[a-z]{2,3}(_[A-Za-z0-9]+)*$`)
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
-
-var methods = []string{"honeypot", "curated", "automatic", "compiled"}
-
-// licenses are the SPDX IDs that a feed may name, so that a wrong one is noticed. Add one when a list has it.
-var licenses = []string{"AGPL-3.0-only", "AGPL-3.0-or-later", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-3.0", "CC-BY-4.0",
-	"CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-SA-3.0", "CC-BY-SA-3.0+", "CC-BY-SA-4.0", "CC0-1.0", "GPL-2.0-only", "GPL-2.0-or-later",
-	"GPL-3.0-only", "GPL-3.0-or-later", "ISC", "LGPL-3.0-only", "LGPL-3.0-or-later", "MIT", "MPL-2.0", "Unlicense", "WTFPL"}
-
-// languages are the codes of ISO 639 that a feed may name, for the same reason: "dk" is a country.
-var languages = []string{"ar", "bg", "cs", "da", "de", "el", "es", "fi", "fr", "he", "id", "is", "it", "ja", "kk", "lt", "lv", "ms", "nb", "nl",
-	"pl", "pt", "ru", "sk", "sv", "tr", "uk", "uz", "vi", "zh"}
 
 // sections are the catalog's three kinds of groups, with the kind of the categories and of the scripts that their feeds may use.
 func (c *Catalog) sections() []section {
@@ -325,12 +314,12 @@ func factFaults(where string, feed Feed, choices map[string]string) (faults []st
 		fault("license_url needs a license")
 	case feed.License != "" && !isLicense(feed.License):
 		fault("%q is not a license", feed.License)
-	case feed.License == "custom" && feed.LicenseURL == "":
+	case feed.License == string(LicenseCustom) && feed.LicenseURL == "":
 		fault("a custom license needs a license_url")
-	case feed.CommercialUse == "yes" && !slices.ContainsFunc(strings.Split(feed.License, " OR "), func(id string) bool { return !strings.Contains(id, "-NC-") }):
+	case feed.CommercialUse == CommercialUseYes && !slices.ContainsFunc(strings.Split(feed.License, " OR "), func(id string) bool { return !strings.Contains(id, "-NC-") }):
 		fault("%s allows no commercial use", feed.License)
 	}
-	if feed.CommercialUse != "" && !slices.Contains([]string{"yes", "no", "unknown"}, feed.CommercialUse) {
+	if feed.CommercialUse != "" && !slices.Contains(commercialUses, feed.CommercialUse) {
 		fault("%q is not yes, no or unknown", feed.CommercialUse)
 	}
 	for i, code := range feed.Languages {
@@ -367,10 +356,10 @@ func isDate(text string) bool {
 	})
 }
 
-// isLicense accepts "custom", "unknown", and one or more SPDX IDs to choose from.
+// isLicense accepts LicenseCustom, LicenseUnknown, and one or more SPDX IDs to choose from.
 func isLicense(text string) bool {
-	return text == "custom" || text == "unknown" ||
-		!slices.ContainsFunc(strings.Split(text, " OR "), func(id string) bool { return !slices.Contains(licenses, id) })
+	return License(text) == LicenseCustom || License(text) == LicenseUnknown ||
+		!slices.ContainsFunc(strings.Split(text, " OR "), func(id string) bool { return !slices.Contains(licenses, License(id)) })
 }
 
 // keys are those of the texts that the catalog names.
