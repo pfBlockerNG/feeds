@@ -46,7 +46,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		"<code>https://acme.example/list?k={token}</code>", // no link, as the address is not complete
 		`<li>Needs credentials: <a href="https://acme.example/">Acme</a></li>`,
 		`<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`,
-		// An alternate has what it does not say itself from its feed, as on pfBlockerNG's Feeds page.
+		// An alternate has what it does not say itself from its feed.
 		`<td><a href="https://acme.example/about">&lt;b&gt;Acme&lt;/b&gt;</a><span class="badge">Alternate</span></td><td><code>Alt</code></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td><td><ul class="notes"><li>Alternate</li></ul><ul class="notes"><li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li></ul>`,
 		`<td>Open<span class="badge">Experimental</span></td><td><code>Open</code>`,
 		`<td>Open<span class="badge">Alternate</span><span class="badge">Experimental</span></td><td><code>OpenAlt</code></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td><td><ul class="notes"><li>Experimental</li></ul>`,

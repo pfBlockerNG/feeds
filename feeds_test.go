@@ -774,7 +774,7 @@ func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
 	}
 }
 
-// Each GUI shows what the feed and the alternate say themselves, and the setup wizard adds all of its groups.
+// Each GUI shows what the feed and the alternate say themselves, and the setup wizard adds feeds without a look at their status.
 func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 	group := func(c map[string]any, section, g string) map[string]any {
 		return c[section].(map[string]any)[g].(map[string]any)
@@ -790,6 +790,7 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 		feed["status"] = "experimental"
 		note(feed)
 	}
+	warning := []any{map[string]any{"i18n": "feeds.shared.experimental", "warning": true}}
 	for name, c := range map[string]struct {
 		change func(c map[string]any)
 		want   string // none when it may be released
@@ -797,14 +798,29 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 		"a feed":                                {func(c map[string]any) { experimental(open(c)) }, ""},
 		"a feed and its alternate":              {func(c map[string]any) { experimental(keyed(c)); experimental(alt(c)) }, ""},
 		"a feed with a discontinued alternate":  {func(c map[string]any) { experimental(keyed(c)); alt(c)["status"] = "discontinued" }, ""},
-		"a feed with an alternate without them": {func(c map[string]any) { experimental(keyed(c)) }, "ipv4/G4/Alt: an alternate of an experimental feed is experimental or discontinued"},
+		"a feed with an alternate without them": {func(c map[string]any) { experimental(keyed(c)) }, "ipv4/G4/Alt: an alternate of an experimental feed is experimental, or discontinued with a note of its own"},
 		"an alternate without the note": {func(c map[string]any) { experimental(keyed(c)); alt(c)["status"] = "experimental" },
 			`ipv4/G4/Alt: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
 		"a feed without the note": {func(c map[string]any) { open(c)["status"] = "experimental" },
 			`ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
 		"a feed whose note is a warning": {func(c map[string]any) { // which the page puts before the sentence
-			open(c)["status"], open(c)["info"] = "experimental", []any{map[string]any{"i18n": "feeds.shared.experimental", "warning": true}}
-		}, `ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
+			open(c)["status"], open(c)["info"] = "experimental", warning
+		}, "ipv4/G4/Open: the note feeds.shared.experimental is not a warning"},
+		"the note as a warning without the status": {func(c map[string]any) { open(c)["info"] = warning },
+			`ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
+		"the note of a group as a warning": {func(c map[string]any) {
+			g := group(c, "ipv4", "G4")
+			g["info"] = append(g["info"].([]any), warning...)
+		}, "ipv4/G4: a group is discontinued or has no status, and is never experimental"},
+		"a feed with a discontinued alternate without a note": {func(c map[string]any) { // the page would show the sentence there
+			experimental(keyed(c))
+			alt(c)["status"], alt(c)["info"] = "discontinued", nil
+			open(c)["info"] = []any{map[string]any{"i18n": "alt"}} // still used
+		}, "ipv4/G4/Alt: an alternate of an experimental feed is experimental, or discontinued with a note of its own"},
+		"an alternate of a feed that the wizard adds": {func(c map[string]any) { // it adds no alternate
+			experimental(alt(c))
+			c["ipv4"] = map[string]any{"PRI1": group(c, "ipv4", "G4")}
+		}, ""},
 		"the note without the status": {func(c map[string]any) { note(open(c)) },
 			`ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
 		"a group":             {func(c map[string]any) { group(c, "ipv4", "G4")["status"] = "experimental" }, "ipv4/G4: a group is discontinued or has no status, and is never experimental"},
@@ -817,12 +833,12 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 		"a feed that the wizard adds": {func(c map[string]any) {
 			experimental(open(c))
 			c["ipv4"] = map[string]any{"PRI1": group(c, "ipv4", "G4")}
-		}, "ipv4/PRI1/Open: the setup wizard adds each feed of this group, so none is experimental"},
+		}, "ipv4/PRI1/Open: the setup wizard adds feeds of this group, so none is experimental"},
 		"a DNSBL feed that the wizard adds": {func(c map[string]any) {
 			experimental(feed(c, "dnsbl", "D", 0))
 			c["dnsbl"] = map[string]any{"ADs_Basic": group(c, "dnsbl", "D")}
 			feed(c, "dnsbl", "ADs_Basic", 0)["url"] = "https://old.example/"
-		}, "dnsbl/ADs_Basic/Old: the setup wizard adds each feed of this group, so none is experimental"},
+		}, "dnsbl/ADs_Basic/Old: the setup wizard adds feeds of this group, so none is experimental"},
 	} {
 		tree := tree(t)
 		c.change(tree)

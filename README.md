@@ -36,9 +36,9 @@ A feed without a proven track record, such as one of a new project, can be in th
 "info": [{"i18n": "feeds.shared.experimental"}]
 ```
 
-The check asks for both. Each alternate of the feed needs them too, unless it is discontinued: pfBlockerNG's Feeds page shows only what an alternate says itself.
+The check asks for both. Each alternate of the feed needs them too, or is discontinued with a note of its own: pfBlockerNG's Feeds page shows only what an alternate says itself.
 
-A feed is experimental for 3 to 6 months. By the end of that time, decide whether to take both away, or to discontinue the feed. Its `id` stays, so lists that use it go on working when the label is gone. An experimental feed is never a recommended one, so the check refuses it in `ipv4/PRI1` and `dnsbl/ADs_Basic`: pfBlockerNG's setup wizard adds every feed of these groups.
+A feed is experimental for 3 to 6 months. By the end of that time, decide whether to take both away, or to discontinue the feed. Its `id` stays, so lists that use it go on working when the label is gone. An experimental feed is never a recommended one, so the check refuses it in `ipv4/PRI1` and `dnsbl/ADs_Basic`: pfBlockerNG's setup wizard adds the feeds of these groups without a look at this status.
 
 ### Facts about a feed
 

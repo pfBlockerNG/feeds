@@ -23,7 +23,7 @@ type row struct {
 	Alternate bool
 }
 
-// Rows are the group's feeds, each followed by its alternates. As on pfBlockerNG's Feeds page, an alternate has the name
+// Rows are the group's feeds, each followed by its alternates. An alternate has the name
 // and the website of its feed, and its state, notes and links unless it has its own. A discontinued group has no other feeds.
 func (g Group) Rows() (rows []row) {
 	for _, feed := range g.Feeds {
