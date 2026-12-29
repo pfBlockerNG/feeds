@@ -27,13 +27,13 @@ type row struct {
 // and the website of its feed, and its state, notes and links unless it has its own. A discontinued group has no other feeds.
 func (g Group) Rows() (rows []row) {
 	for _, feed := range g.Feeds {
-		if g.Status == "discontinued" {
+		if g.Status.Gone() {
 			feed.Status = g.Status
 		}
 		rows = append(rows, row{feed, false})
 		for _, alt := range feed.Alternate {
 			alt.Name, alt.Website = feed.Name, feed.Website
-			if alt.Status == "" || feed.Status == "discontinued" {
+			if alt.Status == "" || feed.Status.Gone() {
 				alt.Status = feed.Status
 			}
 			if alt.Info == nil {
@@ -49,7 +49,7 @@ func (g Group) Rows() (rows []row) {
 
 // Discontinued says that the group has no feed to choose.
 func (g Group) Discontinued() bool {
-	return !slices.ContainsFunc(g.Rows(), func(r row) bool { return r.Status != "discontinued" })
+	return !slices.ContainsFunc(g.Rows(), func(r row) bool { return !r.Status.Gone() })
 }
 
 // Linked says that the feed's address can be opened as it is, without credentials.
@@ -75,13 +75,13 @@ func writePage(w io.Writer, bundle *Bundle, catalog *Catalog, now time.Time) err
 		ID, Title string
 		Groups    map[string]Group
 	}
-	kinds := []kind{{"ipv4", "IPv4", catalog.IPv4}, {"ipv6", "IPv6", catalog.IPv6}, {"dnsbl", "DNSBL", catalog.DNSBL}}
+	kinds := []kind{{SectionIPv4, "IPv4", catalog.IPv4}, {SectionIPv6, "IPv6", catalog.IPv6}, {SectionDNSBL, "DNSBL", catalog.DNSBL}}
 	groups, feeds, gone := 0, 0, 0
 	for _, kind := range kinds {
 		groups += len(kind.Groups)
 		for _, group := range kind.Groups {
 			for _, row := range group.Rows() {
-				if row.Status == "discontinued" {
+				if row.Status.Gone() {
 					gone++
 				} else {
 					feeds++

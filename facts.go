@@ -29,7 +29,7 @@ var commercialUses = []CommercialUse{
 	CommercialUseYes, CommercialUseNo, CommercialUseUnknown,
 }
 
-// License is the SPDX ID of a license, or one of the first two. Add one when a list has it.
+// License is the SPDX ID of a license, one with "+" for its later versions too, or one of the first two. Add a constant, and its entry in the list below, when a feed has it.
 type License string
 
 const (
@@ -70,7 +70,7 @@ var licenses = []License{
 	LicenseMIT, LicenseMPL2, LicenseUnlicense, LicenseWTFPL,
 }
 
-// Language is the code of ISO 639 of a language: "dk" is a country. Add one when a list has it.
+// Language is the code of ISO 639 of a language: "dk" is a country. Add a constant, and its entry in the list below, when a feed has it.
 type Language string
 
 const (

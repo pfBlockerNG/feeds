@@ -51,23 +51,29 @@ func run(args []string, stdout io.Writer) error {
 		bundle.Version = args[1]
 		return writePage(stdout, bundle, catalog, time.Now())
 	case len(args) == 3 && args[0] == "changes":
-		var catalogs [2]*Catalog
-		for i, path := range args[1:] {
-			raw, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			if catalogs[i], err = parseCatalog(raw); err != nil {
-				return err
-			}
+		before, err := readCatalog(args[1])
+		if err != nil {
+			return err
 		}
-		for _, change := range Changes(catalogs[0], catalogs[1]) {
+		after, err := readCatalog(args[2])
+		if err != nil {
+			return err
+		}
+		for _, change := range Changes(before, after) {
 			fmt.Fprintln(stdout, change)
 		}
-		if lost := Lost(catalogs[0], catalogs[1]); len(lost) > 0 {
+		if lost := Lost(before, after); len(lost) > 0 {
 			return fmt.Errorf("a feed keeps its ID and its legacy ID, and stays in the catalog as discontinued: %s", strings.Join(lost, "; "))
 		}
 		return nil
 	}
 	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | changes BEFORE AFTER")
+}
+
+func readCatalog(path string) (*Catalog, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return parseCatalog(raw)
 }

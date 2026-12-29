@@ -64,7 +64,7 @@ type Group struct {
 	Description Text   `json:"description"`
 	Action      string `json:"action"`
 	Cron        string `json:"cron"`
-	Status      string `json:"status"`
+	Status      Status `json:"status"`
 	Feeds       []Feed `json:"feeds"`
 }
 
@@ -82,7 +82,7 @@ type Feed struct {
 	Delist     string            `json:"delist"`
 	Donate     string            `json:"donate"`
 	Register   string            `json:"register"`
-	Status     string            `json:"status"`
+	Status     Status            `json:"status"`
 	Script     string            `json:"script"`
 	Credential string            `json:"credential"`
 	Basic      []string          `json:"basic"`
@@ -105,6 +105,28 @@ type Facts struct {
 	Languages         []Language    `json:"languages"` // of a list for some languages only
 }
 
+// Status is the state of a group, a feed or an alternate. An empty one is on offer.
+type Status string
+
+// StatusDiscontinued is that of a dead feed: it stays in the catalog, but nobody can choose it.
+const StatusDiscontinued Status = "discontinued"
+
+// Gone says that nobody can choose it any more.
+func (s Status) Gone() bool { return s == StatusDiscontinued }
+
+// The sections of the catalog, as its keys name them.
+const (
+	SectionIPv4  = "ipv4"
+	SectionIPv6  = "ipv6"
+	SectionDNSBL = "dnsbl"
+)
+
+// The kinds of categories and scripts: the lists of both IP versions share theirs.
+const (
+	KindIP    = "ip"
+	KindDNSBL = "dnsbl"
+)
+
 var (
 	name        = regexp.MustCompile(`^\w+$`)
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
@@ -122,7 +144,7 @@ var (
 
 // sections are the catalog's three kinds of groups, with the kind of the categories and of the scripts that their feeds may use.
 func (c *Catalog) sections() []section {
-	return []section{{"ipv4", "ip", c.IPv4}, {"ipv6", "ip", c.IPv6}, {"dnsbl", "dnsbl", c.DNSBL}}
+	return []section{{SectionIPv4, KindIP, c.IPv4}, {SectionIPv6, KindIP, c.IPv6}, {SectionDNSBL, KindDNSBL, c.DNSBL}}
 }
 
 type section struct {
@@ -136,7 +158,7 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 		for _, g := range slices.Sorted(maps.Keys(s.groups)) {
 			for _, feed := range s.groups[g].Feeds {
 				group := s.name + "/" + g
-				offered := feed.Status != "discontinued" // the Feeds page does not offer such a feed
+				offered := !feed.Status.Gone() // the Feeds page does not offer such a feed
 				f(group+"/"+feed.Header, s.kind+"_pre_pfB_", feed, offered)
 				for _, alt := range feed.Alternate {
 					f(group+"/"+alt.Header, s.kind+"_pre_pfB_", alt, offered)
@@ -158,7 +180,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 	}
 	keys := c.keys()
 	known := map[string]string{} // the kind of each category
-	for kind, list := range map[string][]Category{"ip": categories.IP, "dnsbl": categories.DNSBL} {
+	for kind, list := range map[string][]Category{KindIP: categories.IP, KindDNSBL: categories.DNSBL} {
 		for _, category := range list {
 			if m := categoryID.FindStringSubmatch(category.ID); m == nil || m[1] != kind {
 				fault("%q is not an ID for a category of %s", category.ID, kind)
@@ -186,7 +208,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
 			for _, row := range group.Rows() {
-				if row.Status != "discontinued" {
+				if !row.Status.Gone() {
 					choices[row.ID] = s.name
 				}
 			}
@@ -344,16 +366,16 @@ func factFaults(where string, feed Feed, choices map[string]string) (faults []st
 
 // isDate accepts a date as exactly as it is known: a day, a month or a year, "< " and one of them, or "ca. " and a year.
 func isDate(text string) bool {
-	layouts := []string{"2006-01-02", "2006-01", "2006"}
-	if year, ok := strings.CutPrefix(text, "ca. "); ok {
-		text, layouts = year, layouts[2:]
-	} else {
-		text = strings.TrimPrefix(text, "< ")
-	}
-	return slices.ContainsFunc(layouts, func(layout string) bool {
+	const month, year = "2006-01", "2006"
+	is := func(layout, text string) bool {
 		_, err := time.Parse(layout, text)
 		return err == nil
-	})
+	}
+	if around, ok := strings.CutPrefix(text, "ca. "); ok {
+		return is(year, around)
+	}
+	text = strings.TrimPrefix(text, "< ")
+	return is(time.DateOnly, text) || is(month, text) || is(year, text)
 }
 
 // isLicense accepts LicenseCustom, LicenseUnknown, and one or more SPDX IDs to choose from.
