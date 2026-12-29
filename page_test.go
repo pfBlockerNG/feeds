@@ -19,7 +19,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	merge(c["ipv4"].(map[string]any)["G4"].(map[string]any), map[string]any{"action": "block", "cron": "01hour"})
 	merge(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "<b>Acme</b>", "website": "https://acme.example/about", "contact": "mailto:a@acme.example",
 		"delist": "https://acme.example/delist", "donate": "https://acme.example/donate"})
-	merge(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Open", "status": "Suspended", "info": []any{map[string]any{"i18n": "large", "warning": true}},
+	merge(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental", "warning": true}},
 		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
 	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "register": "https://old.example/join", "credential": "removed"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
@@ -48,8 +48,8 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		`<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`,
 		// An alternate has what it does not say itself from its feed, as on pfBlockerNG's Feeds page.
 		`<td><a href="https://acme.example/about">&lt;b&gt;Acme&lt;/b&gt;</a><span class="badge">Alternate</span></td><td><code>Alt</code></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td><td><ul class="notes"><li>Alternate</li></ul><ul class="notes"><li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li></ul>`,
-		`<td>Open<span class="badge">Suspended</span></td><td><code>Open</code>`,
-		`<td>Open<span class="badge">Alternate</span><span class="badge">Suspended</span></td><td><code>OpenAlt</code></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td><td><ul class="notes"><li class="warning">Warning: Large</li></ul>`,
+		`<td>Open<span class="badge">Experimental</span></td><td><code>Open</code>`,
+		`<td>Open<span class="badge">Alternate</span><span class="badge">Experimental</span></td><td><code>OpenAlt</code></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td><td><ul class="notes"><li class="warning">Warning: Experimental</li></ul>`,
 		`<span class="badge">Discontinued</span></td><td><code>Page</code>`,
 		`<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
 		`<td>Gone<span class="badge">Discontinued</span></td><td><code>Old</code></td><td class="addr"><code>https://old.example/?k=_API_KEY_</code></td><td><ul class="notes"><li><a href="https://old.example/join">Registration</a></li></ul>`,

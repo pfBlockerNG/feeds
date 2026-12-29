@@ -27,6 +27,19 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 5. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 6. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
+### Experimental feeds
+
+A feed without a proven track record, such as one of a new project, can be in the catalog as experimental. Look at its content first.
+
+```json
+"status": "experimental",
+"info": [{"i18n": "feeds.shared.experimental", "warning": true}]
+```
+
+The check asks for both. An alternate has them from its feed, but one with an `info` of its own needs the note there too.
+
+A feed is experimental for 3 to 6 months. By the end of that time, decide whether to take both away, or to discontinue the feed. Its `id` stays, so lists that use it go on working when the label is gone. An experimental feed is never a recommended one.
+
 ### Facts about a feed
 
 They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none, except for `included_in`. Two IP lists, or two DNSBL lists, with the same address have the same categories and facts, again except for `included_in`.

@@ -88,7 +88,7 @@ func testCategories() *Categories {
 func testTexts() map[string]map[string]string {
 	return map[string]map[string]string{
 		"en": {"credentials.acme.label": "Acme", "credentials.acme.username.label": "User name", "credentials.acme.token.label": "Token",
-			"d": "D", "g4": "G4", "about": "About", "large": "Large", "alt": "Alternate", "g6": "G6",
+			"d": "D", "g4": "G4", "about": "About", "large": "Large", "feeds.shared.experimental": "Experimental", "alt": "Alternate", "g6": "G6",
 			"categories.ip.attackers.label": "Attackers", "categories.ip.attackers.description": "They attack",
 			"categories.ip.spam-mail.label": "Spam", "categories.ip.spam-mail.description": "They send spam",
 			"categories.dnsbl.ads.label": "Ads", "categories.dnsbl.ads.description": "They show ads"},
@@ -129,6 +129,17 @@ func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, several), testCategories(), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("a feed with two categories has faults: %q", faults)
 	}
+	experimental := func(feed map[string]any) {
+		feed["status"], feed["info"] = "experimental", []any{map[string]any{"i18n": "feeds.shared.experimental", "warning": true}}
+	}
+	unproven := tree(t) // with an alternate, which has the state and the note of its feed
+	experimental(feed(unproven, "ipv4", "G4", 0))
+	delete(feed(unproven, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any), "info")
+	unprovenTexts := testTexts()
+	delete(unprovenTexts["en"], "alt")
+	if faults := Faults(parsed(t, unproven), testCategories(), testScripts, unprovenTexts); len(faults) > 0 {
+		t.Fatalf("an experimental feed has faults: %q", faults)
+	}
 	set := func(c map[string]any) map[string]any {
 		return c["credentials"].(map[string]any)["acme"].(map[string]any)
 	}
@@ -139,6 +150,16 @@ func TestFaultsAreReported(t *testing.T) {
 	open := func(c map[string]any) map[string]any { return feed(c, "ipv4", "G4", 1) }
 	page := func(c map[string]any) map[string]any { return feed(c, "ipv6", "G6", 0) }
 	for want, change := range map[string]func(c map[string]any){
+		`Open: "Experimental" is not a status`: func(c map[string]any) { open(c)["status"] = "Experimental" },
+		`G4: "experimental" is not a status of a group`: func(c map[string]any) {
+			c["ipv4"].(map[string]any)["G4"].(map[string]any)["status"] = "experimental"
+		},
+		"Open: an experimental feed, and no other, has the note feeds.shared.experimental": func(c map[string]any) { open(c)["status"] = "experimental" },
+		"Page: an experimental feed, and no other, has the note feeds.shared.experimental": func(c map[string]any) {
+			experimental(page(c))
+			delete(page(c), "status")
+		},
+		"Alt: an experimental feed, and no other, has the note feeds.shared.experimental": func(c map[string]any) { experimental(keyed(c)) },
 		"Open: no category": func(c map[string]any) { delete(open(c), "categories") },
 		`Open: "cat.ip.gone" is not a category of ip`: func(c map[string]any) {
 			open(c)["categories"] = []any{"cat.ip.attackers", "cat.ip.gone", "cat.ip.spam-mail"}
@@ -779,7 +800,7 @@ func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
 	  "ipv6": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a6", "categories": ["cat.ip.a"], "header": "A", "url": "https://a.example/"}]}},
 	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a", "categories": ["cat.dnsbl.a"], "header": "A", "url": "https://a.example/"}]}}}`)
 	categories := `{"ip": [{"id": "cat.ip.a", "label": {"i18n": "categories.ip.a.label"}, "description": {"i18n": "categories.ip.a.description"}}], "dnsbl": [{"id": "cat.dnsbl.a", "label": {"i18n": "categories.dnsbl.a.label"}, "description": {"i18n": "categories.dnsbl.a.description"}}]}`
-	texts := `{"g": "G", "categories.ip.a.label": "A", "categories.ip.a.description": "A", "categories.dnsbl.a.label": "A", "categories.dnsbl.a.description": "A"}`
+	texts := `{"g": "G", "feeds.shared.experimental": "E", "categories.ip.a.label": "A", "categories.ip.a.description": "A", "categories.dnsbl.a.label": "A", "categories.dnsbl.a.description": "A"}`
 	outside := filepath.Join(t.TempDir(), "outside")
 	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
 		t.Fatal(err)

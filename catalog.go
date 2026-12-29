@@ -105,15 +105,23 @@ type Facts struct {
 	Languages         []Language    `json:"languages"` // of a list for some languages only
 }
 
-// Status is the state of a group, a feed or an alternate, as the page shows it. Only StatusDiscontinued has a meaning. Rows says what an
-// alternate, or a feed of a discontinued group, takes from the other.
+// Status is the state of a group, a feed or an alternate; most have none. Rows says what an alternate, or a feed of a discontinued group,
+// takes from the other.
 type Status string
 
-// StatusDiscontinued is that of a dead feed: it stays in the catalog, but nobody can choose it.
-const StatusDiscontinued Status = "discontinued"
+const (
+	StatusDiscontinued Status = "discontinued" // a dead feed: it stays in the catalog, but nobody can choose it
+	StatusExperimental Status = "experimental" // a feed without a track record yet; a group is never experimental
+)
+
+// experimentalNote is the key of the note that tells a user what StatusExperimental means.
+const experimentalNote = "feeds.shared.experimental"
 
 // Gone says that it is discontinued.
 func (s Status) Gone() bool { return s == StatusDiscontinued }
+
+// Experimental says that it has no track record yet.
+func (s Status) Experimental() bool { return s == StatusExperimental }
 
 // The sections of the catalog, as its keys name them.
 const (
@@ -180,7 +188,8 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		}
 	}
 	keys := c.keys()
-	known := map[string]string{} // the kind of each category
+	keys[experimentalNote] = true // also while no feed is experimental
+	known := map[string]string{}  // the kind of each category
 	for kind, list := range map[string][]Category{KindIP: categories.IP, KindDNSBL: categories.DNSBL} {
 		for _, category := range list {
 			if m := categoryID.FindStringSubmatch(category.ID); m == nil || m[1] != kind {
@@ -208,9 +217,18 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
+			if group.Status != "" && !group.Status.Gone() {
+				fault("%s/%s: %q is not a status of a group", s.name, g, group.Status)
+			}
 			for _, row := range group.Rows() {
 				if !row.Status.Gone() {
 					choices[row.ID] = s.name
+				}
+				if row.Status != "" && !row.Status.Gone() && !row.Status.Experimental() {
+					fault("%s/%s/%s: %q is not a status", s.name, g, row.Header, row.Status)
+				}
+				if row.Status.Experimental() != slices.ContainsFunc(row.Info, func(n Note) bool { return n.Key == experimentalNote }) {
+					fault("%s/%s/%s: an experimental feed, and no other, has the note %s", s.name, g, row.Header, experimentalNote)
 				}
 			}
 			for _, feed := range group.Feeds {

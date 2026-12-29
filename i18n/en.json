@@ -54,6 +54,7 @@
 	"credentials.sixint.api_key.label": "API key",
 	"feeds.ipv4.PRI1.info.1": "PRI1 alias is a Primary Tier collection of Feeds from the most reputable blocklist providers.",
 	"feeds.ipv4.PRI1.info.2": "False positives should be minimal due to feed maintainers responsiveness.",
+	"feeds.shared.experimental": "This feed is experimental: it has no proven track record yet. Its content was looked at, and it is included in good faith.",
 	"feeds.shared.hourly": "The frequency of updates is set to once per hour.",
 	"feeds.ipv4.PRI1.description": "PRI1 - Collection of Feeds from the most reputable blocklist providers. (Primary tier)",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info": "Medium - Indicator of compromise",
