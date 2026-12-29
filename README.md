@@ -9,8 +9,9 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 | Path | Content |
 |---|---|
 | `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md). |
+| `categories.json` | What a feed can block, such as `cat.ip.attackers` or `cat.dnsbl.ads`. Each feed names one of them as its `category`. |
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
-| `i18n/<locale>.json` | The texts that `feeds.json` names by a key: the labels of the credential sets, and the descriptions and notes of the groups and feeds. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
+| `i18n/<locale>.json` | The texts that `feeds.json` names by a key: the labels of the credential sets, and the descriptions and notes of the groups and feeds. It also has the names and descriptions of the categories. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
 | `*.go` | The tool that checks and builds a bundle and its web page, and its tests. It uses only Go's standard library. |
 | `page.html`, `site/` | The template of the web page, and its logo, icons and fonts. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html` and open that file. Its links to a release and to scripts work only for the version of a release. |
 | `sign.sh` | Signs a bundle with `openssl`. |
@@ -20,9 +21,10 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 ## Change a feed or a script
 
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
-2. For a new credential set or field, a description or a note, name its key in `feeds.json` and add its English text to `i18n/en.json`.
-3. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
-4. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
+2. Give a new feed the `category` that says what it blocks. An alternate has the category of its feed. An IPv4 and an IPv6 list of the same source have the same one.
+3. For a new credential set or field, a description or a note, name its key in `feeds.json` and add its English text to `i18n/en.json`.
+4. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
+5. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
 ### What must stay
 
@@ -31,6 +33,7 @@ A list of a firewall can name a feed or a script of this repository, so the chec
 - **Feed IDs:** every feed and alternate has an `id` that no other one has: a random UUID of version 4, such as `uuidgen -r` prints. It never changes, also when the feed gets another name, header, address or group of the same section (`ipv4`, `ipv6` or `dnsbl`). Never give it to another feed: the check cannot tell that from a feed that moves. A dead feed stays in the catalog with `"status": "discontinued"`. pfBlockerNG reads no status of an alternate, so a dead one stays with a warning note.
 - **Legacy IDs:** `legacy_id` is, for nearly every feed, the header in lower case that it had before the UUIDs. The lists of pfBlockerNG 3.x and of the 4.0 betas up to b10 hold no ID, so an upgrade looks a feed up by it. It never changes, also when the feed is renamed. A new feed has none, which the check cannot tell.
 - **Headers:** a feed's `header` names its file on the firewall, so no other feed or alternate of the same section (`ipv4`, `ipv6` or `dnsbl`) has it.
+- **Category IDs:** the `id` of a category never changes and is never given to another one. Its name and the feeds that have it can change.
 - **Scripts:** a script that a feed or an administrator can choose is never removed or renamed.
 
 ### Texts
@@ -67,6 +70,7 @@ The version is `v<YYYY-MM-DD>.<N>.<commit>`: the UTC date, the day's number from
 | `format` | A number that goes up when a bundle needs something that older versions of pfBlockerNG do not have. They refuse a number above the one they know. |
 | `version` | The version of the release |
 | `catalog` | `feeds.json` |
+| `categories` | `categories.json`. It is not in the catalog, because the Feeds page of a pfBlockerNG without categories fails on an object there that it does not know. |
 | `scripts` | The text of each script, by file name |
 | `texts` | The texts, by locale and then by key |
 

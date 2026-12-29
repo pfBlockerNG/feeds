@@ -18,11 +18,12 @@ const Format = 1
 
 // Bundle is what a release delivers. sign.sh puts its signature before it.
 type Bundle struct {
-	Format  int                          `json:"format"`
-	Version string                       `json:"version"`
-	Catalog json.RawMessage              `json:"catalog"`
-	Scripts map[string]string            `json:"scripts"`
-	Texts   map[string]map[string]string `json:"texts"` // by locale, then by the key that the catalog names
+	Format     int                          `json:"format"`
+	Version    string                       `json:"version"`
+	Catalog    json.RawMessage              `json:"catalog"`
+	Categories *Categories                  `json:"categories"`
+	Scripts    map[string]string            `json:"scripts"`
+	Texts      map[string]map[string]string `json:"texts"` // by locale, then by the key that the catalog or a category names
 }
 
 // Load reads the bundle of a checkout, which has no version yet, and refuses one with a fault.
@@ -39,6 +40,14 @@ func Load(dir string) (*Bundle, error) {
 	catalog, err := parseCatalog(raw)
 	if err != nil {
 		return nil, err
+	}
+	list, err := root.ReadFile("categories.json")
+	if err != nil {
+		return nil, err
+	}
+	var categories Categories
+	if err := jsonv2.Unmarshal(list, &categories, jsonv2.RejectUnknownMembers(true)); err != nil {
+		return nil, fmt.Errorf("categories.json: %w", err)
 	}
 	scripts, err := readAll(root, "scripts")
 	if err != nil {
@@ -60,10 +69,10 @@ func Load(dir string) (*Bundle, error) {
 		}
 		texts[locale] = entries
 	}
-	if faults := Faults(catalog, scripts, texts); len(faults) > 0 {
+	if faults := Faults(catalog, &categories, scripts, texts); len(faults) > 0 {
 		return nil, errors.New(strings.Join(faults, "\n"))
 	}
-	return &Bundle{Format: Format, Catalog: raw, Scripts: scripts, Texts: texts}, nil
+	return &Bundle{Format: Format, Catalog: raw, Categories: &categories, Scripts: scripts, Texts: texts}, nil
 }
 
 // readAll reads the files of a directory, by name.

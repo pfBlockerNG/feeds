@@ -21,6 +21,19 @@ type Catalog struct {
 	DNSBL       map[string]Group         `json:"dnsbl"`
 }
 
+// Categories is categories.json: what a feed blocks, by the kind of its addresses. It is no part of the catalog, because the Feeds
+// page of a pfBlockerNG without categories takes any object there that it does not know for a kind of groups, and fails.
+type Categories struct {
+	IP    []Category `json:"ip"` // of ipv4 and ipv6
+	DNSBL []Category `json:"dnsbl"`
+}
+
+type Category struct {
+	ID          string `json:"id"` // never changes
+	Label       Text   `json:"label"`
+	Description Text   `json:"description"`
+}
+
 type CredentialSet struct {
 	Label    Text             `json:"label"`
 	Register string           `json:"register"`
@@ -56,6 +69,7 @@ type Group struct {
 type Feed struct {
 	ID         string            `json:"id"`        // a list of a firewall names its feed by it, so it never changes
 	LegacyID   string            `json:"legacy_id"` // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
+	Category   string            `json:"category"`  // the ID of one, also for the feed's alternates
 	Name       string            `json:"feed"`
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
@@ -78,6 +92,7 @@ var (
 	name        = regexp.MustCompile(`^\w+$`)
 	setID       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 	feedID      = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`) // a UUID of version 4
+	categoryID  = regexp.MustCompile(`^cat\.(ip|dnsbl)\.[a-z_]+$`)
 	legacyID    = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
@@ -113,8 +128,8 @@ func (c *Catalog) each(f func(where, scripts string, feed Feed, offered bool)) {
 	}
 }
 
-// Faults says why the catalog, the scripts and the texts cannot be released; none when they can.
-func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]string) []string {
+// Faults says why the catalog, the categories, the scripts and the texts cannot be released; none when they can.
+func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts map[string]map[string]string) []string {
 	var faults []string
 	fault := func(format string, args ...any) { faults = append(faults, fmt.Sprintf(format, args...)) }
 
@@ -123,7 +138,24 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 			fault("scripts/%s: not a name for a shipped script", file)
 		}
 	}
+	keys := c.keys()
+	known := map[string]map[string]bool{"ip": {}, "dnsbl": {}}
+	for kind, list := range map[string][]Category{"ip": categories.IP, "dnsbl": categories.DNSBL} {
+		for _, category := range list {
+			if m := categoryID.FindStringSubmatch(category.ID); m == nil || m[1] != kind {
+				fault("%q is not an ID for a category of %s", category.ID, kind)
+			} else if known[kind][category.ID] {
+				fault("%q is the ID of two categories", category.ID)
+			}
+			known[kind][category.ID] = true
+			keys[category.Label.Key], keys[category.Description.Key] = true, true
+		}
+	}
 	for _, s := range c.sections() {
+		kind := s.name
+		if kind != "dnsbl" {
+			kind = "ip"
+		}
 		if len(s.groups) == 0 {
 			fault("%s: no group", s.name)
 		}
@@ -132,7 +164,13 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
 			for _, feed := range group.Feeds {
+				if !known[kind][feed.Category] {
+					fault("%s/%s/%s: %q is not a category of %s", s.name, g, feed.Header, feed.Category, kind)
+				}
 				for _, alt := range feed.Alternate {
+					if alt.Category != "" {
+						fault("%s/%s/%s: an alternate has the category of its feed", s.name, g, alt.Header)
+					}
 					if len(alt.Alternate) > 0 {
 						fault("%s/%s/%s: an alternate has no alternates of its own", s.name, g, alt.Header)
 					}
@@ -143,7 +181,7 @@ func Faults(c *Catalog, scripts map[string]string, texts map[string]map[string]s
 	for id, set := range c.Credentials {
 		faults = append(faults, credentialFaults(id, set)...)
 	}
-	faults = append(faults, textFaults(c.keys(), texts)...)
+	faults = append(faults, textFaults(keys, texts)...)
 
 	headers, ids, legacy := map[string]bool{}, map[string]string{}, map[string]string{}
 	files := map[string]string{} // pfBlockerNG names a feed's file by its header, one for each kind of group and letter case

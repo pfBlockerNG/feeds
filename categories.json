@@ -1,0 +1,177 @@
+{
+	"ip": [
+		{
+			"id": "cat.ip.attackers",
+			"label": {
+				"i18n": "categories.ip.attackers.label"
+			},
+			"description": {
+				"i18n": "categories.ip.attackers.description"
+			}
+		},
+		{
+			"id": "cat.ip.malware",
+			"label": {
+				"i18n": "categories.ip.malware.label"
+			},
+			"description": {
+				"i18n": "categories.ip.malware.description"
+			}
+		},
+		{
+			"id": "cat.ip.spam",
+			"label": {
+				"i18n": "categories.ip.spam.label"
+			},
+			"description": {
+				"i18n": "categories.ip.spam.description"
+			}
+		},
+		{
+			"id": "cat.ip.scanners",
+			"label": {
+				"i18n": "categories.ip.scanners.label"
+			},
+			"description": {
+				"i18n": "categories.ip.scanners.description"
+			}
+		},
+		{
+			"id": "cat.ip.anonymizers",
+			"label": {
+				"i18n": "categories.ip.anonymizers.label"
+			},
+			"description": {
+				"i18n": "categories.ip.anonymizers.description"
+			}
+		},
+		{
+			"id": "cat.ip.bypass",
+			"label": {
+				"i18n": "categories.ip.bypass.label"
+			},
+			"description": {
+				"i18n": "categories.ip.bypass.description"
+			}
+		},
+		{
+			"id": "cat.ip.file_sharing",
+			"label": {
+				"i18n": "categories.ip.file_sharing.label"
+			},
+			"description": {
+				"i18n": "categories.ip.file_sharing.description"
+			}
+		},
+		{
+			"id": "cat.ip.allow",
+			"label": {
+				"i18n": "categories.ip.allow.label"
+			},
+			"description": {
+				"i18n": "categories.ip.allow.description"
+			}
+		}
+	],
+	"dnsbl": [
+		{
+			"id": "cat.dnsbl.ads",
+			"label": {
+				"i18n": "categories.dnsbl.ads.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.ads.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.tracking",
+			"label": {
+				"i18n": "categories.dnsbl.tracking.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.tracking.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.malware",
+			"label": {
+				"i18n": "categories.dnsbl.malware.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.malware.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.phishing",
+			"label": {
+				"i18n": "categories.dnsbl.phishing.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.phishing.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.cryptomining",
+			"label": {
+				"i18n": "categories.dnsbl.cryptomining.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.cryptomining.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.adult",
+			"label": {
+				"i18n": "categories.dnsbl.adult.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.adult.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.social",
+			"label": {
+				"i18n": "categories.dnsbl.social.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.social.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.bypass",
+			"label": {
+				"i18n": "categories.dnsbl.bypass.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.bypass.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.file_sharing",
+			"label": {
+				"i18n": "categories.dnsbl.file_sharing.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.file_sharing.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.services",
+			"label": {
+				"i18n": "categories.dnsbl.services.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.services.description"
+			}
+		},
+		{
+			"id": "cat.dnsbl.mixed",
+			"label": {
+				"i18n": "categories.dnsbl.mixed.label"
+			},
+			"description": {
+				"i18n": "categories.dnsbl.mixed.description"
+			}
+		}
+	]
+}
