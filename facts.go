@@ -82,6 +82,7 @@ const (
 	LanguageGreek           Language = "el"
 	LanguageSpanish         Language = "es"
 	LanguageFinnish         Language = "fi"
+	LanguageFaroese         Language = "fo"
 	LanguageFrench          Language = "fr"
 	LanguageHebrew          Language = "he"
 	LanguageIndonesian      Language = "id"
@@ -108,7 +109,7 @@ const (
 
 var languages = []Language{
 	LanguageArabic, LanguageBulgarian, LanguageCzech, LanguageDanish, LanguageGerman,
-	LanguageGreek, LanguageSpanish, LanguageFinnish, LanguageFrench, LanguageHebrew,
+	LanguageGreek, LanguageSpanish, LanguageFinnish, LanguageFaroese, LanguageFrench, LanguageHebrew,
 	LanguageIndonesian, LanguageIcelandic, LanguageItalian, LanguageJapanese, LanguageKazakh,
 	LanguageLithuanian, LanguageLatvian, LanguageMalay, LanguageNorwegianBokmal, LanguageDutch,
 	LanguagePolish, LanguagePortuguese, LanguageRussian, LanguageSlovak, LanguageSwedish,
