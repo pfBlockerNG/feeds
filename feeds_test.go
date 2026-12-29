@@ -140,7 +140,7 @@ func TestFaultsAreReported(t *testing.T) {
 	for want, change := range map[string]func(c map[string]any){
 		"Open: no category": func(c map[string]any) { delete(open(c), "categories") },
 		`Open: "cat.ip.gone" is not a category of ip`: func(c map[string]any) {
-			open(c)["categories"] = []any{"cat.ip.attackers", "cat.ip.gone"}
+			open(c)["categories"] = []any{"cat.ip.attackers", "cat.ip.gone", "cat.ip.spam-mail"}
 		},
 		`Page: "cat.dnsbl.ads" is not a category of ip`:      func(c map[string]any) { page(c)["categories"] = []any{"cat.dnsbl.ads"} },
 		`Old: "cat.ip.attackers" is not a category of dnsbl`: func(c map[string]any) { feed(c, "dnsbl", "D", 0)["categories"] = []any{"cat.ip.attackers"} },
@@ -151,7 +151,7 @@ func TestFaultsAreReported(t *testing.T) {
 			keyed(c)["alternate"].([]any)[0].(map[string]any)["categories"] = []any{"cat.ip.attackers"}
 		},
 		"https://page.example/: one source has the same categories everywhere": func(c map[string]any) {
-			open(c)["url"], page(c)["categories"] = "https://page.example/", []any{"cat.ip.attackers", "cat.ip.spam-mail"}
+			open(c)["url"], page(c)["categories"] = "https://page.example/", []any{"cat.ip.spam-mail"}
 		},
 		"dnsbl: no group":  func(c map[string]any) { delete(c, "dnsbl") },
 		"not a group name": func(c map[string]any) { c["ipv4"].(map[string]any)["a b"] = c["ipv4"].(map[string]any)["G4"] },

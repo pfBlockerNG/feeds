@@ -318,7 +318,7 @@
 					"info":		[{"i18n": "feeds.ipv4.PRI3.BlockListDE_All.info"}],
 					"delist":	"https://www.blocklist.de/en/delist.html?ip=",
 					"id":		"3ac5b9ec-73ff-461d-8698-3c6d2117e63e",
-					"categories":	["cat.ip.attackers"],
+					"categories":	["cat.ip.attackers", "cat.ip.spam"],
 					"legacy_id":	"blocklistde_all",
 					"header":	"BlockListDE_All"
 				},
@@ -1138,7 +1138,7 @@
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bots.txt",
 					"id":		"24d31d58-23fd-44c6-9d96-05213d06524c",
-					"categories":	["cat.ip.attackers"],
+					"categories":	["cat.ip.attackers", "cat.ip.spam"],
 					"legacy_id":	"blocklistde_bots",
 					"header":	"BlockListDE_Bots"
 				},
@@ -1669,7 +1669,7 @@
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bots.txt",
 					"id":		"084fc6c4-22a4-4107-98e8-8af25a00d1f4",
-					"categories":	["cat.ip.attackers"],
+					"categories":	["cat.ip.attackers", "cat.ip.spam"],
 					"legacy_id":	"blocklistde_bots6",
 					"header":	"BlockListDE_Bots6"
 				},
@@ -2100,7 +2100,7 @@
 					"website":	"https://github.com/StevenBlack/hosts",
 					"url":		"https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
 					"id":		"37d9012a-e6d9-4921-8ab7-e67604e9c197",
-					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing"],
+					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing", "cat.dnsbl.cryptomining"],
 					"legacy_id":	"stevenblack_ads",
 					"header":	"StevenBlack_ADs"
 				}
@@ -2158,7 +2158,7 @@
 					"website":	"https://someonewhocares.org/",
 					"url":		"https://someonewhocares.org/hosts/hosts",
 					"id":		"aad13a94-191c-48f3-95e4-6adcbe88bba7",
-					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing"],
+					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing", "cat.dnsbl.cryptomining"],
 					"legacy_id":	"swc",
 					"header":	"SWC"
 				},
@@ -3046,9 +3046,9 @@
 					"website":	"https://someonewhocares.org/",
 					"url":		"https://someonewhocares.org/hosts/zero/hosts",
 					"id":		"0c0bf050-32e9-45e1-a388-0ddc844332fb",
-					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing"],
+					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing", "cat.dnsbl.cryptomining"],
 					"legacy_id":	"firebog_swc",
-					"header":	"Firebog_SWC"
+					"header":	"SWC_Zero"
 				},
 				{
 					"feed":		"neoFelhz's neoHosts",
@@ -3110,7 +3110,7 @@
 					"website":	"https://github.com/anudeepND/blacklist",
 					"url":		"https://raw.githubusercontent.com/anudeepND/blacklist/master/adservers.txt",
 					"id":		"936aec68-5289-49ce-81ea-21bf534411fe",
-					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking"],
+					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware"],
 					"legacy_id":	"anudeep_bl",
 					"header":	"Anudeep_BL"
 				},
@@ -3147,7 +3147,7 @@
 					"website":	"https://github.com/bigdargon/hostsVN",
 					"url":		"https://raw.githubusercontent.com/bigdargon/hostsVN/master/hosts",
 					"id":		"e630ca42-b8f3-4fda-9b7f-baa6d0be5f5d",
-					"categories":	["cat.dnsbl.ads"],
+					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking"],
 					"legacy_id":	"hostsvn",
 					"header":	"hostsVN"
 				},
@@ -3273,7 +3273,7 @@
 					"website":	"https://github.com/DandelionSprout/adfilt",
 					"url":		"https://raw.githubusercontent.com/DandelionSprout/adfilt/master/Alternate%20versions%20Anti-Malware%20List/AntiMalwareHosts.txt",
 					"id":		"8563bd9c-e166-41f8-ab44-72815f3f29ae",
-					"categories":	["cat.dnsbl.malware"],
+					"categories":	["cat.dnsbl.malware", "cat.dnsbl.phishing"],
 					"legacy_id":	"dandelionsprouts",
 					"header":	"DandelionSprouts"
 				},
@@ -3363,7 +3363,7 @@
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Malware.txt",
 					"id":		"72307deb-ab79-4d28-b67a-545ad91f2dfc",
-					"categories":	["cat.dnsbl.malware"],
+					"categories":	["cat.dnsbl.malware", "cat.dnsbl.phishing"],
 					"legacy_id":	"prigent_malware",
 					"header":	"Firebog_Prigent_Malware",
 					"info":		[{"i18n": "feeds.shared.firebog_copy"}]

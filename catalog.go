@@ -184,7 +184,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				}
 				sources[s.kind+feed.URL] = sorted
 				for _, alt := range feed.Alternate {
-					if alt.Categories != nil {
+					if len(alt.Categories) > 0 {
 						fault("%s/%s/%s: an alternate names no category: it has those of its feed", s.name, g, alt.Header)
 					}
 					if len(alt.Alternate) > 0 {
