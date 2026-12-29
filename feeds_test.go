@@ -262,7 +262,7 @@ func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
 		{"method": "honeypot"}, {"method": "curated"}, {"method": "automatic"}, {"method": "compiled"},
 		{"update_frequency": "PT5M"}, {"update_frequency": "PT12H"}, {"update_frequency": "P1D"}, {"update_frequency": "P2W"},
 		{"update_frequency": "P1M"}, {"update_frequency": "irregular"},
-		{"license": "MIT"}, {"license": "GPL-3.0-or-later OR CC-BY-SA-3.0+"}, {"license": "CC-BY-NC-4.0", "commercial_use": "no"}, {"license": "MIT OR CC-BY-NC-4.0", "commercial_use": "yes"}, {"license": "unknown"},
+		{"license": "MIT"}, {"license": "GPL-3.0-or-later OR CC-BY-SA-3.0+"}, {"license": "CC-BY-NC-4.0", "commercial_use": "no"}, {"license": "CC-BY-NC-4.0 OR MIT", "commercial_use": "yes"}, {"license": "unknown"},
 		{"license": "custom", "license_url": at}, {"license": "MIT", "license_url": at},
 		{"commercial_use": "yes"}, {"commercial_use": "no"}, {"commercial_use": "unknown"},
 		{"languages": []any{"nb", "da", "is"}},
@@ -357,7 +357,7 @@ func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
 	one, two := feed(c, "ipv4", "G4", 1), feed(c, "ipv6", "G6", 0)
 	one["url"], one["included_in"], one["license"], two["license"] = two["url"], []any{id("keyed")}, "MIT", "MIT"
 	one["languages"], two["languages"] = []any{"nb", "da"}, []any{"da", "nb"}
-	one["categories"], two["categories"] = []any{"cat.ip.spam-mail", "cat.ip.attackers"}, []any{"cat.ip.spam-mail", "cat.ip.attackers"}
+	one["categories"], two["categories"] = []any{"cat.ip.spam-mail", "cat.ip.attackers"}, []any{"cat.ip.attackers", "cat.ip.spam-mail"}
 	if got := all(c); len(got) > 0 {
 		t.Errorf("one source with the same facts, in different lists: faults %q", got)
 	}
@@ -369,6 +369,10 @@ func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
 	alternate(c)["url"], feed(c, "ipv4", "G4", 0)["license"] = feed(c, "ipv4", "G4", 1)["url"], "MIT"
 	if got := all(c); len(got) != 1 || got[0] != "http://open.example/a.txt: one source has the same facts everywhere" {
 		t.Errorf("an alternate at the address of a feed with other facts: faults %q", got)
+	}
+	feed(c, "ipv4", "G4", 0)["categories"] = []any{"cat.ip.spam-mail"}
+	if got := all(c); len(got) != 1 || got[0] != "http://open.example/a.txt: one source has the same categories everywhere" {
+		t.Errorf("an alternate at the address of a feed with other categories: faults %q", got)
 	}
 	for key, value := range map[string]any{"method": "curated", "first_published": "2010", "first_published_url": at, "update_frequency": "P1D", "license": "MIT",
 		"license_url": at, "commercial_use": "yes", "languages": []any{"da"}} {

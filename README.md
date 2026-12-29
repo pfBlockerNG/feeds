@@ -29,7 +29,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 ### Facts about a feed
 
-They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none, except for `included_in`. Two feeds with the same address have the same facts, again except for `included_in`.
+They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none, except for `included_in`. Feeds and alternates with the same address have the same categories and facts, again except for `included_in`.
 
 | Key | Value |
 | --- | --- |
