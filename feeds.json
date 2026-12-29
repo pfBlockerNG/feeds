@@ -3024,7 +3024,7 @@
 					"header":	"FM_Spam"
 				},
 				{
-					"feed":		"WaLLy3K's Blacklist (Firebog's own list)",
+					"feed":		"WaLLy3K's Blacklist (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/static/w3kbl.txt",
 					"id":		"94c78035-c320-45c7-a021-21c3d07f3fdd",
@@ -3086,7 +3086,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"AdGuard DNS filter (Firebog's copy)",
+					"feed":		"AdGuard DNS filter (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/AdguardDNS.txt",
 					"id":		"33555baa-1cc3-4ce3-8c5b-fc0c0065e8ce",
@@ -3096,7 +3096,7 @@
 					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
-					"feed":		"LanikSJ's Admiral Anti-Adblock (Firebog's copy)",
+					"feed":		"LanikSJ's Admiral Anti-Adblock (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Admiral.txt",
 					"id":		"627188eb-fcda-4597-abc6-551af7f45a73",
@@ -3115,7 +3115,7 @@
 					"header":	"Anudeep_BL"
 				},
 				{
-					"feed":		"EasyList (Firebog's copy)",
+					"feed":		"EasyList (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Easylist.txt",
 					"id":		"2f85a466-897f-44a3-b6c0-3184698b5c21",
@@ -3169,7 +3169,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"EasyPrivacy (Firebog's copy)",
+					"feed":		"EasyPrivacy (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Easyprivacy.txt",
 					"id":		"70f1bf77-557e-49a4-b4e3-e0231493445e",
@@ -3179,7 +3179,7 @@
 					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
 				},
 				{
-					"feed":		"Fabrice Prigent's Ads (Firebog's copy)",
+					"feed":		"Fabrice Prigent's Ads (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Ads.txt",
 					"id":		"b15fa0cd-8762-43ee-95df-7249c6b45413",
@@ -3288,7 +3288,7 @@
 					"header":	"DigitalSide"
 				},
 				{
-					"feed":		"Fabrice Prigent's Cryptojacking (Firebog's copy)",
+					"feed":		"Fabrice Prigent's Cryptojacking (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Crypto.txt",
 					"id":		"6179db49-e21f-407e-ab2c-b648a945a759",
@@ -3328,7 +3328,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Shalla Malicious (Firebog's copy)",
+					"feed":		"Shalla Malicious (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Shalla-mal.txt",
 					"id":		"f412f4d1-7c56-4c20-bdda-757855a35dd2",
@@ -3359,7 +3359,7 @@
 					"header":	"URLhaus_Mal"
 				},
 				{
-					"feed":		"Fabrice Prigent's Malware (Firebog's copy)",
+					"feed":		"Fabrice Prigent's Malware (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Malware.txt",
 					"id":		"72307deb-ab79-4d28-b67a-545ad91f2dfc",

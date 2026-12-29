@@ -22,7 +22,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. Give a new feed its `categories`: every kind that its provider or the list itself says it blocks, such as `["cat.dnsbl.ads", "cat.dnsbl.tracking"]`. An alternate names none: it has those of its feed. An IPv4 and an IPv6 list of the same source have the same ones.
-3. When a feed is a copy that another site made of a list, such as those of Firebog, say so in its name: `EasyList (Firebog's copy)`.
+3. When a feed is a copy that another site made of a list, such as those of Firebog, say so in its name: `EasyList (Firebog)`.
 4. For a new category, credential set or field, a description or a note, name its key in `feeds.json` or `categories.json` and add its English text to `i18n/en.json`.
 5. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 6. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
