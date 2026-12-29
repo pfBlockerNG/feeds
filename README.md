@@ -29,19 +29,19 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 ### Facts about a feed
 
-They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none.
+They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none, except for `included_in`. Two feeds with the same address have the same facts, again except for `included_in`.
 
 | Key | Value |
 | --- | --- |
-| `method` | How the list is made: `honeypot`, `curated` (by hand), `automatic`, or `compiled` (from other lists). |
+| `method` | How the list is made: `honeypot`, `curated` (by hand), `automatic` (from reports or measurements, without a review of each entry), or `compiled` (from other lists). |
 | `first_published` | When the list first appeared, as exactly as it is known: `2010-05-14`, `2010-05`, `2010`, `ca. 2010`, or `< 2010` for a list that is older than that. `<` also takes a month or a day. |
 | `first_published_url` | The page that shows it. Always needed with `first_published`. |
-| `update_frequency` | How often the provider says that the list is updated, as a duration of ISO 8601 with one unit, such as `PT5M` (5 minutes), `PT1H`, `P1D`, `P1W` or `P1M` (a month), or `irregular`. |
-| `license` | The [SPDX ID](https://spdx.org/licenses/), such as `MIT`, or several with ` OR ` between them; `custom` for terms of the provider's own; or `unknown` if you looked and found none. The check knows the IDs in `licenses` in `catalog.go`. |
+| `update_frequency` | How often the provider says that the list is updated, as a duration of ISO 8601 with one number and one unit: minutes (`PT5M`), hours (`PT1H`), days (`P1D`), weeks (`P1W`) or months (`P1M`). Or `irregular`. |
+| `license` | The [SPDX ID](https://spdx.org/licenses/), such as `MIT`, or several with ` OR ` between them, such as `GPL-3.0-or-later OR CC-BY-SA-3.0+`; `custom` for terms of the provider's own; or `unknown` if you looked and found none. The check knows the IDs in `licenses` in `catalog.go`. |
 | `license_url` | The page with the license or the terms. Always needed with `custom`. |
 | `commercial_use` | `yes`, `no`, or `unknown` if the terms do not say. |
-| `languages` | For a list made for some languages only: their codes of ISO 639, such as `["nb", "da"]`. |
-| `included_in` | The IDs of the feeds or alternates of the same section that contain this list. |
+| `languages` | For a list made for some languages only: their codes of ISO 639, such as `["nb", "da"]`. The check knows those in `languages` in `catalog.go`. |
+| `included_in` | The IDs of the feeds or alternates of the same section that contain this very list. An alternate has its own, as it is another cut of the list. |
 
 ### What must stay
 
