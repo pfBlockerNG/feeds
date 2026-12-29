@@ -5,9 +5,11 @@ import (
 	"html"
 	"maps"
 	"net/url"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -86,6 +88,21 @@ type Feed struct {
 	Basic      []string          `json:"basic"`
 	Headers    map[string]string `json:"headers"`
 	Alternate  []Feed            `json:"alternate"`
+	Facts
+}
+
+// Facts are what a user should know of a feed before they choose it, written by hand. One that is not there is not known. An alternate has
+// those of its feed and names none.
+type Facts struct {
+	Method            string   `json:"method"` // how the list is made
+	FirstPublished    string   `json:"first_published"`
+	FirstPublishedURL string   `json:"first_published_url"` // says so
+	UpdateFrequency   string   `json:"update_frequency"`    // as the provider states it
+	License           string   `json:"license"`
+	LicenseURL        string   `json:"license_url"`
+	CommercialUse     string   `json:"commercial_use"`
+	Languages         []string `json:"languages"`   // of a list for some languages only
+	IncludedIn        []string `json:"included_in"` // the IDs of the feeds that contain this one
 }
 
 var (
@@ -96,11 +113,20 @@ var (
 	legacyID    = regexp.MustCompile(`^[a-z0-9_]{1,64}$`)
 	placeholder = regexp.MustCompile(`\{(\w+)\}`)
 	fixedHost   = regexp.MustCompile(`^https://[^/{}@]+/`)
+	frequency   = regexp.MustCompile(`^(irregular|P([1-9]\d*[DWM]|T[1-9]\d*[HM]))$`) // a duration of ISO 8601
+	language    = regexp.MustCompile(`^[a-z]{2,3}$`)                                 // a code of ISO 639
 	scriptName  = regexp.MustCompile(`^\w+\.star$`)
 	shippedName = regexp.MustCompile(`^(ip|dnsbl)_(pre|post)_pfB_`)
 	localeName  = regexp.MustCompile(`^[a-z]{2,3}(_[A-Za-z0-9]+)*$`)
 	adminName   = regexp.MustCompile(`^(ip|dnsbl|hook)_`)
 )
+
+var methods = []string{"honeypot", "curated", "automatic", "compiled"}
+
+// licenses are the SPDX IDs that a feed may name, so that a wrong one is noticed. Add one when a list has it.
+var licenses = []string{"AGPL-3.0-only", "AGPL-3.0-or-later", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-3.0", "CC-BY-4.0",
+	"CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "CC0-1.0", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only",
+	"GPL-3.0-or-later", "ISC", "MIT", "Unlicense", "WTFPL"}
 
 // sections are the catalog's three kinds of groups, with the kind of the categories and of the scripts that their feeds may use.
 func (c *Catalog) sections() []section {
@@ -199,6 +225,10 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 	}
 	faults = append(faults, textFaults(keys, texts)...)
 
+	for _, s := range c.sections() {
+		faults = append(faults, s.factFaults()...)
+	}
+
 	headers, ids, legacy := map[string]bool{}, map[string]string{}, map[string]string{}
 	files := map[string]string{} // pfBlockerNG names a feed's file by its header, one for each kind of group and letter case
 	c.each(func(where, prefix string, feed Feed, offered bool) {
@@ -250,6 +280,96 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 	})
 	slices.Sort(faults) // the maps above have no order
 	return faults
+}
+
+// factFaults checks the facts of the section's feeds.
+func (s section) factFaults() (faults []string) {
+	offered := map[string]bool{}
+	for _, group := range s.groups {
+		for _, feed := range group.Feeds {
+			if feed.Status == "discontinued" {
+				continue
+			}
+			offered[feed.ID] = true
+			for _, alt := range feed.Alternate {
+				offered[alt.ID] = true
+			}
+		}
+	}
+	for g, group := range s.groups {
+		for _, feed := range group.Feeds {
+			fault := func(format string, args ...any) {
+				faults = append(faults, fmt.Sprintf("%s/%s/%s: ", s.name, g, feed.Header)+fmt.Sprintf(format, args...))
+			}
+			for _, alt := range feed.Alternate {
+				if !reflect.DeepEqual(alt.Facts, Facts{}) {
+					faults = append(faults, fmt.Sprintf("%s/%s/%s: an alternate names no facts: it has those of its feed", s.name, g, alt.Header))
+				}
+			}
+			for _, link := range []string{feed.FirstPublishedURL, feed.LicenseURL} {
+				if link != "" && !isLink(link) {
+					fault("%q is not a link", link)
+				}
+			}
+			if feed.Method != "" && !slices.Contains(methods, feed.Method) {
+				fault("%q is not a method", feed.Method)
+			}
+			if feed.FirstPublished+feed.FirstPublishedURL != "" && !isDate(feed.FirstPublished) {
+				fault("%q is not a date", feed.FirstPublished)
+			} else if feed.FirstPublished != "" && feed.FirstPublishedURL == "" {
+				fault("first_published needs a first_published_url")
+			}
+			if feed.UpdateFrequency != "" && !frequency.MatchString(feed.UpdateFrequency) {
+				fault("%q is not an update frequency", feed.UpdateFrequency)
+			}
+			if feed.License+feed.LicenseURL != "" && !isLicense(feed.License) {
+				fault("%q is not a license", feed.License)
+			} else if feed.License == "custom" && feed.LicenseURL == "" {
+				fault("a custom license needs a license_url")
+			}
+			if feed.CommercialUse != "" && !slices.Contains([]string{"yes", "no", "unknown"}, feed.CommercialUse) {
+				fault("%q is not yes, no or unknown", feed.CommercialUse)
+			}
+			for i, code := range feed.Languages {
+				if !language.MatchString(code) {
+					fault("%q is not a language", code)
+				} else if slices.Contains(feed.Languages[:i], code) {
+					fault("names %q twice", code)
+				}
+			}
+			for i, id := range feed.IncludedIn {
+				if id == feed.ID {
+					fault("included in itself")
+				} else if !offered[id] {
+					fault("included in %q, which this section does not offer", id)
+				} else if slices.Contains(feed.IncludedIn[:i], id) {
+					fault("names %q twice", id)
+				}
+			}
+		}
+	}
+	return faults
+}
+
+// isDate accepts a date as exactly as it is known: a day, a month or a year, "< " and one of them, or "ca. " and a year.
+func isDate(text string) bool {
+	layouts := []string{"2006-01-02", "2006-01", "2006"}
+	if year, ok := strings.CutPrefix(text, "ca. "); ok {
+		text, layouts = year, layouts[2:]
+	} else {
+		text = strings.TrimPrefix(text, "< ")
+	}
+	return slices.ContainsFunc(layouts, func(layout string) bool {
+		_, err := time.Parse(layout, text)
+		return err == nil
+	})
+}
+
+// isLicense accepts "custom", "unknown", and one or more SPDX IDs to choose from. A "+" adds the later versions of a license.
+func isLicense(text string) bool {
+	return text == "custom" || text == "unknown" || !slices.ContainsFunc(strings.Split(text, " OR "), func(id string) bool {
+		return !slices.Contains(licenses, strings.TrimSuffix(id, "+"))
+	})
 }
 
 // keys are those of the texts that the catalog names.

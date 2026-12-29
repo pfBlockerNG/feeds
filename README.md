@@ -27,6 +27,22 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 5. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 6. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
+### Facts about a feed
+
+They tell a user what to expect of a feed before they choose it. Leave out a fact that you do not know, and never guess one. An alternate has the facts of its feed and names none.
+
+| Key | Value |
+| --- | --- |
+| `method` | How the list is made: `honeypot`, `curated` (by hand), `automatic`, or `compiled` (from other lists). |
+| `first_published` | When the list first appeared, as exactly as it is known: `2010-05-14`, `2010-05`, `2010`, `ca. 2010`, or `< 2010` for a list that is older than that. `<` also takes a month or a day. |
+| `first_published_url` | The page that shows it. Always needed with `first_published`. |
+| `update_frequency` | How often the provider says that the list is updated, as a duration of ISO 8601 with one unit, such as `PT5M` (5 minutes), `PT1H`, `P1D`, `P1W` or `P1M` (a month), or `irregular`. |
+| `license` | The [SPDX ID](https://spdx.org/licenses/), such as `MIT`, or several with ` OR ` between them; `custom` for terms of the provider's own; or `unknown` if you looked and found none. The check knows the IDs in `licenses` in `catalog.go`. |
+| `license_url` | The page with the license or the terms. Always needed with `custom`. |
+| `commercial_use` | `yes`, `no`, or `unknown` if the terms do not say. |
+| `languages` | For a list made for some languages only: their codes of ISO 639, such as `["nb", "da"]`. |
+| `included_in` | The IDs of the feeds or alternates of the same section that contain this list. |
+
 ### What must stay
 
 A list of a firewall can name a feed or a script of this repository, so the check refuses a change that removes one that is already on `main`. Existing lists follow an ID to its new address, so look at each changed address.

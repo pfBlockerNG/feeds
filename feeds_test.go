@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -240,6 +241,83 @@ func TestFaultsAreReported(t *testing.T) {
 		change(texts)
 		if faults := Faults(parsed(t, tree(t)), testCategories(), testScripts, texts); len(faults) != 1 || !strings.Contains(faults[0], want) {
 			t.Errorf("want one fault with %q, got %q", want, faults)
+		}
+	}
+}
+
+// The facts of a feed are optional: one that is not there is not known.
+func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
+	const at = "https://open.example/about"
+	faults := func(facts map[string]any) []string {
+		c := tree(t)
+		maps.Copy(feed(c, "ipv4", "G4", 1), facts)
+		return Faults(parsed(t, c), testCategories(), testScripts, testTexts())
+	}
+	published := func(date string) map[string]any {
+		return map[string]any{"first_published": date, "first_published_url": at}
+	}
+	for _, facts := range []map[string]any{
+		published("2010-05-14"), published("2010-05"), published("2010"), published("ca. 2010"),
+		published("< 2010"), published("< 2010-05"), published("< 2010-05-14"),
+		{"method": "honeypot"}, {"method": "curated"}, {"method": "automatic"}, {"method": "compiled"},
+		{"update_frequency": "PT5M"}, {"update_frequency": "PT12H"}, {"update_frequency": "P1D"}, {"update_frequency": "P2W"},
+		{"update_frequency": "P1M"}, {"update_frequency": "irregular"},
+		{"license": "MIT"}, {"license": "GPL-3.0-or-later OR CC-BY-SA-3.0+"}, {"license": "unknown"},
+		{"license": "custom", "license_url": at}, {"license": "MIT", "license_url": at},
+		{"commercial_use": "yes"}, {"commercial_use": "no"}, {"commercial_use": "unknown"},
+		{"languages": []any{"nb", "da", "fil"}},
+		{"included_in": []any{id("keyed"), id("alt")}},
+	} {
+		if got := faults(facts); len(got) > 0 {
+			t.Errorf("%v: faults %q", facts, got)
+		}
+	}
+	for _, c := range []struct {
+		want  string
+		facts map[string]any
+	}{
+		{`"2010-13" is not a date`, published("2010-13")},
+		{`"2010-02-30" is not a date`, published("2010-02-30")},
+		{`"ca. 2010-05" is not a date`, published("ca. 2010-05")},
+		{`"<2010" is not a date`, published("<2010")},
+		{`"2010 " is not a date`, published("2010 ")},
+		{"first_published needs a first_published_url", map[string]any{"first_published": "2010"}},
+		{`"" is not a date`, map[string]any{"first_published_url": at}},
+		{`"javascript:x" is not a link`, map[string]any{"first_published": "2010", "first_published_url": "javascript:x"}},
+		{`"magic" is not a method`, map[string]any{"method": "magic"}},
+		{`"1 day" is not an update frequency`, map[string]any{"update_frequency": "1 day"}},
+		{`"P0D" is not an update frequency`, map[string]any{"update_frequency": "P0D"}},
+		{`"P1H" is not an update frequency`, map[string]any{"update_frequency": "P1H"}},
+		{`"GPL-3.0" is not a license`, map[string]any{"license": "GPL-3.0"}},
+		{`"MIT OR Mine" is not a license`, map[string]any{"license": "MIT OR Mine"}},
+		{`"custom OR MIT" is not a license`, map[string]any{"license": "custom OR MIT", "license_url": at}},
+		{"a custom license needs a license_url", map[string]any{"license": "custom"}},
+		{`"" is not a license`, map[string]any{"license_url": at}},
+		{`"mailto:a@b.example?<" is not a link`, map[string]any{"license": "custom", "license_url": "mailto:a@b.example?<"}},
+		{`"maybe" is not yes, no or unknown`, map[string]any{"commercial_use": "maybe"}},
+		{`"Danish" is not a language`, map[string]any{"languages": []any{"nb", "Danish", "da"}}},
+		{`names "da" twice`, map[string]any{"languages": []any{"da", "nb", "da"}}},
+		{`included in "` + id("gone") + `", which this section does not offer`, map[string]any{"included_in": []any{id("keyed"), id("gone")}}},
+		{`included in "` + id("page") + `", which this section does not offer`, map[string]any{"included_in": []any{id("page")}}},
+		{"included in itself", map[string]any{"included_in": []any{id("open")}}},
+		{`names "` + id("alt") + `" twice`, map[string]any{"included_in": []any{id("alt"), id("alt")}}},
+	} {
+		if got := faults(c.facts); len(got) != 1 || !strings.Contains(got[0], "ipv4/G4/Open: ") || !strings.Contains(got[0], c.want) {
+			t.Errorf("%v: want one fault with %q, got %q", c.facts, c.want, got)
+		}
+	}
+	c := tree(t) // a list that is no longer offered contains nothing that a user can choose
+	feed(c, "ipv4", "G4", 0)["status"] = "discontinued"
+	feed(c, "ipv4", "G4", 1)["included_in"] = []any{id("alt")}
+	if got := Faults(parsed(t, c), testCategories(), testScripts, testTexts()); len(got) != 1 || !strings.Contains(got[0], "which this section does not offer") {
+		t.Errorf("included in a discontinued feed: faults %q", got)
+	}
+	for key, value := range map[string]any{"method": "curated", "first_published": "2010", "first_published_url": at, "update_frequency": "P1D", "license": "MIT",
+		"license_url": at, "commercial_use": "yes", "languages": []any{"da"}, "included_in": []any{id("open")}} {
+		c := tree(t)
+		feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)[key] = value
+		if got := Faults(parsed(t, c), testCategories(), testScripts, testTexts()); !slices.Contains(got, "ipv4/G4/Alt: an alternate names no facts: it has those of its feed") {
+			t.Errorf("%s of an alternate: faults %q", key, got)
 		}
 	}
 }
