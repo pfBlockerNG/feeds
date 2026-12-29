@@ -186,7 +186,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			keys[category.Label.Key], keys[category.Description.Key] = true, true
 		}
 	}
-	sources := map[string]Feed{}   // the first feed of each kind and address, with its categories sorted
+	sources := map[string]Feed{}   // the categories and facts of each kind and address, sorted
 	choices := map[string]string{} // the section of each feed and alternate that a user can choose
 	for _, s := range c.sections() {
 		if len(s.groups) == 0 {
@@ -214,13 +214,16 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 						fault("%s/%s/%s: names %q twice", s.name, g, feed.Header, category)
 					}
 				}
-				feed.Categories = sorted
-				if first, ok := sources[s.kind+feed.URL]; !ok {
-					sources[s.kind+feed.URL] = feed
-				} else if !slices.Equal(first.Categories, sorted) {
-					fault("%s: one source has the same categories everywhere", feed.URL)
-				} else if !reflect.DeepEqual(first.Facts, feed.Facts) {
-					fault("%s: one source has the same facts everywhere", feed.URL)
+				facts := feed.Facts
+				facts.Languages = slices.Sorted(slices.Values(facts.Languages))
+				for _, one := range append([]Feed{feed}, feed.Alternate...) {
+					if first, ok := sources[s.kind+one.URL]; !ok {
+						sources[s.kind+one.URL] = Feed{Categories: sorted, Facts: facts}
+					} else if !slices.Equal(first.Categories, sorted) {
+						fault("%s: one source has the same categories everywhere", one.URL)
+					} else if !reflect.DeepEqual(first.Facts, facts) {
+						fault("%s: one source has the same facts everywhere", one.URL)
+					}
 				}
 				for _, alt := range feed.Alternate {
 					if len(alt.Categories) > 0 {
@@ -299,7 +302,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 func factFaults(where string, feed Feed, choices map[string]string) (faults []string) {
 	fault := func(format string, args ...any) { faults = append(faults, where+": "+fmt.Sprintf(format, args...)) }
 	for _, link := range []string{feed.FirstPublishedURL, feed.LicenseURL} {
-		if link != "" && (!isLink(link) || strings.HasPrefix(link, "mailto:")) {
+		if link != "" && !(isLink(link) && strings.HasPrefix(link, "http")) {
 			fault("%q is not a web address", link)
 		}
 	}
@@ -324,7 +327,7 @@ func factFaults(where string, feed Feed, choices map[string]string) (faults []st
 		fault("%q is not a license", feed.License)
 	case feed.License == "custom" && feed.LicenseURL == "":
 		fault("a custom license needs a license_url")
-	case strings.Contains(feed.License, "-NC-") && !strings.Contains(feed.License, " OR ") && feed.CommercialUse == "yes":
+	case feed.CommercialUse == "yes" && !slices.ContainsFunc(strings.Split(feed.License, " OR "), func(id string) bool { return !strings.Contains(id, "-NC-") }):
 		fault("%s allows no commercial use", feed.License)
 	}
 	if feed.CommercialUse != "" && !slices.Contains([]string{"yes", "no", "unknown"}, feed.CommercialUse) {
