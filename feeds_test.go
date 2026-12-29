@@ -457,7 +457,7 @@ func TestAChangeThatLosesAFeedACategoryOrAScriptIsRefused(t *testing.T) {
 		if out, err := exec.Command("sh", "-c", `cp go.mod *.go page.html list-changes.sh "$0"`, dir).CombinedOutput(); err != nil {
 			t.Fatalf("%v: %s", err, out)
 		}
-		if out, err := run("sh", "-c", "git init -q && mkdir scripts && echo a >scripts/ip_pre_pfB_Page.star && echo b >scripts/dnsbl_post_pfB_D.star && echo c >scripts/common_pfB_x.star"); err != nil {
+		if out, err := run("sh", "-c", "git init -q && git -c user.name=t -c user.email=t@t.example commit -q --allow-empty -m first && mkdir scripts && echo a >scripts/ip_pre_pfB_Page.star && echo b >scripts/dnsbl_post_pfB_D.star && echo c >scripts/common_pfB_x.star"); err != nil {
 			t.Fatalf("%v: %s", err, out)
 		}
 		write(dir, testCategories())
@@ -473,6 +473,9 @@ func TestAChangeThatLosesAFeedACategoryOrAScriptIsRefused(t *testing.T) {
 			t.Errorf("the loss of %q: %v, %s", name, err, out)
 		}
 		if name == "" {
+			if out, err := run("./list-changes.sh", "HEAD~2"); err != nil { // before the files were there
+				t.Errorf("without former files: %v, %s", err, out)
+			}
 			line := withIDs(`URL: lists of the feed "open" (ipv4/G4/Open) move from "http://open.example/a.txt" to "https://new.example/a`)
 			summary, err := os.ReadFile(dir + "/summary")
 			if err != nil || !strings.Contains(string(summary), line+`%0Ab"`) {

@@ -8,9 +8,12 @@ if [ -n "$gone" ]; then
 	echo "A list can use these scripts, so they must stay:" "$gone" >&2
 	exit 1
 fi
-for id in $(git show "$since:categories.json" 2>/dev/null | grep -o '"cat\.[^"]*"'); do # none before the change that adds the file
-	grep -qF "$id" categories.json || gone="$gone $id"
-done
+if [ -n "$(git ls-tree "$since" categories.json)" ]; then # not there before the change that adds it
+	categories=$(git show "$since:categories.json")
+	for id in $(printf '%s\n' "$categories" | grep -o '"cat\.[^"]*"'); do
+		grep -qF "$id" categories.json || gone="$gone $id"
+	done
+fi
 if [ -n "$gone" ]; then
 	echo "A category keeps its ID, so these must stay:$gone" >&2
 	exit 1

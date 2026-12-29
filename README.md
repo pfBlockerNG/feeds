@@ -33,7 +33,7 @@ A list of a firewall can name a feed or a script of this repository, so the chec
 - **Feed IDs:** every feed and alternate has an `id` that no other one has: a random UUID of version 4, such as `uuidgen -r` prints. It never changes, also when the feed gets another name, header, address or group of the same section (`ipv4`, `ipv6` or `dnsbl`). Never give it to another feed: the check cannot tell that from a feed that moves. A dead feed stays in the catalog with `"status": "discontinued"`. pfBlockerNG reads no status of an alternate, so a dead one stays with a warning note.
 - **Legacy IDs:** `legacy_id` is, for nearly every feed, the header in lower case that it had before the UUIDs. The lists of pfBlockerNG 3.x and of the 4.0 betas up to b10 hold no ID, so an upgrade looks a feed up by it. It never changes, also when the feed is renamed. A new feed has none, which the check cannot tell.
 - **Headers:** a feed's `header` names its file on the firewall, so no other feed or alternate of the same section (`ipv4`, `ipv6` or `dnsbl`) has it.
-- **Category IDs:** the `id` of a category never changes and is never given to another one. Its name and the feeds that have it can change.
+- **Category IDs:** the `id` of a category never changes and is never given to another one. A category is never removed, also when no feed has it. Its name and the feeds that have it can change.
 - **Scripts:** a script that a feed or an administrator can choose is never removed or renamed.
 
 ### Texts
