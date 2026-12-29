@@ -374,6 +374,13 @@ func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
 	if got := all(c); len(got) != 1 || got[0] != "http://open.example/a.txt: one source has the same categories everywhere" {
 		t.Errorf("an alternate at the address of a feed with other categories: faults %q", got)
 	}
+	c = tree(t) // the same, with the alternate after the feed
+	page := feed(c, "ipv6", "G6", 0)
+	page["categories"] = []any{"cat.ip.spam-mail"}
+	page["alternate"] = []any{map[string]any{"id": id("late"), "header": "Late", "url": feed(c, "ipv4", "G4", 1)["url"]}}
+	if got := all(c); len(got) != 1 || got[0] != "http://open.example/a.txt: one source has the same categories everywhere" {
+		t.Errorf("a later alternate at the address of a feed with other categories: faults %q", got)
+	}
 	for key, value := range map[string]any{"method": "curated", "first_published": "2010", "first_published_url": at, "update_frequency": "P1D", "license": "MIT",
 		"license_url": at, "commercial_use": "yes", "languages": []any{"da"}} {
 		c := tree(t)
