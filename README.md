@@ -92,7 +92,7 @@ To add a translation by hand:
 
 To replace an automatic translation, change the text on its line. No tool writes these files, so nothing overwrites yours. When an English text changes, change its translations too.
 
-The check of a pull request fails if a text has no translation, and `go run . untranslated` lists the same. Each line names the file, the key and the English text. An administrator can merge without the translation and leave it to somebody else. The summary of the next release then lists the text as a warning, and the release goes on.
+The check of a pull request fails if the pull request adds a text without its translations. Each line of the error names the file, the key and the English text. An administrator can merge without the translation and leave it to somebody else. Later pull requests and releases then list the text as a warning and go on. `go run . untranslated` lists every text that lacks a translation.
 
 The description of a group needs only English, except for the two that the setup wizard stores. pfBlockerNG's [glossary](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/interface-glossary.md) explains the terms. Names of feeds and providers are not translated.
 

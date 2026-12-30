@@ -3,7 +3,8 @@
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
 //	feeds page VERSION               write the web page that shows this checkout to stdout
-//	feeds untranslated               list the shown texts of this checkout that a language lacks, with the English text of each
+//	feeds untranslated [BASE]        list the shown texts of this checkout that a language lacks, with the English text of each; with
+//	                                 the directory of an earlier checkout, one that is not missing there is an error
 //	feeds changes BEFORE AFTER       list the changed addresses between two feeds.json files, for a reviewer; a lost feed ID or legacy ID is an error
 package main
 
@@ -13,7 +14,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -41,7 +45,7 @@ func run(args []string, stdout io.Writer) error {
 		}
 		bundle.Version = args[1]
 		return json.NewEncoder(stdout).Encode(bundle)
-	case len(args) == 1 && args[0] == "untranslated":
+	case (len(args) == 1 || len(args) == 2) && args[0] == "untranslated":
 		bundle, err := Load(".")
 		if err != nil {
 			return err
@@ -50,8 +54,24 @@ func run(args []string, stdout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		for _, text := range Untranslated(catalog, bundle.Texts) {
-			fmt.Fprintln(stdout, text)
+		missing := Untranslated(catalog, bundle.Texts)
+		before := missing
+		if len(args) == 2 {
+			if before, err = untranslatedBefore(args[1]); err != nil {
+				return err
+			}
+		}
+		var added []string
+		for _, gap := range slices.Sorted(maps.Keys(missing)) {
+			line := gap + ", in English: " + missing[gap]
+			if _, ok := before[gap]; !ok {
+				added = append(added, line)
+				continue
+			}
+			fmt.Fprintln(stdout, line)
+		}
+		if len(added) > 0 {
+			return fmt.Errorf("add these translations, as the README says under Translations:\n%s", strings.Join(added, "\n"))
 		}
 		return nil
 	case len(args) == 2 && args[0] == "page":
@@ -82,7 +102,25 @@ func run(args []string, stdout io.Writer) error {
 		}
 		return nil
 	}
-	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | untranslated | changes BEFORE AFTER")
+	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | untranslated [BASE] | changes BEFORE AFTER")
+}
+
+// untranslatedBefore reads an earlier checkout, which can break a rule that is newer than it.
+func untranslatedBefore(dir string) (map[string]string, error) {
+	catalog, err := readCatalog(filepath.Join(dir, "feeds.json"))
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	texts, err := readTexts(root)
+	if err != nil {
+		return nil, err
+	}
+	return Untranslated(catalog, texts), nil
 }
 
 func readCatalog(path string) (*Catalog, error) {

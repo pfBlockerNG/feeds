@@ -467,8 +467,10 @@ func textFaults(keys map[string]bool, texts map[string]map[string]string) (fault
 	return faults
 }
 
-// Untranslated lists the texts that a page shows and that French or Portuguese lacks. pfBlockerNG shows the English text then.
-func Untranslated(c *Catalog, texts map[string]map[string]string) (missing []string) {
+// Untranslated is the English text of each one that a page shows and that French or Portuguese lacks, by the file and the key that it
+// needs. pfBlockerNG shows the English text then.
+func Untranslated(c *Catalog, texts map[string]map[string]string) map[string]string {
+	missing := map[string]string{}
 	shown := c.keys(true)
 	shown[experimentalNote] = true
 	for key := range texts["en"] {
@@ -477,9 +479,9 @@ func Untranslated(c *Catalog, texts map[string]map[string]string) (missing []str
 		}
 	}
 	for _, locale := range []string{"fr", "pt_BR"} {
-		for _, key := range slices.Sorted(maps.Keys(shown)) {
+		for key := range shown {
 			if texts[locale][key] == "" {
-				missing = append(missing, fmt.Sprintf("i18n/%s.json needs %q, in English: %s", locale, key, texts["en"][key]))
+				missing[fmt.Sprintf("i18n/%s.json needs %q", locale, key)] = texts["en"][key]
 			}
 		}
 	}

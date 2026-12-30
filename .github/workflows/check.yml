@@ -27,12 +27,11 @@ jobs:
         run: |
           base=$(git merge-base "$BASE" HEAD)
           ./list-changes.sh "$base"
-      # Last, so that every other step has run if an administrator merges with a gap. The release only warns of it.
-      - name: Every text has its translations
+      # Only the gaps that the pull request adds stop it. Those of its base, the first parent of the commit that GitHub tests, are a
+      # warning: an administrator merged them for somebody else to fill.
+      - name: Every new text has its translations
         run: |
-          missing=$(go run . untranslated)
-          [ -z "$missing" ] || {
-            echo "::error::Texts without a translation. Add each one to the file that its line names, as the README says under Translations."
-            printf '%s\n' "$missing"
-            exit 1
-          }
+          set -o pipefail
+          base=$(mktemp -d)
+          git archive HEAD^1 feeds.json i18n | tar -x -C "$base"
+          go run . untranslated "$base" | sed 's/%/%25/g; s/^/::warning::Missing before this pull request: /'

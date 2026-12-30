@@ -810,10 +810,73 @@ func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
 	}
 }
 
+// A gap that an administrator merged must not stop the pull requests after it, such as one that fills only one language.
+func TestAPullRequestAnswersOnlyForTheGapsThatItAdds(t *testing.T) {
+	checkout := func(without map[string][]string) string {
+		dir := t.TempDir()
+		if out, err := exec.Command("cp", "-r", "feeds.json", "categories.json", "scripts", "i18n", dir).CombinedOutput(); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		for file, keys := range without {
+			path := filepath.Join(dir, "i18n", file)
+			raw, err := os.ReadFile(path)
+			var texts map[string]string
+			if err != nil || json.Unmarshal(raw, &texts) != nil {
+				t.Fatalf("cannot read %s (%v)", file, err)
+			}
+			for _, key := range keys {
+				if texts[key] == "" {
+					t.Fatalf("%s has no %s", file, key)
+				}
+				delete(texts, key)
+			}
+			if raw, err = json.Marshal(texts); err != nil || os.WriteFile(path, raw, 0o600) != nil {
+				t.Fatalf("cannot write %s", file)
+			}
+		}
+		return dir
+	}
+	const old, added = "feeds.shared.very_large", "categories.dnsbl.ads.label"
+	whole, gap := checkout(nil), checkout(map[string][]string{"fr.json": {old}, "pt_BR.json": {old}})
+	for name, test := range map[string]struct {
+		base, head    string
+		warned, wrong []string
+	}{
+		"no gap":                       {whole, whole, nil, nil},
+		"a gap of the base":            {gap, gap, []string{`fr.json needs "` + old, `pt_BR.json needs "` + old}, nil},
+		"one language of it is filled": {gap, checkout(map[string][]string{"fr.json": {old}}), []string{`fr.json needs "` + old}, nil},
+		"a new gap":                    {whole, checkout(map[string][]string{"fr.json": {added}}), nil, []string{`fr.json needs "` + added}},
+		"a new gap beside the base's": {gap, checkout(map[string][]string{"fr.json": {old, added}, "pt_BR.json": {old}}),
+			[]string{`fr.json needs "` + old, `pt_BR.json needs "` + old}, []string{`fr.json needs "` + added}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Chdir(test.head)
+			var out bytes.Buffer
+			failed := ""
+			if err := run([]string{"untranslated", test.base}, &out); err != nil {
+				failed = err.Error()
+			}
+			for what, c := range map[string]struct {
+				text string
+				want []string
+			}{"warning": {out.String(), test.warned}, "error": {failed, test.wrong}} {
+				if strings.Count(c.text, " needs ") != len(c.want) || (len(c.want) == 0 && c.text != "") {
+					t.Errorf("%s: %q, want only %q", what, c.text, c.want)
+				}
+				for _, line := range c.want {
+					if !strings.Contains(c.text, "i18n/"+line+`", in English: `) {
+						t.Errorf("%s: %q lacks %q", what, c.text, line)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestATextThatOnlyAGroupUsesNeedsNoTranslation(t *testing.T) {
 	c := tree(t)
 	c["ipv6"].(map[string]any)["G6"].(map[string]any)["description"] = map[string]any{"i18n": "about"} // also a note of a feed
-	missing := strings.Join(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}), "\n")
+	missing := strings.Join(slices.Collect(maps.Keys(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}))), "\n")
 	if strings.Contains(missing, `"g4"`) || !strings.Contains(missing, `fr.json needs "about"`) || !strings.Contains(missing, `pt_BR.json needs "large"`) {
 		t.Errorf("missing: %s", missing)
 	}
