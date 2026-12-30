@@ -53,6 +53,18 @@ func Load(dir string) (*Bundle, error) {
 	if err != nil {
 		return nil, err
 	}
+	texts, err := readTexts(root)
+	if err != nil {
+		return nil, err
+	}
+	if faults := Faults(catalog, &categories, scripts, texts); len(faults) > 0 {
+		return nil, errors.New(strings.Join(faults, "\n"))
+	}
+	return &Bundle{Format: Format, Catalog: raw, Categories: list, Scripts: scripts, Texts: texts}, nil
+}
+
+// readTexts reads the texts of each language.
+func readTexts(root *os.Root) (map[string]map[string]string, error) {
 	files, err := readAll(root, "i18n")
 	if err != nil {
 		return nil, err
@@ -69,10 +81,7 @@ func Load(dir string) (*Bundle, error) {
 		}
 		texts[locale] = entries
 	}
-	if faults := Faults(catalog, &categories, scripts, texts); len(faults) > 0 {
-		return nil, errors.New(strings.Join(faults, "\n"))
-	}
-	return &Bundle{Format: Format, Catalog: raw, Categories: list, Scripts: scripts, Texts: texts}, nil
+	return texts, nil
 }
 
 // readAll reads the files of a directory, by name.

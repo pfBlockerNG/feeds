@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"os/exec"
@@ -766,6 +767,120 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 	}
 	if len(english) == 0 || !reflect.DeepEqual(got.Texts["en"], english) {
 		t.Errorf("the bundle's English texts are %q, not the repository's", got.Texts["en"])
+	}
+}
+
+// checkoutWithout writes a checkout of texts of its own, so that a gap of the real catalog fails no test. fr.json and pt_BR.json lack
+// the keys that without names.
+func checkoutWithout(t *testing.T, without map[string][]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	files := map[string]any{"feeds.json": tree(t), "categories.json": testCategories(), "scripts/ip_pre_pfB_Page.star": "", "i18n/en.json": testTexts()["en"]}
+	for _, name := range []string{"i18n/fr.json", "i18n/pt_BR.json"} {
+		texts := testTexts()["en"]
+		for _, key := range without[name] {
+			delete(texts, key)
+		}
+		files[name] = texts
+	}
+	for name, content := range files {
+		raw, err := json.Marshal(content)
+		if err != nil || os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o700) != nil || os.WriteFile(filepath.Join(dir, name), raw, 0o600) != nil {
+			t.Fatalf("cannot write %s (%v)", name, err)
+		}
+	}
+	return dir
+}
+
+// A pull request with a gap fails, but an administrator can merge it all the same: the bundle and the release go on, and the pages
+// show the English text.
+func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
+	t.Chdir(checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}}))
+	command := func(args ...string) string {
+		var out bytes.Buffer
+		if err := run(args, &out); err != nil {
+			t.Fatalf("%q: %v", args, err)
+		}
+		return out.String()
+	}
+	if got, want := command("untranslated"), "i18n/fr.json needs \"alt\", in English: Alternate\n"; got != want {
+		t.Errorf("untranslated = %q, want %q", got, want)
+	}
+	var bundle Bundle
+	if err := json.Unmarshal([]byte(command("build", "v2026-12-30.1.aaaaaaa")), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if text, ok := bundle.Texts["fr"]["alt"]; ok || bundle.Texts["en"]["alt"] != "Alternate" { // pfBlockerNG takes the English one then
+		t.Errorf("the bundle has the French text %q and the English one %q", text, bundle.Texts["en"]["alt"])
+	}
+	if !strings.Contains(command("page", "v2026-12-30.1.aaaaaaa"), "Alternate") {
+		t.Error("the web page lacks the text")
+	}
+}
+
+// A gap that an administrator merged must not stop the pull requests after it, such as one that fills only one language.
+func TestAPullRequestAnswersOnlyForTheGapsThatItAdds(t *testing.T) {
+	const fr, pt = "i18n/fr.json", "i18n/pt_BR.json"
+	const oldFR, oldPT = fr + ` needs "alt", in English: Alternate`, pt + ` needs "alt", in English: Alternate`
+	const added = fr + ` needs "categories.dnsbl.ads.label", in English: Ads`
+	whole, gap := checkoutWithout(t, nil), checkoutWithout(t, map[string][]string{fr: {"alt"}, pt: {"alt"}})
+	for name, test := range map[string]struct{ base, head, warned, wrong string }{
+		"no gap":                       {whole, whole, "", ""},
+		"a gap of the base":            {gap, gap, oldFR + "\n" + oldPT + "\n", ""},
+		"one language of it is filled": {gap, checkoutWithout(t, map[string][]string{fr: {"alt"}}), oldFR + "\n", ""},
+		"a new gap":                    {whole, checkoutWithout(t, map[string][]string{fr: {"categories.dnsbl.ads.label"}}), "", added},
+		"a new gap beside the base's": {gap, checkoutWithout(t, map[string][]string{fr: {"alt", "categories.dnsbl.ads.label"}, pt: {"alt"}}),
+			oldFR + "\n" + oldPT + "\n", added},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Chdir(test.head)
+			var out bytes.Buffer
+			err := run([]string{"untranslated", test.base}, &out)
+			if out.String() != test.warned {
+				t.Errorf("warning: %q, want %q", out.String(), test.warned)
+			}
+			if (err != nil) != (test.wrong != "") || err != nil && !strings.HasSuffix(err.Error(), ":\n"+test.wrong) {
+				t.Errorf("error: %v, want only %q", err, test.wrong)
+			}
+		})
+	}
+}
+
+func TestTheTextsThatNeedATranslationAreThoseThatAPageShows(t *testing.T) {
+	c := tree(t)
+	groups := c["ipv4"].(map[string]any)
+	groups["PRI1"] = map[string]any{"description": map[string]any{"i18n": "g6"}, "feeds": []any{}}     // the setup wizard shows it
+	c["ipv6"].(map[string]any)["G6"].(map[string]any)["description"] = map[string]any{"i18n": "about"} // also a note of a feed
+	missing := strings.Join(slices.Sorted(maps.Keys(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}))), "\n")
+	for _, key := range []string{"g6", "about", "large", "alt", "feeds.shared.experimental", "categories.ip.attackers.label", "credentials.acme.token.label"} {
+		for _, file := range []string{"fr.json", "pt_BR.json"} {
+			if !strings.Contains(missing, fmt.Sprintf("i18n/%s needs %q", file, key)) {
+				t.Errorf("%s does not need %q: %s", file, key, missing)
+			}
+		}
+	}
+	for _, key := range []string{"g4", "d"} {
+		if strings.Contains(missing, fmt.Sprintf("%q", key)) {
+			t.Errorf("nothing shows %q, but it needs a translation", key)
+		}
+	}
+}
+
+// The base of a pull request can break a rule that is newer than it.
+func TestABaseThatBreaksANewerRuleIsRead(t *testing.T) {
+	base := checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}})
+	former := tree(t)
+	former["ipv4"].(map[string]any)["G4"].(map[string]any)["info"] = []any{map[string]any{"i18n": "about"}}
+	raw, err := json.Marshal(former)
+	if err != nil || os.WriteFile(filepath.Join(base, "feeds.json"), raw, 0o600) != nil {
+		t.Fatal("cannot write the base")
+	}
+	if _, err := Load(base); err == nil {
+		t.Fatal("the base breaks no rule")
+	}
+	t.Chdir(checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}}))
+	if err := run([]string{"untranslated", base}, io.Discard); err != nil {
+		t.Error(err)
 	}
 }
 

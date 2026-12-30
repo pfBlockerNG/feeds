@@ -191,7 +191,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			fault("scripts/%s: not a name for a shipped script", file)
 		}
 	}
-	keys := c.keys()
+	keys := c.keys(false)
 	keys[experimentalNote] = true // also while no feed is experimental
 	known := map[string]string{}  // the kind of each category
 	for kind, list := range map[string][]Category{KindIP: categories.IP, KindDNSBL: categories.DNSBL} {
@@ -415,8 +415,9 @@ func isLicense(text string) bool {
 		!slices.ContainsFunc(strings.Split(text, " OR "), func(id string) bool { return !slices.Contains(licenses, License(id)) })
 }
 
-// keys are those of the texts that the catalog names.
-func (c *Catalog) keys() map[string]bool {
+// keys are those of the texts that the catalog names, or only those that a page shows: the setup wizard shows the descriptions of the
+// groups that it makes, and nothing shows those of the others.
+func (c *Catalog) keys(shown bool) map[string]bool {
 	keys := map[string]bool{}
 	for _, set := range c.Credentials {
 		keys[set.Label.Key] = true
@@ -425,8 +426,10 @@ func (c *Catalog) keys() map[string]bool {
 		}
 	}
 	for _, s := range c.sections() {
-		for _, group := range s.groups {
-			keys[group.Description.Key] = true
+		for name, group := range s.groups {
+			if !shown || slices.Contains(wizardGroups, s.name+"/"+name) {
+				keys[group.Description.Key] = true
+			}
 		}
 	}
 	c.each(func(_, _ string, feed Feed, _ bool) {
@@ -462,6 +465,27 @@ func textFaults(keys map[string]bool, texts map[string]map[string]string) (fault
 		}
 	}
 	return faults
+}
+
+// Untranslated is the English text of each one that a page shows and that French or Portuguese lacks, by the file and the key that it
+// needs. pfBlockerNG shows the English text then.
+func Untranslated(c *Catalog, texts map[string]map[string]string) map[string]string {
+	missing := map[string]string{}
+	shown := c.keys(true)
+	shown[experimentalNote] = true
+	for key := range texts["en"] {
+		if strings.HasPrefix(key, "categories.") {
+			shown[key] = true
+		}
+	}
+	for _, locale := range []string{"fr", "pt_BR"} {
+		for key := range shown {
+			if texts[locale][key] == "" {
+				missing[fmt.Sprintf("i18n/%s.json needs %q", locale, key)] = texts["en"][key]
+			}
+		}
+	}
+	return missing
 }
 
 // isLink accepts what a GUI may put in a link: a web or mail address, without a character that could end the attribute.
