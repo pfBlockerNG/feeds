@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"html"
 	"maps"
 	"os"
@@ -12,60 +13,85 @@ import (
 	"time"
 )
 
+// testPage is the page of the tree c with the texts.
+func testPage(t *testing.T, c map[string]any, texts map[string]map[string]string) string {
+	t.Helper()
+	categories, err := json.Marshal(testCategories())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	bundle := &Bundle{Version: "v2026-12-23.1.aaaaaaa", Categories: categories, Texts: texts}
+	if err := writePage(&out, bundle, parsed(t, c), time.Date(2026, 12, 23, 18, 5, 0, 0, time.UTC)); err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
+}
+
 // The page shows the release and what the catalog says of each feed, and nothing from the catalog can become markup.
 func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	c := tree(t)
 	merge := maps.Copy[map[string]any, map[string]any]
-	merge(c["ipv4"].(map[string]any)["G4"].(map[string]any), map[string]any{"action": "block", "cron": "01hour"})
-	merge(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "<b>Acme</b>", "website": "https://acme.example/about", "contact": "mailto:a@acme.example",
-		"delist": "https://acme.example/delist", "donate": "https://acme.example/donate"})
-	merge(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}},
+	merge(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "<b>Acme\"</b>", "website": "https://acme.example/about", "contact": "mailto:a@acme.example",
+		"delist": "https://acme.example/delist", "donate": "https://acme.example/donate", "categories": []any{"cat.ip.spam-mail", "cat.ip.attackers"},
+		"method": "honeypot", "first_published": "< 2010", "first_published_url": "https://acme.example/since", "update_frequency": "PT30M",
+		"license": "custom", "license_url": "https://acme.example/terms", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	open := feed(c, "ipv4", "G4", 1)
+	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
+		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
 		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
 	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "register": "https://old.example/join", "credential": "removed"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
 	texts := testTexts()
-	texts["en"]["g4"] = "Fish & chips"
-	var out bytes.Buffer
-	bundle := &Bundle{Version: "v2026-12-23.1.aaaaaaa", Texts: texts}
-	if err := writePage(&out, bundle, parsed(t, c), time.Date(2026, 12, 23, 18, 5, 0, 0, time.UTC)); err != nil {
-		t.Fatal(err)
-	}
-	page := out.String()
+	texts["en"]["categories.ip.attackers.description"] = "Fish & chips"
+	page := testPage(t, c, texts)
+	const (
+		facts = `data-first="&lt; 2010" data-license="custom" data-commercial="no"`
+		known = `<td>Honeypots</td><td>Every 30 minutes</td><td><a href="https://acme.example/since">&lt; 2010</a></td><td><a href="https://acme.example/terms">Provider&#39;s own terms</a><br><small>Commercial use: not allowed</small></td></tr>`
+		links = `<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`
+		names = `<a href="https://acme.example/about">&lt;b&gt;Acme&#34;&lt;/b&gt;</a>`
+		speak = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span><br>`
+	)
 	for _, want := range []string{
 		`<dt>Last updated</dt><dd><time datetime="2026-12-23T18:05:00Z">23 Dec 2026, 18:05 UTC<`,
 		`<dt>GitHub release</dt><dd><a href="https://github.com/pfBlockerNG/feeds/releases/tag/v2026-12-23.1.aaaaaaa">v2026-12-23.1.aaaaaaa</a>`,
 		`<a href="./feeds.bundle">`,
-		"3 groups, 4 feeds and 2 discontinued ones",
-		`<b>G4</b> &middot; <span class="count">4 feeds</span></summary>`,
-		`<b>G6</b> &middot; <span class="count">1 feed</span><span class="badge">Discontinued</span></summary>`, // the group is
-		`<b>D</b> &middot; <span class="count">1 feed</span><span class="badge">Discontinued</span></summary>`,  // all its feeds are
-		`<p class="blurb">Fish &amp; chips</p>`,
-		`<li>About</li><li class="warning">Warning: Large</li>`,
-		`Suggested action: <code>block</code> &middot; Suggested update: Every hour`,
-		`<td><a href="https://acme.example/about">&lt;b&gt;Acme&lt;/b&gt;</a></td><td><code>Keyed</code></td>`,
-		"<code>https://acme.example/list?k={token}</code>", // no link, as the address is not complete
-		`<li>Needs credentials: <a href="https://acme.example/">Acme</a></li>`,
-		`<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`,
+		"<dd>4 feeds and 2 discontinued ones</dd>",
+		`<b>Attackers</b> <span class="badge pfb-count">4</span></summary>` + "\n" + `<p class="blurb">Fish &amp; chips</p>`,
+		`<b>Spam</b> <span class="badge pfb-count">2</span></summary>`, // the first feed and its alternate again
+		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt; Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + speak + `<code>Keyed</code>`,
+		"<code>https://acme.example/list?k={token}</code></td>" + known, // no link, as the address is not complete
+		`<li>Needs credentials: <a href="https://acme.example/">Acme</a></li>` + links,
 		// An alternate has what it does not say itself from its feed.
-		`<td><a href="https://acme.example/about">&lt;b&gt;Acme&lt;/b&gt;</a><span class="badge">Alternate</span></td><td><code>Alt</code></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td><td><ul class="notes"><li>Alternate</li></ul><ul class="notes"><li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li></ul>`,
-		`<td>Open<span class="badge">Experimental</span></td><td><code>Open</code>`,
-		`<td>Open<span class="badge">Alternate</span><span class="badge">Experimental</span></td><td><code>OpenAlt</code></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td><td><ul class="notes"><li>Experimental</li></ul>`,
-		`<span class="badge">Discontinued</span></td><td><code>Page</code>`,
+		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + `<code>Alt</code><ul class="notes"><li>Alternate</li></ul><ul class="notes">` + links + `</ul></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
+		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
+		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
+		`<td>Unknown</td><td>Unknown</td><td>Unknown</td><td>MIT<br><small>Commercial use: unknown</small></td>`,
+		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed"><span class="badge">Discontinued</span><br><code>Page</code>`,
 		`<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
-		`<td>Gone<span class="badge">Discontinued</span></td><td><code>Old</code></td><td class="addr"><code>https://old.example/?k=_API_KEY_</code></td><td><ul class="notes"><li><a href="https://old.example/join">Registration</a></li></ul>`,
+		`>Gone<span class="badge">Discontinued</span><br><code>Old</code><ul class="notes"><li><a href="https://old.example/join">Registration</a></li></ul></td><td class="addr"><code>https://old.example/?k=_API_KEY_</code></td>`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page has no %s", want)
 		}
 	}
-	for _, bad := range []string{"<b>Acme", "ZgotmplZ", `href="https://acme.example/list`} {
+	for _, bad := range []string{"<b>Acme", "ZgotmplZ", `href="https://acme.example/list`, "G4", "G6"} {
 		if strings.Contains(page, bad) {
 			t.Errorf("the page has %s", bad)
 		}
 	}
-	v4, v6, dns := strings.Index(page, ">IPv4</h3>"), strings.Index(page, ">IPv6</h3>"), strings.Index(page, ">DNSBL</h3>")
-	if g4, g6 := strings.Index(page, "<b>G4<"), strings.Index(page, "<b>G6<"); v4 < 0 || v4 > g4 || g4 > v6 || v6 > g6 || g6 > dns || dns > strings.Index(page, "<b>D<") {
-		t.Error("a group is not under its own kind")
+	if v4, v6, dns := strings.Index(page, ">IPv4</h3>"), strings.Index(page, "<code>Page<"), strings.Index(page, "<code>Old<"); v4 < 0 || v4 > strings.Index(page, "<code>Keyed<") ||
+		strings.Index(page, ">IPv6</h3>") > v6 || v6 > strings.Index(page, ">DNSBL</h3>") || strings.Index(page, ">DNSBL</h3>") > dns {
+		t.Error("a feed is not under its own kind")
+	}
+}
+
+func TestAnUpdateFrequencyInWords(t *testing.T) {
+	for frequency, want := range map[string]string{"": "Unknown", "irregular": "Irregular", "PT5M": "Every 5 minutes", "PT1H": "Every hour", "PT12H": "Every 12 hours",
+		"P1D": "Every day", "P2W": "Every 2 weeks", "P1M": "Every month", "P3M": "Every 3 months"} {
+		if got := (Facts{UpdateFrequency: frequency}).Updated(); got != want {
+			t.Errorf("%q is %q, want %q", frequency, got, want)
+		}
 	}
 }
 
@@ -110,7 +136,7 @@ func TestThePageOfTheRepositoryHasEveryFeedAndItsFiles(t *testing.T) {
 }
 
 // It runs the page's script in Chrome, named by $CHROME if it is not in the PATH.
-func TestDiscontinuedFeedsShowOnlyOnRequest(t *testing.T) {
+func TestThePageFindsSortsAndFiltersItsFeeds(t *testing.T) {
 	chrome := os.Getenv("CHROME")
 	for _, name := range []string{"google-chrome", "chromium"} {
 		if path, err := exec.LookPath(name); chrome == "" && err == nil {
@@ -124,25 +150,26 @@ func TestDiscontinuedFeedsShowOnlyOnRequest(t *testing.T) {
 		t.Skip("no Chrome")
 	}
 	c := tree(t)
-	feed(c, "ipv4", "G4", 1)["status"] = "discontinued"
-	c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{
-		map[string]any{"id": "dead", "header": "Dead", "url": "https://dead.example/", "status": "discontinued"}}}
-	var out bytes.Buffer
-	if err := writePage(&out, &Bundle{Version: "v2026-12-23.1.aaaaaaa", Texts: testTexts()}, parsed(t, c), time.Now()); err != nil {
-		t.Fatal(err)
-	}
-	// Each step adds the headings and feeds that show, with the summary of their group, and what the search says.
-	page := strings.Replace(out.String(), "</body>", `<pre id="steps"></pre><script>(function(){
-var gone=document.getElementById('gone'),find=document.getElementById('find'),steps=document.getElementById('steps');
+	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "license": "ISC", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	maps.Copy(feed(c, "ipv6", "G6", 0), map[string]any{"feed": "Zulu", "header": "Open", "url": "http://open.example/a.txt"}) // the same list as the next, but another feed
+	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT", "commercial_use": "yes"})
+	// Each step adds the headings and feeds that show, with the summary of their category, and what the search says.
+	page := strings.Replace(testPage(t, c, testTexts()), "</body>", `<pre id="steps"></pre><script>(function(){
+var steps=document.getElementById('steps');
 function step(name){var s=[];document.querySelectorAll('.kind h3,.group').forEach(function(g){if(!g.checkVisibility())return;
 if(g.tagName==='H3'){s.push(g.textContent);return}
 s.push(g.querySelector('summary').textContent+(g.open?' open':'')+':');
 g.querySelectorAll('tbody tr').forEach(function(r){if(!r.hidden)s.push(r.querySelector('code').textContent)})});
-steps.textContent+=name+' = '+s.join(' ')+' ['+document.querySelector('.find output').textContent+']\n'}
-function type(q){find.value=q;find.dispatchEvent(new Event('input'))}
-step('loading');document.querySelector('.group').open=true;
-addEventListener('pageshow',function(){step('loaded');gone.click();step('shown');
-type('old');step('found');gone.click();step('not found');type('');step('last')})})()</script></body>`, 1)
+steps.textContent+=name+' = '+s.join(' ')+' ['+document.querySelector('[role=status]').innerText+']\n'}
+function set(selector,value){var e=document.querySelector(selector);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}))}
+step('loaded');document.querySelector('.group').open=true;
+addEventListener('pageshow',function(){set('[data-sort]','first');step('sorted');
+set('[data-find]','ACME');step('found');set('[data-find]','alt.example');step('address');set('[data-find]','zuluu');step('similar');set('[data-find]','nothing');step('none');
+set('[data-find]','-');step('cleared');
+set('[data-filter=languages]','da');step('language');set('[data-filter=languages]','');set('[data-filter=license]','MIT');step('license');set('[data-filter=license]','');
+set('[data-filter=commercial]','yes');step('commercial');set('[data-filter=commercial]','no');step('not commercial');set('[data-filter=commercial]','');
+set('[data-filter=account]','yes');step('account');set('[data-filter=account]','');set('[data-filter=discontinued]','');step('discontinued');
+steps.textContent+=document.querySelector('[data-filter=languages]').innerText.trim().split(/\s*\n\s*/).join(', ')+'\n'})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
 	if err := os.WriteFile(file, []byte(page), 0o600); err != nil {
 		t.Fatal(err)
@@ -158,12 +185,20 @@ type('old');step('found');gone.click();step('not found');type('');step('last')})
 	}
 	_, steps, _ := strings.Cut(string(dom), `<pre id="steps">`)
 	steps, _, _ = strings.Cut(steps, "</pre>")
-	want := `loading = IPv4 G4 · 2 feeds: Keyed Alt IPv6 G6 · 1 feed: Page []
-loaded = IPv4 G4 · 2 feeds open: Keyed Alt IPv6 G6 · 1 feed: Page []
-shown = IPv4 G4 · 3 feeds open: Keyed Alt Open H4 · 1 feedDiscontinued: Dead IPv6 G6 · 1 feed: Page DNSBL D · 1 feedDiscontinued: Old []
-found = DNSBL D · 1 feedDiscontinued open: Old [1 feed]
-not found =  [0 feeds]
-last = IPv4 G4 · 2 feeds: Keyed Alt IPv6 G6 · 1 feed: Page []
+	want := `loaded = IPv4 Attackers 3: Alt Keyed Open Spam 2: Alt Keyed IPv6 Attackers 1: Open []
+sorted = IPv4 Attackers 3 open: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Open []
+found = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
+address = IPv4 Attackers 1 open: Alt Spam 1 open: Alt [Feeds found: 1]
+similar = IPv4 Attackers 1 open: Open IPv6 Attackers 1 open: Open [Nothing has this name. These are similar names. Feeds found: 2]
+none =  [No feed fits the search and the filters.]
+cleared = IPv4 Attackers 3: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Open []
+language = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
+license = IPv4 Attackers 1 open: Open [Feeds found: 1]
+commercial = IPv4 Attackers 1 open: Open [Feeds found: 1]
+not commercial = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
+account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed [Feeds found: 1]
+discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Open DNSBL Ads 1 open: Old [Feeds found: 5]
+Any, Danish, Norwegian Bokmål
 `
 	if steps != want {
 		t.Errorf("the page shows\n%swant\n%s", steps, want)

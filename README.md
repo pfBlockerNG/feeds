@@ -13,7 +13,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
 | `i18n/<locale>.json` | The texts that `feeds.json` and `categories.json` name by a key: the labels of the credential sets, the descriptions and notes of the groups and feeds, and the names and descriptions of the categories. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
 | `*.go` | The tool that checks and builds a bundle and its web page, and its tests. It uses only Go's standard library. |
-| `page.html`, `site/` | The template of the web page, and its logo, icons and fonts. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html` and open that file. Its links to a release and to scripts work only for the version of a release. |
+| `page.html`, `catalog.js`, `site/` | The template of the web page, the script that searches, sorts and filters its feeds, and its logo, icons and fonts. `catalog.js` is a copy of `src/usr/local/www/pfblockerng/pfblockerng_feeds_catalog.js` of [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG): change it there first. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html` and open that file. Its links to a release and to scripts work only for the version of a release. |
 | `sign.sh` | Signs a bundle with `openssl`. |
 | `scripttest/` | The tests of the scripts. They run in pfBlockerNG's own script runner, at the commit that its `go.mod` names. |
 | `signing-key.pub.pem` | The public key that pfBlockerNG checks a bundle with. |
@@ -36,7 +36,7 @@ A feed without a proven track record, such as one of a new project, can be in th
 "info": [{"i18n": "feeds.shared.experimental"}]
 ```
 
-The check asks for both. Each alternate of the feed needs them too, or is discontinued with a note of its own: pfBlockerNG's Feeds page shows only what an alternate says itself.
+The check asks for both. Each alternate of the feed needs them too, or is discontinued with a note of its own: pfBlockerNG's Feeds page does not take the status of an alternate from its feed.
 
 A feed is experimental for 3 to 6 months. By the end of that time, decide whether to take both away, or to discontinue the feed. Its `id` stays, so lists that use it go on working when the label is gone. An experimental feed is never a recommended one, so the check refuses it in `ipv4/PRI1` and `dnsbl/ADs_Basic`: pfBlockerNG's setup wizard adds the feeds of these groups without a look at this status.
 
