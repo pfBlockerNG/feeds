@@ -27,23 +27,41 @@ jobs:
         run: |
           base=$(git merge-base "$BASE" HEAD)
           ./list-changes.sh "$base"
-  # A job of its own: nobody can merge while the job above fails, not even an administrator, and they must be able to merge a text whose
-  # translation somebody else writes. Its gap is then in the base, the first parent of the commit that GitHub tests, and only a warning.
+  # A missing translation stops nothing, because somebody else can add it later. GitHub has no warning state for a job, so the job stays
+  # green, names each text as a warning, and puts a yellow label on a pull request that adds one.
   translations:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # the label
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Every new text has its translations
+      - name: List the texts without a translation
+        id: gaps
         run: |
           set -o pipefail
           base=$(mktemp -d)
-          git archive HEAD^1 feeds.json i18n | tar -x -C "$base"
-          go build -o "$base/feeds" .
-          "$base/feeds" untranslated "$base" 2>"$base/error" | sed 's/%/%25/g; s/^/::warning::Missing before this pull request: /' || {
-            sed 's/%/%25/g; s/^/::error::/' "$base/error"
-            exit 1
-          }
+          git archive HEAD^1 feeds.json i18n | tar -x -C "$base" # the first parent of the commit that GitHub tests is the base
+          go run . untranslated "$base" >"$base/gaps"
+          sed 's/%/%25/g; s/^/::warning title=Text without a translation::/' "$base/gaps"
+          if [ -s "$base/gaps" ]; then
+            printf '### Texts without a translation\n\nThe README says under Translations how to add one. Until then, the pages show the English text.\n\n```\n%s\n```\n' "$(cat "$base/gaps")" >>"$GITHUB_STEP_SUMMARY"
+          fi
+          if grep -q '^Added: ' "$base/gaps"; then echo added=true >>"$GITHUB_OUTPUT"; fi
+      - name: Set or remove the label
+        if: github.event.pull_request.head.repo.full_name == github.repository # the token of a fork's pull request can only read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+          ADDED: ${{ steps.gaps.outputs.added }}
+          LABEL: translations missing
+        run: |
+          if [ "$ADDED" = true ]; then
+            gh api --silent "$LABELS" -f "labels[]=$LABEL"
+          elif gh api "$LABELS" --jq '.[].name' | grep -qxF "$LABEL"; then
+            gh api --silent -X DELETE "$LABELS/${LABEL// /%20}"
+          fi
