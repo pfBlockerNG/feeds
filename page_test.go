@@ -65,7 +65,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		// An alternate has what it does not say itself from its feed.
 		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + `<code>Alt</code><ul class="notes"><li>Alternate</li></ul><ul class="notes">` + links + `</ul></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
 		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
-		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul>`,
+		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
 		`<td>Unknown</td><td>Unknown</td><td>Unknown</td><td>MIT<br><small>Commercial use: unknown</small></td>`,
 		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed"><span class="badge">Discontinued</span><br><code>Page</code>`,
 		`<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
@@ -150,8 +150,8 @@ func TestThePageFindsSortsAndFiltersItsFeeds(t *testing.T) {
 		t.Skip("no Chrome")
 	}
 	c := tree(t)
-	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "languages": []any{"nb", "da"}})
-	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT"})
+	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "license": "ISC", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT", "commercial_use": "yes"})
 	// Each step adds the headings and feeds that show, with the summary of their category, and what the search says.
 	page := strings.Replace(testPage(t, c, testTexts()), "</body>", `<pre id="steps"></pre><script>(function(){
 var steps=document.getElementById('steps');
@@ -166,6 +166,7 @@ addEventListener('pageshow',function(){set('[data-sort]','first');step('sorted')
 set('[data-find]','ACME');step('found');set('[data-find]','alt.example');step('address');set('[data-find]','zuluu');step('similar');set('[data-find]','nothing');step('none');
 set('[data-find]','-');step('cleared');
 set('[data-filter=languages]','da');step('language');set('[data-filter=languages]','');set('[data-filter=license]','MIT');step('license');set('[data-filter=license]','');
+set('[data-filter=commercial]','yes');step('commercial');set('[data-filter=commercial]','no');step('not commercial');set('[data-filter=commercial]','');
 set('[data-filter=account]','yes');step('account');set('[data-filter=account]','');set('[data-filter=discontinued]','');step('discontinued');
 steps.textContent+=document.querySelector('[data-filter=languages]').innerText.trim().split(/\s*\n\s*/).join(', ')+'\n'})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
@@ -192,6 +193,8 @@ none =  [No feed fits the search and the filters.]
 cleared = IPv4 Attackers 3: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Page []
 language = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 license = IPv4 Attackers 1 open: Open [Feeds found: 1]
+commercial = IPv4 Attackers 1 open: Open [Feeds found: 1]
+not commercial = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed [Feeds found: 1]
 discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Page DNSBL Ads 1 open: Old [Feeds found: 5]
 Any, Danish, Norwegian Bokmål
