@@ -218,7 +218,7 @@
 					"update_frequency":	"PT1H",
 					"license":	"custom",
 					"license_url":	"https://isc.sans.edu/feeds_doc.html",
-					"commercial_use":	"yes",
+					"commercial_use":	"unknown",
 					"legacy_id":	"isc_block",
 					"header":	"ISC_Block"
 				},

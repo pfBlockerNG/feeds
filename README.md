@@ -52,7 +52,7 @@ They tell a user what to expect of a feed before they choose it. Leave out a fac
 | `update_frequency` | How often the provider says that the list is updated, as a duration of ISO 8601 with one number and one unit: minutes (`PT5M`), hours (`PT1H`), days (`P1D`), weeks (`P1W`) or months (`P1M`). Or `irregular`. |
 | `license` | The [SPDX ID](https://spdx.org/licenses/), such as `MIT`, or several with ` OR ` between them, such as `GPL-3.0-or-later OR CC-BY-SA-3.0+`; `custom` for terms of the provider's own; or `unknown` if you looked and found none. The check knows the IDs in `licenses` in `facts.go`. |
 | `license_url` | The page with the license or the terms. Always needed with `custom`. |
-| `commercial_use` | `yes`, `no`, or `unknown` if the terms do not say. |
+| `commercial_use` | `yes`, `no`, or `unknown` if the terms do not say, or contradict each other. |
 | `languages` | For a list made for some languages only: their codes of ISO 639, such as `["nb", "da"]`. The check knows those in `languages` in `facts.go`. |
 | `included_in` | The IDs of the feeds or alternates of the same section that contain this very list. An alternate has its own, as it is another cut of the list. |
 
