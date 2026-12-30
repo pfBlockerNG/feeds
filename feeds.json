@@ -684,7 +684,6 @@
 					"feed":		"CoinBlocker",
 					"website":	"https://zerodot1.gitlab.io/CoinBlockerListsWeb/index.html",
 					"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/MiningServerIPList.txt",
-					"register":	"https://pulsedive.com/feed/?fid=60",
 					"donate":	"https://bit.ly/2NU3STB",
 					"id":		"36c6a937-1cac-49f7-bee3-b1185b49a8fa",
 					"categories":	["cat.ip.malware"],
@@ -3134,7 +3133,7 @@
 				{
 					"status":	"discontinued",
 					"feed":		"Internet Storm Center",
-					"website":	"https://isc.sans.edu/suspicious_domains.html",
+					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/feeds/suspiciousdomains_High.txt",
 					"info":		[{"i18n": "feeds.dnsbl.Phishing.ISC_SDH.info", "warning": true}],
 					"id":		"73dc33ae-f9b8-4453-98bd-52021d897835",

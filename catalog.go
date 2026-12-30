@@ -53,7 +53,7 @@ type Text struct {
 	Key string `json:"i18n"`
 }
 
-// Note is a sentence about a group or a feed. A warning is one that a user should see before they choose it.
+// Note is a sentence about a feed. A warning is one that a user should see before they choose it.
 type Note struct {
 	Key     string `json:"i18n"`
 	Warning bool   `json:"warning"`

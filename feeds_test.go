@@ -623,7 +623,9 @@ func TestAChangeThatLosesAFeedACategoryOrAScriptIsRefused(t *testing.T) {
 			t.Fatalf("%v: %s", err, out)
 		}
 		write(dir, testCategories())
-		commit(tree(t))
+		former := tree(t)
+		former["ipv4"].(map[string]any)["G4"].(map[string]any)["info"] = []any{} // the parser refuses this key today
+		commit(former)
 		c := tree(t)
 		change(c, dir)
 		if err := os.Remove(dir + "/scripts/common_pfB_x.star"); err != nil { // no feed can name it
