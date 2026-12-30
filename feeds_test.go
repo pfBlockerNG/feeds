@@ -170,6 +170,10 @@ func TestFaultsAreReported(t *testing.T) {
 		"dnsbl/D/Old: its categories are of lists to allow, but the action of the group is \"\"": func(c map[string]any) {
 			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.allow"}
 		},
+		"dnsbl/D/Old: its categories are of lists to allow and of lists to block": func(c map[string]any) {
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.ads", "cat.dnsbl.allow"}
+		},
 		"dnsbl/D/Old: its categories are of lists to block, but the action of the group is \"permit\"": func(c map[string]any) {
 			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
 		},
