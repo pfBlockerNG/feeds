@@ -2046,6 +2046,7 @@
 			"cron":		"Weekly",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"Ejrv VPN",
 					"website":	"https://github.com/ejrv/VPNs",
 					"url":		"https://raw.githubusercontent.com/ejrv/VPNs/master/vpn-ipv6.txt",
