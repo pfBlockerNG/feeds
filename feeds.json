@@ -217,7 +217,7 @@
 					"first_published_url":	"https://isc.sans.edu/diary/4483",
 					"update_frequency":	"PT1H",
 					"license":	"custom",
-					"license_url":	"https://isc.sans.edu/feeds_doc.html",
+					"license_url":	"https://isc.sans.edu/api/",
 					"commercial_use":	"unknown",
 					"legacy_id":	"isc_block",
 					"header":	"ISC_Block"
