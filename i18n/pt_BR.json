@@ -57,7 +57,7 @@
 	"feeds.shared.feodo_empty": "Quase vazio, porque as botnets que ele acompanha foram desmanteladas.",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info": "Contém os servidores de botnets em atividade e os que foram vistos nos últimos 30 dias.",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info": "Contém todos os servidores de botnets que o Feodo Tracker já viu. Também bloqueia endereços que hoje pertencem a outras pessoas.",
-	"feeds.shared.aggressive": "Contém endereços denunciados por spam em fóruns da web, por isso ajuda principalmente servidores web. Também pode bloquear visitantes legítimos.",
+	"feeds.shared.aggressive": "Contém endereços denunciados por spam em fóruns da web. É útil principalmente para proteger servidores web. Também pode bloquear visitantes legítimos.",
 	"feeds.shared.from_urls": "Pode bloquear um site inteiro por causa de uma única página maliciosa.",
 	"feeds.shared.very_large": "Lista muito grande.",
 	"feeds.shared.subscription_only": "Requer uma assinatura paga.",

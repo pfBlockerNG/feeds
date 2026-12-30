@@ -56,7 +56,7 @@
 	"feeds.ipv4.PRI1.description": "PRI1 - listes de blocage des fournisseurs les plus réputés",
 	"feeds.shared.feodo_empty": "Presque vide, car les botnets qu'elle suit ont été démantelés.",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info": "Contient les serveurs de botnets en activité et ceux qui ont été vus au cours des 30 derniers jours.",
-	"feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info": "Contient tous les serveurs de botnets jamais vus par Feodo Tracker. Bloque aussi des adresses qui ont été réattribuées depuis.",
+	"feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info": "Contient tous les serveurs de botnets détectés par Feodo Tracker depuis ses débuts. Bloque aussi des adresses qui ont été réattribuées depuis.",
 	"feeds.shared.aggressive": "Contient des adresses signalées pour du spam sur des forums web. Utile surtout pour protéger les serveurs web. Peut aussi bloquer des visiteurs légitimes.",
 	"feeds.shared.from_urls": "Peut bloquer un site entier à cause d'une seule page malveillante.",
 	"feeds.shared.very_large": "Très grande liste.",
