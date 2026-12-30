@@ -59,7 +59,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		"<dd>4 feeds and 2 discontinued ones</dd>",
 		`<b>Attackers</b> <span class="badge pfb-count">4</span></summary>` + "\n" + `<p class="blurb">Fish &amp; chips</p>`,
 		`<b>Spam</b> <span class="badge pfb-count">2</span></summary>`, // the first feed and its alternate again
-		`<tr data-name="&lt;b&gt;Acme&#34;&lt;/b&gt; Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + speak + `<code>Keyed</code>`,
+		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt; Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + speak + `<code>Keyed</code>`,
 		"<code>https://acme.example/list?k={token}</code></td>" + known, // no link, as the address is not complete
 		`<li>Needs credentials: <a href="https://acme.example/">Acme</a></li>` + links,
 		// An alternate has what it does not say itself from its feed.
@@ -151,6 +151,7 @@ func TestThePageFindsSortsAndFiltersItsFeeds(t *testing.T) {
 	}
 	c := tree(t)
 	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "license": "ISC", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	maps.Copy(feed(c, "ipv6", "G6", 0), map[string]any{"feed": "Zulu", "header": "Open", "url": "http://open.example/a.txt"}) // the same list as the next, but another feed
 	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT", "commercial_use": "yes"})
 	// Each step adds the headings and feeds that show, with the summary of their category, and what the search says.
 	page := strings.Replace(testPage(t, c, testTexts()), "</body>", `<pre id="steps"></pre><script>(function(){
@@ -184,19 +185,19 @@ steps.textContent+=document.querySelector('[data-filter=languages]').innerText.t
 	}
 	_, steps, _ := strings.Cut(string(dom), `<pre id="steps">`)
 	steps, _, _ = strings.Cut(steps, "</pre>")
-	want := `loaded = IPv4 Attackers 3: Alt Keyed Open Spam 2: Alt Keyed IPv6 Attackers 1: Page []
-sorted = IPv4 Attackers 3 open: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Page []
+	want := `loaded = IPv4 Attackers 3: Alt Keyed Open Spam 2: Alt Keyed IPv6 Attackers 1: Open []
+sorted = IPv4 Attackers 3 open: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Open []
 found = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 address = IPv4 Attackers 1 open: Alt Spam 1 open: Alt [Feeds found: 1]
-similar = IPv4 Attackers 1 open: Open [Nothing has this name. These are similar names. Feeds found: 1]
+similar = IPv4 Attackers 1 open: Open IPv6 Attackers 1 open: Open [Nothing has this name. These are similar names. Feeds found: 2]
 none =  [No feed fits the search and the filters.]
-cleared = IPv4 Attackers 3: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Page []
+cleared = IPv4 Attackers 3: Open Alt Keyed Spam 2: Alt Keyed IPv6 Attackers 1: Open []
 language = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 license = IPv4 Attackers 1 open: Open [Feeds found: 1]
 commercial = IPv4 Attackers 1 open: Open [Feeds found: 1]
 not commercial = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed [Feeds found: 1]
-discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Page DNSBL Ads 1 open: Old [Feeds found: 5]
+discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Open DNSBL Ads 1 open: Old [Feeds found: 5]
 Any, Danish, Norwegian Bokmål
 `
 	if steps != want {
