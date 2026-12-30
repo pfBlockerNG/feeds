@@ -83,7 +83,7 @@ func testCategories() *Categories {
 		key := strings.Replace(id, "cat.", "categories.", 1)
 		return Category{ID: id, Label: Text{key + ".label"}, Description: Text{key + ".description"}}
 	}
-	return &Categories{IP: []Category{category("cat.ip.attackers"), category("cat.ip.spam-mail")}, DNSBL: []Category{category("cat.dnsbl.ads")}}
+	return &Categories{IP: []Category{category("cat.ip.attackers"), category("cat.ip.spam-mail")}, DNSBL: []Category{category("cat.dnsbl.ads"), category("cat.dnsbl.allow")}}
 }
 
 func testTexts() map[string]map[string]string {
@@ -92,7 +92,8 @@ func testTexts() map[string]map[string]string {
 			"d": "D", "g4": "G4", "about": "About", "large": "Large", "feeds.shared.experimental": "Experimental", "alt": "Alternate", "g6": "G6",
 			"categories.ip.attackers.label": "Attackers", "categories.ip.attackers.description": "They attack",
 			"categories.ip.spam-mail.label": "Spam", "categories.ip.spam-mail.description": "They send spam",
-			"categories.dnsbl.ads.label": "Ads", "categories.dnsbl.ads.description": "They show ads"},
+			"categories.dnsbl.ads.label": "Ads", "categories.dnsbl.ads.description": "They show ads",
+			"categories.dnsbl.allow.label": "Allow lists", "categories.dnsbl.allow.description": "They may stay"},
 		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"}, "zh_Hans_CN": {}, "es_419": {},
 	}
 }
@@ -165,6 +166,16 @@ func TestFaultsAreReported(t *testing.T) {
 		"has this header twice": func(c map[string]any) { open(c)["header"] = "ALT" },
 		`"Open" is the header of ipv4/G4/Open and ipv4/H4/Open`: func(c map[string]any) {
 			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "categories": []any{"cat.ip.attackers"}, "header": "Open", "url": "http://open.example/b.txt"}}}
+		},
+		"dnsbl/D/Old: its categories are of lists to allow, but the action of the group is \"\"": func(c map[string]any) {
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.allow"}
+		},
+		"dnsbl/D/Old: its categories are of lists to allow and of lists to block": func(c map[string]any) {
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.ads", "cat.dnsbl.allow"}
+		},
+		"dnsbl/D/Old: its categories are of lists to block, but the action of the group is \"permit\"": func(c map[string]any) {
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
 		},
 		`"ftp://x/" is not a web`:                                       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
 		`"https:///x" is not a web`:                                     func(c map[string]any) { open(c)["url"] = "https:///x" },

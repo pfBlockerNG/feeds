@@ -2739,7 +2739,7 @@
 					"feed":		"AdGuard DNS filter",
 					"website":	"https://github.com/AdguardTeam/AdGuardSDNSFilter",
 					"url":		"https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
-					"info":		[{"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info"}],
+					"info":		[{"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info"}, {"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info.links"}],
 					"id":		"9f6c41d1-b25c-49a0-9e59-dafd9bf7c96e",
 					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking"],
 					"method":	"compiled",
@@ -4607,6 +4607,27 @@
 					"commercial_use":	"yes",
 					"legacy_id":	"anudeep_facebook",
 					"header":	"Anudeep_Facebook"
+				}
+			]
+		},
+		"Allow": {
+			"description":	{"i18n": "categories.dnsbl.allow.description"},
+			"action":	"permit",
+			"cron":		"EveryDay",
+			"feeds": [
+				{
+					"feed":		"HaGeZi Referral Allowlist",
+					"website":	"https://github.com/hagezi/dns-blocklists/blob/main/FAQ.md#referral",
+					"url":		"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/whitelist-referral-onlydomains.txt",
+					"info":		[{"i18n": "feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info"}],
+					"id":		"ef6f4f4f-9fa4-40ce-84b0-a3cc9895f80f",
+					"categories":	["cat.dnsbl.allow"],
+					"first_published":	"< 2022-08-01",
+					"first_published_url":	"https://github.com/hagezi/dns-blocklists/issues/22",
+					"license":	"GPL-3.0-only",
+					"license_url":	"https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
+					"commercial_use":	"yes",
+					"header":	"HaGeZi_Referral_Allowlist"
 				}
 			]
 		}

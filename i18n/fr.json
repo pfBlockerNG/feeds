@@ -37,6 +37,8 @@
 	"categories.dnsbl.file-sharing.description": "Trackers torrent, grâce auxquels les logiciels de partage de fichiers se trouvent les uns les autres.",
 	"categories.dnsbl.services.label": "Services",
 	"categories.dnsbl.services.description": "Services courants, comme les services de messagerie et les serveurs STUN utilisés pour les appels audio et vidéo. Ne les bloquez que si vous ne voulez pas qu'ils soient utilisés sur votre réseau.",
+	"categories.dnsbl.allow.label": "Listes d'autorisation",
+	"categories.dnsbl.allow.description": "Domaines que les autres listes ne doivent pas bloquer. Laissez l'action sur Autoriser, car Refuser bloque ces domaines.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",
@@ -70,6 +72,7 @@
 	"feeds.ipv6.CC_6.info": "Bloque toutes les adresses IPv6, sauf les destinations réputées sûres.",
 	"feeds.ipv6.CC_6.CC6.info": "Gratuite, mais nécessite une inscription.",
 	"feeds.dnsbl.ADs.AdGuard_DNS_Filter.info": "La liste qu'AdGuard Home active par défaut.",
+	"feeds.dnsbl.ADs.AdGuard_DNS_Filter.info.links": "Si des liens dans les résultats de recherche ou les e-mails ne s'ouvrent pas, la liste HaGeZi Referral Allowlist, dans la catégorie Listes d'autorisation, peut aider.",
 	"feeds.dnsbl.ADs_Basic.description": "ADs Basic - une liste combinée de domaines publicitaires et malveillants",
 	"feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info": "N'est plus proposée. Cette liste contient des adresses web complètes, dont beaucoup sur GitHub. Bloquer les domaines entiers pourrait aussi bloquer des sites sans rapport. Utilisez Abuse_urlhaus.",
 	"feeds.dnsbl.Phishing.ISC_SDH.info": "Suspendue depuis juin 2020.",
@@ -80,5 +83,6 @@
 	"feeds.dnsbl.Email.Edwin_Email.info": "Bloque aussi Gmail, Outlook et Yahoo.",
 	"feeds.dnsbl.Adult.OISD_NSFW.info": "Recommandée. Pour la plupart des réseaux, cette liste suffit à bloquer les contenus pour adultes.",
 	"feeds.dnsbl.Adult.HaGeZi_NSFW.info": "Une alternative à OISD NSFW.",
+	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Certaines listes bloquent des serveurs par lesquels passent des liens dans les résultats de recherche et les e-mails, ce qui empêche ces liens de s'ouvrir. Cette liste autorise ces serveurs. Ils peuvent voir sur quels liens vous cliquez.",
 	"feeds.shared.abuse_ch_terms": "Nécessite une Auth-Key gratuite d'abuse.ch. Un usage commercial peut exiger un abonnement payant."
 }
