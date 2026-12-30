@@ -568,6 +568,29 @@
 					"header":	"SFS_Toxic"
 				},
 				{
+					"status":	"experimental",
+					"feed":		"Vetter",
+					"website":	"https://vetter.sh/",
+					"contact":	"mailto:contact@vetter.sh",
+					"url":		"https://vetter.sh/lists/vetter-all-7d.v4.txt",
+					"info": [
+						{"i18n": "feeds.shared.experimental"},
+						{"i18n": "feeds.ipv4.PRI3.Vetter.info"},
+						{"i18n": "feeds.shared.vetter_terms", "warning": true}
+					],
+					"delist":	"mailto:delist@vetter.sh",
+					"id":		"5cc96c82-837f-40a5-9257-6b1547d18431",
+					"categories":	["cat.ip.attackers"],
+					"method":	"automatic",
+					"first_published":	"2026-12-18",
+					"first_published_url":	"https://github.com/vetter-sh/vetter/blob/8f862c109dd375a9d41fd161fd8ce3901b706be3/CHANGELOG.md",
+					"update_frequency":	"PT1H",
+					"license":	"custom",
+					"license_url":	"https://vetter.sh/terms.html",
+					"commercial_use":	"yes",
+					"header":	"Vetter"
+				},
+				{
 					"status":	"discontinued",
 					"feed":		"WatchGuard",
 					"website":	"https://www.reputationauthority.org/",
@@ -1874,6 +1897,41 @@
 					"commercial_use":	"yes",
 					"legacy_id":	"spamhaus_drop6",
 					"header":	"Spamhaus_Drop6"
+				}
+			]
+		},
+		"PRI3_6": {
+			"info":		[
+				{"i18n": "feeds.ipv6.PRI3_6.info.1"},
+				{"i18n": "feeds.shared.some_false_positives", "warning": true},
+				{"i18n": "feeds.shared.hourly"}
+			],
+			"description":	{"i18n": "feeds.ipv6.PRI3_6.description"},
+			"action":	"block",
+			"cron":		"01hour",
+			"feeds": [
+				{
+					"status":	"experimental",
+					"feed":		"Vetter",
+					"website":	"https://vetter.sh/",
+					"contact":	"mailto:contact@vetter.sh",
+					"url":		"https://vetter.sh/lists/vetter-all-7d.v6.txt",
+					"info": [
+						{"i18n": "feeds.shared.experimental"},
+						{"i18n": "feeds.ipv6.PRI3_6.Vetter6.info"},
+						{"i18n": "feeds.shared.vetter_terms", "warning": true}
+					],
+					"delist":	"mailto:delist@vetter.sh",
+					"id":		"02d2a921-add8-487f-be96-cabea80caee7",
+					"categories":	["cat.ip.attackers"],
+					"method":	"automatic",
+					"first_published":	"2026-12-18",
+					"first_published_url":	"https://github.com/vetter-sh/vetter/blob/8f862c109dd375a9d41fd161fd8ce3901b706be3/CHANGELOG.md",
+					"update_frequency":	"PT1H",
+					"license":	"custom",
+					"license_url":	"https://vetter.sh/terms.html",
+					"commercial_use":	"yes",
+					"header":	"Vetter6"
 				}
 			]
 		},
