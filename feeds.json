@@ -94,13 +94,15 @@
 					"method":	"automatic",
 					"first_published":	"< 2020-11-15",
 					"first_published_url":	"https://github.com/pfsense/FreeBSD-ports/commit/4f5ccfd5bfd6c56369cf90d84f71387994821deb",
-					"update_frequency":	"PT5M",
 					"license":	"CC0-1.0",
 					"license_url":	"https://abuse.ch/terms-of-use/",
 					"commercial_use":	"yes",
 					"included_in":	["5de84f5c-5e30-4399-89c3-8065270d590e", "fa91ccac-0256-4a13-8aec-2f8fe524b4af", "f1df07a6-aacd-4b74-a9ee-572dc4c572ba"],
 					"legacy_id":	"abuse_feodo_c2",
 					"header":	"Abuse_Feodo_C2",
+					"info": [
+						{"i18n": "feeds.shared.feodo_empty", "warning": true}
+					],
 					"alternate": [
 							{
 							"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist.txt",
@@ -108,7 +110,7 @@
 							"included_in":	["fa91ccac-0256-4a13-8aec-2f8fe524b4af", "f1df07a6-aacd-4b74-a9ee-572dc4c572ba"],
 							"legacy_id":	"abuse_feodo_c2_med",
 							"header":	"Abuse_Feodo_C2_med",
-							"info":		[{"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info"}]
+							"info":		[{"i18n": "feeds.shared.feodo_empty", "warning": true}, {"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info"}]
 							},
 							{
 							"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist_aggressive.txt",

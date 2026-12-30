@@ -57,6 +57,7 @@
 	"feeds.shared.experimental": "This feed is experimental: it has no proven track record yet. Its content was looked at, and it is included in good faith.",
 	"feeds.shared.hourly": "The frequency of updates is set to once per hour.",
 	"feeds.ipv4.PRI1.description": "PRI1 - Collection of Feeds from the most reputable blocklist providers. (Primary tier)",
+	"feeds.shared.feodo_empty": "Almost empty, because the botnets that it tracks were taken down.",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info": "Medium - Indicator of compromise",
 	"feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info": "May cause False positives!",
 	"feeds.shared.aggressive": "Aggressive: meant to protect web servers.",
