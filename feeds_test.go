@@ -769,6 +769,46 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 	}
 }
 
+// A GUI shows the English text where its language has none, so a page would mix the two. A pull request of a feed can wait for
+// its translation if check.yml sets UNTRANSLATED: allow. A release cannot.
+func TestEveryTextThatIsShownIsTranslated(t *testing.T) {
+	bundle, err := Load(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := parseCatalog(bundle.Catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if missing := untranslated(catalog, bundle.Texts); len(missing) > 0 {
+		if report := strings.Join(missing, "\n"); os.Getenv("UNTRANSLATED") == "allow" {
+			t.Skip(report)
+		} else {
+			t.Error(report)
+		}
+	}
+}
+
+// Only the setup wizard shows the description of a group, and only of those that it makes.
+func untranslated(c *Catalog, texts map[string]map[string]string) (missing []string) {
+	shown := maps.Clone(texts["en"])
+	for _, s := range c.sections() {
+		for name, group := range s.groups {
+			if !slices.Contains(wizardGroups, s.name+"/"+name) {
+				delete(shown, group.Description.Key)
+			}
+		}
+	}
+	for _, locale := range []string{"fr", "pt_BR"} {
+		for _, key := range slices.Sorted(maps.Keys(shown)) {
+			if _, ok := texts[locale][key]; !ok {
+				missing = append(missing, fmt.Sprintf("i18n/%s.json has no text for %q", locale, key))
+			}
+		}
+	}
+	return missing
+}
+
 func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
 	_, public := keyPair(t)
 	other, _ := keyPair(t)
