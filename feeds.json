@@ -4075,7 +4075,7 @@
 					"update_frequency":	"P1D",
 					"license":	"GPL-3.0-only",
 					"license_url":	"https://oisd.nl/faq",
-					"commercial_use":	"yes",
+					"commercial_use":	"unknown",
 					"legacy_id":	"oisd",
 					"header":	"OISD"
 				},
