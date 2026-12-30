@@ -349,7 +349,7 @@ func factFaults(where string, feed Feed, choices map[string]string) (faults []st
 			fault("%q is not a web address", link)
 		}
 	}
-	if feed.Method != "" && !slices.Contains(methods, feed.Method) {
+	if feed.Method != "" && methods[feed.Method] == "" {
 		fault("%q is not a method", feed.Method)
 	}
 	switch {
@@ -373,11 +373,11 @@ func factFaults(where string, feed Feed, choices map[string]string) (faults []st
 	case feed.CommercialUse == CommercialUseYes && !slices.ContainsFunc(strings.Split(feed.License, " OR "), func(id string) bool { return !strings.Contains(id, "-NC-") }):
 		fault("%s allows no commercial use", feed.License)
 	}
-	if feed.CommercialUse != "" && !slices.Contains(commercialUses, feed.CommercialUse) {
+	if feed.CommercialUse != "" && commercialUses[feed.CommercialUse] == "" {
 		fault("%q is not yes, no or unknown", feed.CommercialUse)
 	}
 	for i, code := range feed.Languages {
-		if !slices.Contains(languages, code) {
+		if languages[code] == "" {
 			fault("%q is not a language", code)
 		} else if slices.Contains(feed.Languages[:i], code) {
 			fault("names %q twice", code)

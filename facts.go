@@ -1,6 +1,6 @@
 package main
 
-// The values that the facts of a feed may have. feeds.json has them as text, so the check compares it with the list below each type.
+// The values that the facts of a feed may have. feeds.json has them as text, so the check compares it with the list or map below each type.
 
 // Method is how a list is made.
 type Method string
@@ -12,8 +12,12 @@ const (
 	MethodCompiled  Method = "compiled"
 )
 
-var methods = []Method{
-	MethodHoneypot, MethodCurated, MethodAutomatic, MethodCompiled,
+// methods are the words for each, for the web page.
+var methods = map[Method]string{
+	MethodHoneypot:  "Honeypots",
+	MethodCurated:   "Curated by hand",
+	MethodAutomatic: "Automatic",
+	MethodCompiled:  "Compiled from other lists",
 }
 
 // CommercialUse is whether the terms of a list allow commercial use.
@@ -25,8 +29,11 @@ const (
 	CommercialUseUnknown CommercialUse = "unknown"
 )
 
-var commercialUses = []CommercialUse{
-	CommercialUseYes, CommercialUseNo, CommercialUseUnknown,
+// commercialUses are the words for each, for the web page.
+var commercialUses = map[CommercialUse]string{
+	CommercialUseYes:     "allowed",
+	CommercialUseNo:      "not allowed",
+	CommercialUseUnknown: "unknown",
 }
 
 // License is the SPDX ID of a license, one with "+" for its later versions too, or one of the first two. Add a constant, and its entry in the list below, when a feed has it.
@@ -107,11 +114,37 @@ const (
 	LanguageChinese         Language = "zh"
 )
 
-var languages = []Language{
-	LanguageArabic, LanguageBulgarian, LanguageCzech, LanguageDanish, LanguageGerman,
-	LanguageGreek, LanguageSpanish, LanguageFinnish, LanguageFaroese, LanguageFrench, LanguageHebrew,
-	LanguageIndonesian, LanguageIcelandic, LanguageItalian, LanguageJapanese, LanguageKazakh,
-	LanguageLithuanian, LanguageLatvian, LanguageMalay, LanguageNorwegianBokmal, LanguageDutch,
-	LanguagePolish, LanguagePortuguese, LanguageRussian, LanguageSlovak, LanguageSwedish,
-	LanguageTurkish, LanguageUkrainian, LanguageUzbek, LanguageVietnamese, LanguageChinese,
+// languages are the names of the languages, for the web page.
+var languages = map[Language]string{
+	LanguageArabic:          "Arabic",
+	LanguageBulgarian:       "Bulgarian",
+	LanguageCzech:           "Czech",
+	LanguageDanish:          "Danish",
+	LanguageGerman:          "German",
+	LanguageGreek:           "Greek",
+	LanguageSpanish:         "Spanish",
+	LanguageFinnish:         "Finnish",
+	LanguageFaroese:         "Faroese",
+	LanguageFrench:          "French",
+	LanguageHebrew:          "Hebrew",
+	LanguageIndonesian:      "Indonesian",
+	LanguageIcelandic:       "Icelandic",
+	LanguageItalian:         "Italian",
+	LanguageJapanese:        "Japanese",
+	LanguageKazakh:          "Kazakh",
+	LanguageLithuanian:      "Lithuanian",
+	LanguageLatvian:         "Latvian",
+	LanguageMalay:           "Malay",
+	LanguageNorwegianBokmal: "Norwegian Bokmål",
+	LanguageDutch:           "Dutch",
+	LanguagePolish:          "Polish",
+	LanguagePortuguese:      "Portuguese",
+	LanguageRussian:         "Russian",
+	LanguageSlovak:          "Slovak",
+	LanguageSwedish:         "Swedish",
+	LanguageTurkish:         "Turkish",
+	LanguageUkrainian:       "Ukrainian",
+	LanguageUzbek:           "Uzbek",
+	LanguageVietnamese:      "Vietnamese",
+	LanguageChinese:         "Chinese",
 }

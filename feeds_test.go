@@ -613,7 +613,7 @@ func TestAChangeThatLosesAFeedACategoryOrAScriptIsRefused(t *testing.T) {
 				t.Fatalf("%v: %s", err, out)
 			}
 		}
-		if out, err := exec.Command("sh", "-c", `cp go.mod *.go page.html list-changes.sh "$0"`, dir).CombinedOutput(); err != nil {
+		if out, err := exec.Command("sh", "-c", `cp go.mod *.go page.html catalog.js list-changes.sh "$0"`, dir).CombinedOutput(); err != nil {
 			t.Fatalf("%v: %s", err, out)
 		}
 		if out, err := run("sh", "-c", "git init -q && git -c user.name=t -c user.email=t@t.example commit -q --allow-empty -m first && mkdir scripts && echo a >scripts/ip_pre_pfB_Page.star && echo b >scripts/dnsbl_post_pfB_D.star && echo c >scripts/common_pfB_x.star"); err != nil {
