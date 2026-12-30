@@ -375,7 +375,6 @@
 					"website":	"https://www.blocklist.de/",
 					"contact":	"https://www.blocklist.de/en/contact.html",
 					"url":		"https://lists.blocklist.de/lists/all.txt",
-					"info":		[{"i18n": "feeds.ipv4.PRI3.BlockListDE_All.info"}],
 					"delist":	"https://www.blocklist.de/en/delist.html?ip=",
 					"id":		"3ac5b9ec-73ff-461d-8698-3c6d2117e63e",
 					"categories":	["cat.ip.attackers", "cat.ip.spam"],
@@ -463,10 +462,6 @@
 					"website":	"https://netapi.com/compromised-ips/",
 					"contact":	"https://netapi.com/contact-us/",
 					"url":		"https://netapi.com/api2/netapi-compromised-ips.txt",
-					"info": [
-						{"i18n": "feeds.ipv4.PRI3.NetAPI_Honeypot.info.1"},
-						{"i18n": "feeds.ipv4.PRI3.NetAPI_Honeypot.info.2"}
-					],
 					"id":		"7a8e571e-76e5-4373-802e-e439daca0241",
 					"categories":	["cat.ip.attackers"],
 					"method":	"honeypot",
@@ -575,7 +570,6 @@
 					"url":		"https://vetter.sh/lists/vetter-all-7d.v4.txt",
 					"info": [
 						{"i18n": "feeds.shared.experimental"},
-						{"i18n": "feeds.ipv4.PRI3.Vetter.info"},
 						{"i18n": "feeds.shared.vetter_terms", "warning": true}
 					],
 					"delist":	"mailto:delist@vetter.sh",
@@ -1013,6 +1007,7 @@
 					"feed":		"Stop Forum Spam",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/bannedips.zip",
+					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}],
 					"id":		"847f059a-32a6-49e4-bbb1-b3ee95a05b45",
 					"categories":	["cat.ip.spam"],
 					"method":	"automatic",
@@ -1918,7 +1913,6 @@
 					"url":		"https://vetter.sh/lists/vetter-all-7d.v6.txt",
 					"info": [
 						{"i18n": "feeds.shared.experimental"},
-						{"i18n": "feeds.ipv6.PRI3_6.Vetter6.info"},
 						{"i18n": "feeds.shared.vetter_terms", "warning": true}
 					],
 					"delist":	"mailto:delist@vetter.sh",
@@ -1989,6 +1983,7 @@
 					"feed":		"Stop Forum Spam",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/listed_ip_30_ipv6.zip",
+					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}],
 					"id":		"12bb01e2-540f-45ef-83cd-c9412472c991",
 					"categories":	["cat.ip.spam"],
 					"method":	"automatic",
@@ -2938,6 +2933,7 @@
 					"feed":		"Edwin-zvs",
 					"website":	"https://github.com/edwin-zvs/email-providers",
 					"url":		"https://raw.githubusercontent.com/edwin-zvs/email-providers/master/email-providers.csv",
+					"info":		[{"i18n": "feeds.dnsbl.Email.Edwin_Email.info", "warning": true}],
 					"id":		"34a8062d-29f6-409a-8248-7d9d24e0ae03",
 					"categories":	["cat.dnsbl.services"],
 					"method":	"curated",
@@ -3188,7 +3184,7 @@
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
 					"credential":	"abuse_ch",
-					"info":		[{"i18n": "feeds.shared.abuse_ch_terms"}],
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"cb7492d6-857d-4d94-9282-8b56b1f6669e",
 					"categories":	["cat.dnsbl.malware"],
 					"first_published":	"< 2020-02-11",
@@ -3277,6 +3273,7 @@
 					"website":	"https://lists.malwarepatrol.net/",
 					"url":		"https://lists.malwarepatrol.net/cgi/getfile?receipt={receipt}&product=37&list=pfblockerng",
 					"credential":	"malwarepatrol",
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}],
 					"id":		"7739e432-9470-4dd4-b779-a488a69fcfc4",
 					"categories":	["cat.dnsbl.malware"],
 					"first_published":	"2005",
@@ -3291,6 +3288,7 @@
 					"feed":		"OpenPhish",
 					"website":	"https://openphish.com/phishing_feeds.html",
 					"url":		"https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}],
 					"id":		"67cc6ad0-4b41-44b3-87d7-ff5ff2480100",
 					"categories":	["cat.dnsbl.phishing"],
 					"method":	"automatic",
@@ -3308,6 +3306,7 @@
 					"website":	"https://www.phishtank.com/",
 					"url":		"https://data.phishtank.com/data/online-valid.csv.bz2",
 					"script":	"dnsbl_pre_pfB_PhishTank.star",
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}],
 					"id":		"fc4343de-bc05-439b-8057-04eb8fddc1b7",
 					"categories":	["cat.dnsbl.phishing"],
 					"method":	"curated",
@@ -3327,7 +3326,7 @@
 							"id":		"dc4a2d87-e7fb-4b46-a669-f2e912b887e0",
 							"legacy_id":	"phishtank_r",
 							"header":	"PhishTank_R",
-							"info":		[{"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
+							"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
 							}
 					]
 				}
@@ -3452,8 +3451,7 @@
 					"commercial_use":	"yes",
 					"included_in":	["02c901be-544c-4500-8595-695d8175568a"],
 					"legacy_id":	"bambenek_doh",
-					"header":	"Bambenek_DoH",
-					"info":		[{"i18n": "feeds.dnsbl.DoH.Bambenek_DoH.info"}]
+					"header":	"Bambenek_DoH"
 				},
 				{
 					"feed":		"Dallas Haselhorst",
@@ -3538,7 +3536,7 @@
 					"included_in":	["3faf20fc-bc7d-453b-8117-64688e27647f"],
 					"legacy_id":	"bbc_dga",
 					"header":	"BBC_DGA",
-					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
+					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}, {"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed.gz",
@@ -3937,7 +3935,7 @@
 					"feed":		"Elad Karako",
 					"website":	"https://github.com/eladkarako/hosts",
 					"url":		"https://raw.githubusercontent.com/eladkarako/hosts/master/_raw__hosts.txt",
-					"info":		[{"i18n": "feeds.dnsbl.Malicious2.EladKarako_BD.info", "warning": true}],
+					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}],
 					"id":		"5592657a-3d58-4568-9fe2-11d5eb230f6b",
 					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing"],
 					"legacy_id":	"eladkarako_bd",
@@ -3987,7 +3985,6 @@
 					"feed":		"Monero Miner",
 					"website":	"https://laskowski-tech.com/2017/12/15/crypto-miners-on-webservers-part-2/",
 					"url":		"https://raw.githubusercontent.com/Hestat/minerchk/master/hostslist.txt",
-					"info":		[{"i18n": "feeds.dnsbl.Cryptojackers.MoneroMiner.info"}],
 					"id":		"050299c4-9e02-4c2d-9c41-0781540d2835",
 					"categories":	["cat.dnsbl.cryptomining"],
 					"method":	"curated",
@@ -4078,8 +4075,7 @@
 					"license_url":	"https://oisd.nl/faq",
 					"commercial_use":	"yes",
 					"legacy_id":	"oisd",
-					"header":	"OISD",
-					"info":		[{"i18n": "feeds.dnsbl.Compilation.OISD.info"}]
+					"header":	"OISD"
 				},
 				{
 					"feed":		"Phishing Army",
@@ -4105,8 +4101,7 @@
 							"legacy_id":	"phishingarmy_agr",
 							"header":	"PhishingArmy_agr"
 							}
-						],
-					"info":		[{"i18n": "feeds.dnsbl.Compilation.PhishingArmy.info"}]
+						]
 				}
 			]
 		},
@@ -4263,8 +4258,7 @@
 					"license_url":	"https://github.com/AdguardTeam/AdGuardSDNSFilter/blob/master/LICENSE",
 					"commercial_use":	"yes",
 					"legacy_id":	"adguard_dns",
-					"header":	"Firebog_AdGuard_DNS",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_AdGuard_DNS"
 				},
 				{
 					"feed":		"LanikSJ's Admiral Anti-Adblock (Firebog)",
@@ -4278,8 +4272,7 @@
 					"license_url":	"https://github.com/LanikSJ/ubo-filters/blob/main/LICENSE",
 					"commercial_use":	"yes",
 					"legacy_id":	"laniksj",
-					"header":	"Firebog_LanikSJ",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_LanikSJ"
 				},
 				{
 					"feed":		"Anudeep ND's Blacklist",
@@ -4309,8 +4302,7 @@
 					"license_url":	"https://easylist.to/pages/licence.html",
 					"commercial_use":	"yes",
 					"legacy_id":	"easylist_fb",
-					"header":	"Firebog_EasyList",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_EasyList"
 				},
 				{
 					"feed":		"Peter Lowe's Adservers",
@@ -4398,8 +4390,7 @@
 					"commercial_use":	"yes",
 					"included_in":	["fa84ff85-cd9e-43e3-902c-d3c50d354725"],
 					"legacy_id":	"firebog_easyprivacy",
-					"header":	"Firebog_EasyPrivacy",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_EasyPrivacy"
 				},
 				{
 					"feed":		"Fabrice Prigent's Ads (Firebog)",
@@ -4414,8 +4405,7 @@
 					"license_url":	"https://dsi.ut-capitole.fr/blacklists/index_en.php",
 					"commercial_use":	"yes",
 					"legacy_id":	"prigent_ads",
-					"header":	"Firebog_Prigent_Ads",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_Prigent_Ads"
 				},
 				{
 					"feed":		"Fademind's 2o7 Network Trackers",
@@ -4585,8 +4575,7 @@
 					"license_url":	"https://dsi.ut-capitole.fr/blacklists/index_en.php",
 					"commercial_use":	"yes",
 					"legacy_id":	"prigent_crypto",
-					"header":	"Firebog_Prigent_Crypto",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_Prigent_Crypto"
 				},
 				{
 					"status":	"discontinued",
@@ -4633,8 +4622,7 @@
 					"id":		"f412f4d1-7c56-4c20-bdda-757855a35dd2",
 					"categories":	["cat.dnsbl.malware"],
 					"legacy_id":	"shalla_malicious",
-					"header":	"Firebog_Shalla_Malicious",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_Shalla_Malicious"
 				},
 				{
 					"feed":		"Fademind's Risky Hosts",
@@ -4657,7 +4645,7 @@
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
 					"credential":	"abuse_ch",
-					"info":		[{"i18n": "feeds.shared.abuse_ch_terms"}],
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"cde453d8-c2e5-46cc-aa2f-d5a309ec0e6f",
 					"categories":	["cat.dnsbl.malware"],
 					"first_published":	"< 2020-02-11",
@@ -4682,8 +4670,7 @@
 					"license_url":	"https://dsi.ut-capitole.fr/blacklists/index_en.php",
 					"commercial_use":	"yes",
 					"legacy_id":	"prigent_malware",
-					"header":	"Firebog_Prigent_Malware",
-					"info":		[{"i18n": "feeds.shared.firebog_copy"}]
+					"header":	"Firebog_Prigent_Malware"
 				},
 				{
 					"feed":		"Turkey High Risk Phishing Blacklist",
