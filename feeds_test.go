@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"os/exec"
@@ -845,12 +846,41 @@ func TestAPullRequestAnswersOnlyForTheGapsThatItAdds(t *testing.T) {
 	}
 }
 
-func TestATextThatOnlyAGroupUsesNeedsNoTranslation(t *testing.T) {
+func TestTheTextsThatNeedATranslationAreThoseThatAPageShows(t *testing.T) {
 	c := tree(t)
+	groups := c["ipv4"].(map[string]any)
+	groups["PRI1"] = map[string]any{"description": map[string]any{"i18n": "g6"}, "feeds": []any{}}     // the setup wizard shows it
 	c["ipv6"].(map[string]any)["G6"].(map[string]any)["description"] = map[string]any{"i18n": "about"} // also a note of a feed
-	missing := strings.Join(slices.Collect(maps.Keys(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}))), "\n")
-	if strings.Contains(missing, `"g4"`) || !strings.Contains(missing, `fr.json needs "about"`) || !strings.Contains(missing, `pt_BR.json needs "large"`) {
-		t.Errorf("missing: %s", missing)
+	missing := strings.Join(slices.Sorted(maps.Keys(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}))), "\n")
+	for _, key := range []string{"g6", "about", "large", "alt", "feeds.shared.experimental", "categories.ip.attackers.label", "credentials.acme.token.label"} {
+		for _, file := range []string{"fr.json", "pt_BR.json"} {
+			if !strings.Contains(missing, fmt.Sprintf("i18n/%s needs %q", file, key)) {
+				t.Errorf("%s does not need %q: %s", file, key, missing)
+			}
+		}
+	}
+	for _, key := range []string{"g4", "d"} {
+		if strings.Contains(missing, fmt.Sprintf("%q", key)) {
+			t.Errorf("nothing shows %q, but it needs a translation", key)
+		}
+	}
+}
+
+// The base of a pull request can break a rule that is newer than it.
+func TestABaseThatBreaksANewerRuleIsRead(t *testing.T) {
+	base := checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}})
+	former := tree(t)
+	former["ipv4"].(map[string]any)["G4"].(map[string]any)["info"] = []any{map[string]any{"i18n": "about"}}
+	raw, err := json.Marshal(former)
+	if err != nil || os.WriteFile(filepath.Join(base, "feeds.json"), raw, 0o600) != nil {
+		t.Fatal("cannot write the base")
+	}
+	if _, err := Load(base); err == nil {
+		t.Fatal("the base breaks no rule")
+	}
+	t.Chdir(checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}}))
+	if err := run([]string{"untranslated", base}, io.Discard); err != nil {
+		t.Error(err)
 	}
 }
 

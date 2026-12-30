@@ -27,11 +27,23 @@ jobs:
         run: |
           base=$(git merge-base "$BASE" HEAD)
           ./list-changes.sh "$base"
-      # Only the gaps that the pull request adds stop it. Those of its base, the first parent of the commit that GitHub tests, are a
-      # warning: an administrator merged them for somebody else to fill.
+  # A job of its own: nobody can merge while the job above fails, not even an administrator, and they must be able to merge a text whose
+  # translation somebody else writes. Its gap is then in the base, the first parent of the commit that GitHub tests, and only a warning.
+  translations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - name: Every new text has its translations
         run: |
           set -o pipefail
           base=$(mktemp -d)
           git archive HEAD^1 feeds.json i18n | tar -x -C "$base"
-          go run . untranslated "$base" | sed 's/%/%25/g; s/^/::warning::Missing before this pull request: /'
+          go build -o "$base/feeds" .
+          "$base/feeds" untranslated "$base" 2>"$base/error" | sed 's/%/%25/g; s/^/::warning::Missing before this pull request: /' || {
+            sed 's/%/%25/g; s/^/::error::/' "$base/error"
+            exit 1
+          }
