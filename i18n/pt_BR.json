@@ -37,6 +37,8 @@
 	"categories.dnsbl.file-sharing.description": "Trackers de torrent, que ajudam os programas de compartilhamento de arquivos a se encontrarem.",
 	"categories.dnsbl.services.label": "Serviços",
 	"categories.dnsbl.services.description": "Serviços comuns, como provedores de e-mail e os servidores STUN usados em chamadas de voz e de vídeo. Bloqueie-os somente se não quiser que sejam usados na sua rede.",
+	"categories.dnsbl.allow.label": "Listas de permissão",
+	"categories.dnsbl.allow.description": "Domínios que os outros feeds não devem bloquear. Mantenha a ação em Permitir, pois Negar bloqueia esses domínios.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",
@@ -70,6 +72,7 @@
 	"feeds.ipv6.CC_6.info": "Bloqueia todos os endereços IPv6, exceto destinos sabidamente confiáveis.",
 	"feeds.ipv6.CC_6.CC6.info": "Gratuito, mas requer cadastro.",
 	"feeds.dnsbl.ADs.AdGuard_DNS_Filter.info": "A lista que o AdGuard Home habilita por padrão.",
+	"feeds.dnsbl.ADs.AdGuard_DNS_Filter.info.links": "Se links de resultados de busca ou de e-mails não abrirem, o feed HaGeZi Referral Allowlist, na categoria Listas de permissão, pode ajudar.",
 	"feeds.dnsbl.ADs_Basic.description": "ADs Basic - uma lista combinada de domínios de anúncios e de malware",
 	"feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info": "Descontinuado. Este feed contém endereços web completos, muitos deles no GitHub. Bloquear os domínios inteiros também poderia bloquear sites não relacionados. Use Abuse_urlhaus.",
 	"feeds.dnsbl.Phishing.ISC_SDH.info": "Suspenso desde junho de 2020.",
@@ -80,5 +83,6 @@
 	"feeds.dnsbl.Email.Edwin_Email.info": "Também bloqueia o Gmail, o Outlook e o Yahoo.",
 	"feeds.dnsbl.Adult.OISD_NSFW.info": "Recomendado. Na maioria das redes, este feed basta para bloquear conteúdo adulto.",
 	"feeds.dnsbl.Adult.HaGeZi_NSFW.info": "Uma alternativa ao OISD NSFW.",
+	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Permite servidores pelos quais passam muitos links de resultados de busca e de e-mails. Esses servidores podem ver em quais links você clica.",
 	"feeds.shared.abuse_ch_terms": "Requer uma Auth-Key gratuita do abuse.ch. O uso comercial pode exigir uma assinatura paga."
 }
