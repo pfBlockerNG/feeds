@@ -829,29 +829,24 @@ func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
 	}
 }
 
-// A gap that an administrator merged must not stop the pull requests after it, such as one that fills only one language.
-func TestAPullRequestAnswersOnlyForTheGapsThatItAdds(t *testing.T) {
+// The label of a pull request is about the gaps that it adds, and not about those of its base that somebody else is to fill.
+func TestTheGapsOfAPullRequestAreToldFromThoseOfItsBase(t *testing.T) {
 	const fr, pt = "i18n/fr.json", "i18n/pt_BR.json"
-	const oldFR, oldPT = fr + ` needs "alt", in English: Alternate`, pt + ` needs "alt", in English: Alternate`
-	const added = fr + ` needs "categories.dnsbl.ads.label", in English: Ads`
+	const oldFR, oldPT = "Missing before: " + fr + ` needs "alt", in English: Alternate` + "\n", "Missing before: " + pt + ` needs "alt", in English: Alternate` + "\n"
+	const added = "Added: " + fr + ` needs "categories.dnsbl.ads.label", in English: Ads` + "\n"
 	whole, gap := checkoutWithout(t, nil), checkoutWithout(t, map[string][]string{fr: {"alt"}, pt: {"alt"}})
-	for name, test := range map[string]struct{ base, head, warned, wrong string }{
-		"no gap":                       {whole, whole, "", ""},
-		"a gap of the base":            {gap, gap, oldFR + "\n" + oldPT + "\n", ""},
-		"one language of it is filled": {gap, checkoutWithout(t, map[string][]string{fr: {"alt"}}), oldFR + "\n", ""},
-		"a new gap":                    {whole, checkoutWithout(t, map[string][]string{fr: {"categories.dnsbl.ads.label"}}), "", added},
-		"a new gap beside the base's": {gap, checkoutWithout(t, map[string][]string{fr: {"alt", "categories.dnsbl.ads.label"}, pt: {"alt"}}),
-			oldFR + "\n" + oldPT + "\n", added},
+	for name, test := range map[string]struct{ base, head, want string }{
+		"no gap":                       {whole, whole, ""},
+		"a gap of the base":            {gap, gap, oldFR + oldPT},
+		"one language of it is filled": {gap, checkoutWithout(t, map[string][]string{fr: {"alt"}}), oldFR},
+		"a new gap":                    {whole, checkoutWithout(t, map[string][]string{fr: {"categories.dnsbl.ads.label"}}), added},
+		"a new gap beside the base's":  {gap, checkoutWithout(t, map[string][]string{fr: {"alt", "categories.dnsbl.ads.label"}, pt: {"alt"}}), added + oldFR + oldPT},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Chdir(test.head)
 			var out bytes.Buffer
-			err := run([]string{"untranslated", test.base}, &out)
-			if out.String() != test.warned {
-				t.Errorf("warning: %q, want %q", out.String(), test.warned)
-			}
-			if (err != nil) != (test.wrong != "") || err != nil && !strings.HasSuffix(err.Error(), ":\n"+test.wrong) {
-				t.Errorf("error: %v, want only %q", err, test.wrong)
+			if err := run([]string{"untranslated", test.base}, &out); err != nil || out.String() != test.want {
+				t.Errorf("untranslated = %q, %v, want %q", out.String(), err, test.want)
 			}
 		})
 	}

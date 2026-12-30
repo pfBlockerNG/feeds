@@ -4,7 +4,7 @@
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
 //	feeds page VERSION               write the web page that shows this checkout to stdout
 //	feeds untranslated [BASE]        list the shown texts of this checkout that a language lacks, with the English text of each; with
-//	                                 the directory of an earlier checkout, one that is not missing there is an error
+//	                                 the directory of an earlier checkout, each line says whether the text was missing there already
 //	feeds changes BEFORE AFTER       list the changed addresses between two feeds.json files, for a reviewer; a lost feed ID or legacy ID is an error
 package main
 
@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -55,25 +54,25 @@ func run(args []string, stdout io.Writer) error {
 			return err
 		}
 		missing := Untranslated(catalog, bundle.Texts)
-		before := missing
+		var before map[string]string
 		if len(args) == 2 {
 			if before, err = untranslatedBefore(args[1]); err != nil {
 				return err
 			}
 		}
-		var added []string
-		for _, gap := range slices.Sorted(maps.Keys(missing)) {
-			line := gap + ", in English: " + missing[gap]
-			if _, ok := before[gap]; !ok {
-				added = append(added, line)
-				continue
+		var lines []string
+		for gap, english := range missing {
+			line := gap + ", in English: " + english
+			if _, old := before[gap]; old {
+				line = "Missing before: " + line
+			} else if len(args) == 2 {
+				line = "Added: " + line
 			}
-			fmt.Fprintln(stdout, line)
+			lines = append(lines, line+"\n")
 		}
-		if len(added) > 0 {
-			return fmt.Errorf("add these translations, as the README says under Translations:\n%s", strings.Join(added, "\n"))
-		}
-		return nil
+		slices.Sort(lines) // what the pull request adds comes first
+		_, err = io.WriteString(stdout, strings.Join(lines, ""))
+		return err
 	case len(args) == 2 && args[0] == "page":
 		bundle, err := Load(".")
 		if err != nil {
