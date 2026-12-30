@@ -83,6 +83,6 @@
 	"feeds.dnsbl.Email.Edwin_Email.info": "Também bloqueia o Gmail, o Outlook e o Yahoo.",
 	"feeds.dnsbl.Adult.OISD_NSFW.info": "Recomendado. Na maioria das redes, este feed basta para bloquear conteúdo adulto.",
 	"feeds.dnsbl.Adult.HaGeZi_NSFW.info": "Uma alternativa ao OISD NSFW.",
-	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Permite servidores pelos quais passam muitos links de resultados de busca e de e-mails. Esses servidores podem ver em quais links você clica.",
+	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Alguns feeds bloqueiam servidores pelos quais passam links de resultados de busca e de e-mails, e por isso esses links não abrem. Este feed permite esses servidores. Eles podem ver em quais links você clica.",
 	"feeds.shared.abuse_ch_terms": "Requer uma Auth-Key gratuita do abuse.ch. O uso comercial pode exigir uma assinatura paga."
 }
