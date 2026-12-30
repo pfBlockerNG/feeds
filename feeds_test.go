@@ -789,14 +789,29 @@ func TestEveryTextThatIsShownIsTranslated(t *testing.T) {
 	}
 }
 
+func TestATextThatOnlyAGroupUsesNeedsNoTranslation(t *testing.T) {
+	c := tree(t)
+	c["ipv6"].(map[string]any)["G6"].(map[string]any)["description"] = map[string]any{"i18n": "about"} // also a note of a feed
+	missing := strings.Join(untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}), "\n")
+	if strings.Contains(missing, `"g4"`) || !strings.Contains(missing, `fr.json has no text for "about"`) || !strings.Contains(missing, `pt_BR.json has no text for "large"`) {
+		t.Errorf("missing: %s", missing)
+	}
+}
+
 // Only the setup wizard shows the description of a group, and only of those that it makes.
 func untranslated(c *Catalog, texts map[string]map[string]string) (missing []string) {
-	shown := maps.Clone(texts["en"])
 	for _, s := range c.sections() {
 		for name, group := range s.groups {
 			if !slices.Contains(wizardGroups, s.name+"/"+name) {
-				delete(shown, group.Description.Key)
+				group.Description.Key = experimentalNote // a text that is always needed, so this adds none
+				s.groups[name] = group
 			}
+		}
+	}
+	shown := c.keys()
+	for key := range texts["en"] {
+		if strings.HasPrefix(key, "categories.") {
+			shown[key] = true
 		}
 	}
 	for _, locale := range []string{"fr", "pt_BR"} {

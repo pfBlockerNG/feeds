@@ -11,7 +11,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 | `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md). |
 | `categories.json` | The categories of feeds: what a feed blocks, such as `cat.ip.attackers` or `cat.dnsbl.ads`, or `cat.ip.allow` for addresses to allow. |
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
-| `i18n/<locale>.json` | The texts that `feeds.json` and `categories.json` name by a key: the labels of the credential sets, the descriptions of the groups, the notes of the feeds, and the names and descriptions of the categories. Each needs an English text in `en.json`, and one in every other language if a page shows it (see [Texts](#texts)). |
+| `i18n/<locale>.json` | The texts that `feeds.json` and `categories.json` name by a key: the labels of the credential sets, the descriptions of the groups, the notes of the feeds, and the names and descriptions of the categories. Each needs an English text in `en.json`, and one in French and Portuguese if a page shows it (see [Texts](#texts)). |
 | `*.go` | The tool that checks and builds a bundle and its web page, and its tests. It uses only Go's standard library. |
 | `page.html`, `catalog.js`, `site/` | The template of the web page, the script that searches, sorts and filters its feeds, and its logo, icons and fonts. `catalog.js` is a copy of `src/usr/local/www/pfblockerng/pfblockerng_feeds_catalog.js` of [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG): change it there first. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html` and open that file. Its links to a release and to scripts work only for the version of a release. |
 | `sign.sh` | Signs a bundle with `openssl`. |
@@ -23,7 +23,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. Give a new feed its `categories`: every kind that its provider or the list itself says it blocks, such as `["cat.dnsbl.ads", "cat.dnsbl.tracking"]`. An alternate names none: it has those of its feed. An IPv4 and an IPv6 list of the same source have the same ones.
 3. When a feed is a copy that another site made of a list, such as those of Firebog, say so in its name: `EasyList (Firebog)`.
-4. For a new category, credential set or field, a description or a note, name its key in `feeds.json` or `categories.json` and add its text to every file of `i18n/`.
+4. For a new category, credential set or field, a description or a note, name its key in `feeds.json` or `categories.json` and add its text to every file of `i18n/`. The description of a group mostly needs only English (see [Texts](#texts)).
 5. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 6. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
 
