@@ -236,6 +236,13 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				if len(feed.Categories) == 0 {
 					fault("%s/%s/%s: no category", s.name, g, feed.Header)
 				}
+				// The Feeds page adds a feed with the action of its group: Deny would block what a list to allow names.
+				if purpose, allows := "block", slices.Contains(feed.Categories, "cat."+s.kind+".allow"); allows != (group.Action == "permit") {
+					if allows {
+						purpose = "allow"
+					}
+					fault("%s/%s/%s: its categories are of lists to %s, but the action of the group is %q", s.name, g, feed.Header, purpose, group.Action)
+				}
 				sorted := slices.Sorted(slices.Values(feed.Categories))
 				for i, category := range sorted {
 					if known[category] != s.kind {
