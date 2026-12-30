@@ -2933,6 +2933,7 @@
 					"feed":		"Edwin-zvs",
 					"website":	"https://github.com/edwin-zvs/email-providers",
 					"url":		"https://raw.githubusercontent.com/edwin-zvs/email-providers/master/email-providers.csv",
+					"info":		[{"i18n": "feeds.dnsbl.Email.Edwin_Email.info", "warning": true}],
 					"id":		"34a8062d-29f6-409a-8248-7d9d24e0ae03",
 					"categories":	["cat.dnsbl.services"],
 					"method":	"curated",
@@ -3325,7 +3326,7 @@
 							"id":		"dc4a2d87-e7fb-4b46-a669-f2e912b887e0",
 							"legacy_id":	"phishtank_r",
 							"header":	"PhishTank_R",
-							"info":		[{"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
+							"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
 							}
 					]
 				}
@@ -3450,8 +3451,7 @@
 					"commercial_use":	"yes",
 					"included_in":	["02c901be-544c-4500-8595-695d8175568a"],
 					"legacy_id":	"bambenek_doh",
-					"header":	"Bambenek_DoH",
-					"info":		[{"i18n": "feeds.dnsbl.DoH.Bambenek_DoH.info"}]
+					"header":	"Bambenek_DoH"
 				},
 				{
 					"feed":		"Dallas Haselhorst",
@@ -3935,7 +3935,7 @@
 					"feed":		"Elad Karako",
 					"website":	"https://github.com/eladkarako/hosts",
 					"url":		"https://raw.githubusercontent.com/eladkarako/hosts/master/_raw__hosts.txt",
-					"info":		[{"i18n": "feeds.dnsbl.Malicious2.EladKarako_BD.info", "warning": true}],
+					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}],
 					"id":		"5592657a-3d58-4568-9fe2-11d5eb230f6b",
 					"categories":	["cat.dnsbl.ads", "cat.dnsbl.tracking", "cat.dnsbl.malware", "cat.dnsbl.phishing"],
 					"legacy_id":	"eladkarako_bd",
@@ -3985,7 +3985,6 @@
 					"feed":		"Monero Miner",
 					"website":	"https://laskowski-tech.com/2017/12/15/crypto-miners-on-webservers-part-2/",
 					"url":		"https://raw.githubusercontent.com/Hestat/minerchk/master/hostslist.txt",
-					"info":		[{"i18n": "feeds.dnsbl.Cryptojackers.MoneroMiner.info"}],
 					"id":		"050299c4-9e02-4c2d-9c41-0781540d2835",
 					"categories":	["cat.dnsbl.cryptomining"],
 					"method":	"curated",
@@ -4646,7 +4645,7 @@
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
 					"credential":	"abuse_ch",
-					"info":		[{"i18n": "feeds.shared.abuse_ch_terms"}],
+					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.shared.abuse_ch_terms"}],
 					"id":		"cde453d8-c2e5-46cc-aa2f-d5a309ec0e6f",
 					"categories":	["cat.dnsbl.malware"],
 					"first_published":	"< 2020-02-11",
