@@ -769,14 +769,32 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 	}
 }
 
+// checkoutWithout writes a checkout of texts of its own, so that a gap of the real catalog fails no test. fr.json and pt_BR.json lack
+// the keys that without names.
+func checkoutWithout(t *testing.T, without map[string][]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	files := map[string]any{"feeds.json": tree(t), "categories.json": testCategories(), "scripts/ip_pre_pfB_Page.star": "", "i18n/en.json": testTexts()["en"]}
+	for _, name := range []string{"i18n/fr.json", "i18n/pt_BR.json"} {
+		texts := testTexts()["en"]
+		for _, key := range without[name] {
+			delete(texts, key)
+		}
+		files[name] = texts
+	}
+	for name, content := range files {
+		raw, err := json.Marshal(content)
+		if err != nil || os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o700) != nil || os.WriteFile(filepath.Join(dir, name), raw, 0o600) != nil {
+			t.Fatalf("cannot write %s (%v)", name, err)
+		}
+	}
+	return dir
+}
+
 // A pull request with a gap fails, but an administrator can merge it all the same: the bundle and the release go on, and the pages
 // show the English text.
 func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
-	dir := t.TempDir()
-	if out, err := exec.Command("cp", "-r", "feeds.json", "categories.json", "scripts", "i18n", dir).CombinedOutput(); err != nil {
-		t.Fatalf("%v: %s", err, out)
-	}
-	t.Chdir(dir)
+	t.Chdir(checkoutWithout(t, map[string][]string{"i18n/fr.json": {"alt"}}))
 	command := func(args ...string) string {
 		var out bytes.Buffer
 		if err := run(args, &out); err != nil {
@@ -784,90 +802,44 @@ func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
 		}
 		return out.String()
 	}
-	before := command("untranslated")
-	raw, err := os.ReadFile("i18n/fr.json")
-	var french map[string]string
-	if err != nil || json.Unmarshal(raw, &french) != nil {
-		t.Fatalf("cannot read the French texts (%v)", err)
-	}
-	const key = "feeds.shared.very_large"
-	delete(french, key)
-	if raw, err = json.Marshal(french); err != nil || os.WriteFile("i18n/fr.json", raw, 0o600) != nil {
-		t.Fatal("cannot write the French texts")
-	}
-	if want := "i18n/fr.json needs \"feeds.shared.very_large\", in English: Very large list.\n"; strings.Contains(before, want) || !strings.Contains(command("untranslated"), want) {
-		t.Errorf("before: %q, now: %q, want in the second only %q", before, command("untranslated"), want)
+	if got, want := command("untranslated"), "i18n/fr.json needs \"alt\", in English: Alternate\n"; got != want {
+		t.Errorf("untranslated = %q, want %q", got, want)
 	}
 	var bundle Bundle
 	if err := json.Unmarshal([]byte(command("build", "v2026-12-30.1.aaaaaaa")), &bundle); err != nil {
 		t.Fatal(err)
 	}
-	if text, ok := bundle.Texts["fr"][key]; ok || bundle.Texts["en"][key] != "Very large list." { // pfBlockerNG takes the English one then
-		t.Errorf("the bundle has the French text %q and the English one %q", text, bundle.Texts["en"][key])
+	if text, ok := bundle.Texts["fr"]["alt"]; ok || bundle.Texts["en"]["alt"] != "Alternate" { // pfBlockerNG takes the English one then
+		t.Errorf("the bundle has the French text %q and the English one %q", text, bundle.Texts["en"]["alt"])
 	}
-	if !strings.Contains(command("page", "v2026-12-30.1.aaaaaaa"), "Very large list.") {
+	if !strings.Contains(command("page", "v2026-12-30.1.aaaaaaa"), "Alternate") {
 		t.Error("the web page lacks the text")
 	}
 }
 
 // A gap that an administrator merged must not stop the pull requests after it, such as one that fills only one language.
 func TestAPullRequestAnswersOnlyForTheGapsThatItAdds(t *testing.T) {
-	checkout := func(without map[string][]string) string {
-		dir := t.TempDir()
-		if out, err := exec.Command("cp", "-r", "feeds.json", "categories.json", "scripts", "i18n", dir).CombinedOutput(); err != nil {
-			t.Fatalf("%v: %s", err, out)
-		}
-		for file, keys := range without {
-			path := filepath.Join(dir, "i18n", file)
-			raw, err := os.ReadFile(path)
-			var texts map[string]string
-			if err != nil || json.Unmarshal(raw, &texts) != nil {
-				t.Fatalf("cannot read %s (%v)", file, err)
-			}
-			for _, key := range keys {
-				if texts[key] == "" {
-					t.Fatalf("%s has no %s", file, key)
-				}
-				delete(texts, key)
-			}
-			if raw, err = json.Marshal(texts); err != nil || os.WriteFile(path, raw, 0o600) != nil {
-				t.Fatalf("cannot write %s", file)
-			}
-		}
-		return dir
-	}
-	const old, added = "feeds.shared.very_large", "categories.dnsbl.ads.label"
-	whole, gap := checkout(nil), checkout(map[string][]string{"fr.json": {old}, "pt_BR.json": {old}})
-	for name, test := range map[string]struct {
-		base, head    string
-		warned, wrong []string
-	}{
-		"no gap":                       {whole, whole, nil, nil},
-		"a gap of the base":            {gap, gap, []string{`fr.json needs "` + old, `pt_BR.json needs "` + old}, nil},
-		"one language of it is filled": {gap, checkout(map[string][]string{"fr.json": {old}}), []string{`fr.json needs "` + old}, nil},
-		"a new gap":                    {whole, checkout(map[string][]string{"fr.json": {added}}), nil, []string{`fr.json needs "` + added}},
-		"a new gap beside the base's": {gap, checkout(map[string][]string{"fr.json": {old, added}, "pt_BR.json": {old}}),
-			[]string{`fr.json needs "` + old, `pt_BR.json needs "` + old}, []string{`fr.json needs "` + added}},
+	const fr, pt = "i18n/fr.json", "i18n/pt_BR.json"
+	const oldFR, oldPT = fr + ` needs "alt", in English: Alternate`, pt + ` needs "alt", in English: Alternate`
+	const added = fr + ` needs "categories.dnsbl.ads.label", in English: Ads`
+	whole, gap := checkoutWithout(t, nil), checkoutWithout(t, map[string][]string{fr: {"alt"}, pt: {"alt"}})
+	for name, test := range map[string]struct{ base, head, warned, wrong string }{
+		"no gap":                       {whole, whole, "", ""},
+		"a gap of the base":            {gap, gap, oldFR + "\n" + oldPT + "\n", ""},
+		"one language of it is filled": {gap, checkoutWithout(t, map[string][]string{fr: {"alt"}}), oldFR + "\n", ""},
+		"a new gap":                    {whole, checkoutWithout(t, map[string][]string{fr: {"categories.dnsbl.ads.label"}}), "", added},
+		"a new gap beside the base's": {gap, checkoutWithout(t, map[string][]string{fr: {"alt", "categories.dnsbl.ads.label"}, pt: {"alt"}}),
+			oldFR + "\n" + oldPT + "\n", added},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Chdir(test.head)
 			var out bytes.Buffer
-			failed := ""
-			if err := run([]string{"untranslated", test.base}, &out); err != nil {
-				failed = err.Error()
+			err := run([]string{"untranslated", test.base}, &out)
+			if out.String() != test.warned {
+				t.Errorf("warning: %q, want %q", out.String(), test.warned)
 			}
-			for what, c := range map[string]struct {
-				text string
-				want []string
-			}{"warning": {out.String(), test.warned}, "error": {failed, test.wrong}} {
-				if strings.Count(c.text, " needs ") != len(c.want) || (len(c.want) == 0 && c.text != "") {
-					t.Errorf("%s: %q, want only %q", what, c.text, c.want)
-				}
-				for _, line := range c.want {
-					if !strings.Contains(c.text, "i18n/"+line+`", in English: `) {
-						t.Errorf("%s: %q lacks %q", what, c.text, line)
-					}
-				}
+			if (err != nil) != (test.wrong != "") || err != nil && !strings.HasSuffix(err.Error(), ":\n"+test.wrong) {
+				t.Errorf("error: %v, want only %q", err, test.wrong)
 			}
 		})
 	}
