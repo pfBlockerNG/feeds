@@ -92,7 +92,7 @@ To add a translation by hand:
 
 To replace an automatic translation, change the text on its line. No tool writes these files, so nothing overwrites yours. When an English text changes, change its translations too.
 
-A text without its translations stops nothing. A pull request that adds one gets the yellow label `translations missing`, and its check `translations` names the file, the key and the English text of each in a warning. The label goes away when the translations are there. The summary of a release lists every text that still lacks one, as `go run . untranslated` does. A pull request from a fork gets the warnings, but no label.
+A text without its translations stops nothing. A pull request that adds one gets the yellow label `translations missing`, and the summary of its check `translations` names the file, the key and the English text of each. The first ten also appear as warnings. The label goes away when the translations are there. The summary of a release lists every text that still lacks one, as `go run . untranslated` does. A pull request from a fork gets the warnings, but no label.
 
 The description of a group needs only English, except for the two that the setup wizard stores. pfBlockerNG's [glossary](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/interface-glossary.md) explains the terms. Names of feeds and providers are not translated.
 

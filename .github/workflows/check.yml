@@ -35,6 +35,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: write # the label
+    concurrency: # an older run must not set the label after a newer one
+      group: translations-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,6 +65,9 @@ jobs:
         run: |
           if [ "$ADDED" = true ]; then
             gh api --silent "$LABELS" -f "labels[]=$LABEL"
-          elif gh api "$LABELS" --jq '.[].name' | grep -qxF "$LABEL"; then
-            gh api --silent -X DELETE "$LABELS/${LABEL// /%20}"
+          else
+            labels=$(gh api "$LABELS" --jq '.[].name')
+            if grep -qxF "$LABEL" <<<"$labels"; then
+              gh api --silent -X DELETE "$LABELS/${LABEL// /%20}"
+            fi
           fi
