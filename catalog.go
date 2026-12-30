@@ -60,7 +60,6 @@ type Note struct {
 }
 
 type Group struct {
-	Info        []Note `json:"info"`
 	Description Text   `json:"description"`
 	Action      string `json:"action"`
 	Cron        string `json:"cron"`
@@ -222,7 +221,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
 			}
-			if group.Status != "" && !group.Status.Gone() || slices.ContainsFunc(group.Info, Note.experimental) {
+			if group.Status != "" && !group.Status.Gone() {
 				fault("%s/%s: a group is discontinued or has no status, and is never experimental", s.name, g)
 			}
 			for _, row := range group.Rows() {
@@ -419,11 +418,6 @@ func isLicense(text string) bool {
 // keys are those of the texts that the catalog names.
 func (c *Catalog) keys() map[string]bool {
 	keys := map[string]bool{}
-	note := func(notes []Note) {
-		for _, n := range notes {
-			keys[n.Key] = true
-		}
-	}
 	for _, set := range c.Credentials {
 		keys[set.Label.Key] = true
 		for _, field := range set.Fields {
@@ -433,10 +427,13 @@ func (c *Catalog) keys() map[string]bool {
 	for _, s := range c.sections() {
 		for _, group := range s.groups {
 			keys[group.Description.Key] = true
-			note(group.Info)
 		}
 	}
-	c.each(func(_, _ string, feed Feed, _ bool) { note(feed.Info) })
+	c.each(func(_, _ string, feed Feed, _ bool) {
+		for _, note := range feed.Info {
+			keys[note.Key] = true
+		}
+	})
 	return keys
 }
 

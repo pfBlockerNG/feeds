@@ -47,8 +47,8 @@ func tree(t *testing.T) map[string]any {
 	  "credentials": {"acme": {"label": {"i18n": "credentials.acme.label"}, "register": "https://acme.example/", "fields": {
 	    "username": {"label": {"i18n": "credentials.acme.username.label"}, "secret": false},
 	    "token": {"label": {"i18n": "credentials.acme.token.label"}, "secret": true}}}},
-	  "ipv4": {"G4": {"description": {"i18n": "g4"}, "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}],
-	    "feeds": [{"id": "keyed", "categories": ["cat.ip.attackers"], "header": "Keyed", "url": "https://acme.example/list?k={token}", "credential": "acme",
+	  "ipv4": {"G4": {"description": {"i18n": "g4"},
+	    "feeds": [{"id": "keyed", "categories": ["cat.ip.attackers"], "header": "Keyed", "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}], "url": "https://acme.example/list?k={token}", "credential": "acme",
 	    "alternate": [{"id": "alt", "header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"id": "open", "categories": ["cat.ip.attackers"], "legacy_id": "open_text", "header": "Open", "url": "http://open.example/a.txt"}]}},
 	  "ipv6": {"G6": {"description": {"i18n": "g6"}, "feeds": [{"id": "page", "categories": ["cat.ip.attackers"], "header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
 	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"id": "old", "categories": ["cat.dnsbl.ads"], "header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`)), &c); err != nil {
@@ -430,6 +430,9 @@ func TestACatalogThatCanBeReadInTwoWaysIsRefused(t *testing.T) {
 			t.Errorf("read a feed with %s", extra)
 		}
 	}
+	if _, err := parseCatalog([]byte(strings.Replace(strings.Replace(catalog, "%s", "", 1), `"feeds"`, `"info": [{"i18n": "a"}], "feeds"`, 1))); err == nil {
+		t.Error("read a group with notes, which nothing shows")
+	}
 }
 
 // A list of a firewall names its feed by the ID, and follows it to whatever address the catalog then gives.
@@ -808,10 +811,6 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 		}, "ipv4/G4/Open: the note feeds.shared.experimental is not a warning"},
 		"the note as a warning without the status": {func(c map[string]any) { open(c)["info"] = warning },
 			`ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
-		"the note of a group as a warning": {func(c map[string]any) {
-			g := group(c, "ipv4", "G4")
-			g["info"] = append(g["info"].([]any), warning...)
-		}, "ipv4/G4: a group is discontinued or has no status, and is never experimental"},
 		"a feed with a discontinued alternate without a note": {func(c map[string]any) { // the page would show the sentence there
 			experimental(keyed(c))
 			alt(c)["status"], alt(c)["info"] = "discontinued", nil
@@ -824,7 +823,6 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 		"the note without the status": {func(c map[string]any) { note(open(c)) },
 			`ipv4/G4/Open: an experimental feed, and no other, has the note {"i18n": "feeds.shared.experimental"}`},
 		"a group":             {func(c map[string]any) { group(c, "ipv4", "G4")["status"] = "experimental" }, "ipv4/G4: a group is discontinued or has no status, and is never experimental"},
-		"the note of a group": {func(c map[string]any) { note(group(c, "ipv4", "G4")) }, "ipv4/G4: a group is discontinued or has no status, and is never experimental"},
 		"an unknown status":   {func(c map[string]any) { open(c)["status"] = "Experimental" }, `ipv4/G4/Open: "Experimental" is not a status`},
 		"one of an alternate": {func(c map[string]any) { alt(c)["status"] = "gone" }, `ipv4/G4/Alt: "gone" is not a status`},
 		"one in a discontinued group": {func(c map[string]any) {
