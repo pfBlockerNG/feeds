@@ -8,6 +8,7 @@ package main
 
 import (
 	"encoding/json"
+	jsonv2 "encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -75,5 +76,9 @@ func readCatalog(path string) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parseCatalog(raw)
+	var c Catalog // not strict: a former catalog can have keys that are gone since, and the check reads the new one strictly
+	if err := jsonv2.Unmarshal(raw, &c); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &c, nil
 }

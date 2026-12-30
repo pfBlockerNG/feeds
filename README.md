@@ -11,7 +11,7 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 | `feeds.json` | The catalog. Its keys are described in [feeds-catalog.md](https://github.com/pfBlockerNG/pfBlockerNG/blob/devel/docs/misc/feeds-catalog.md). |
 | `categories.json` | The categories of feeds: what a feed blocks, such as `cat.ip.attackers` or `cat.dnsbl.ads`, or `cat.ip.allow` for addresses to allow. |
 | `scripts/` | The Starlark list scripts. Those that a feed or an administrator can choose are named `<type>_pfB_<Name>.star`, any other is a library for them. A name of another form that starts with `ip_`, `dnsbl_` or `hook_` is left to administrators. |
-| `i18n/<locale>.json` | The texts that `feeds.json` and `categories.json` name by a key: the labels of the credential sets, the descriptions and notes of the groups and feeds, and the names and descriptions of the categories. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
+| `i18n/<locale>.json` | The texts that `feeds.json` and `categories.json` name by a key: the labels of the credential sets, the descriptions of the groups, the notes of the feeds, and the names and descriptions of the categories. Each needs an English text in `en.json`. Another language, such as `pt_BR.json`, may lack some. |
 | `*.go` | The tool that checks and builds a bundle and its web page, and its tests. It uses only Go's standard library. |
 | `page.html`, `catalog.js`, `site/` | The template of the web page, the script that searches, sorts and filters its feeds, and its logo, icons and fonts. `catalog.js` is a copy of `src/usr/local/www/pfblockerng/pfblockerng_feeds_catalog.js` of [pfBlockerNG](https://github.com/pfBlockerNG/pfBlockerNG): change it there first. The style and `site/assets/` are copies of those of [pfBlockerNG/pkg](https://github.com/pfBlockerNG/pkg). To see the page of a checkout, run `go run . page test >site/index.html` and open that file. Its links to a release and to scripts work only for the version of a release. |
 | `sign.sh` | Signs a bundle with `openssl`. |
@@ -69,15 +69,13 @@ A list of a firewall can name a feed or a script of this repository, so the chec
 ### Texts
 
 ```json
-"description": {"i18n": "feeds.ipv4.TOR.description"},
 "info": [
-	{"i18n": "feeds.ipv4.TOR.info.1"},
-	{"i18n": "feeds.ipv4.TOR.info.2", "warning": true},
-	{"i18n": "feeds.shared.hourly"}
+	{"i18n": "feeds.shared.from_urls", "warning": true},
+	{"i18n": "feeds.shared.abuse_ch_terms"}
 ]
 ```
 
-`info` is a list of notes, one for each sentence that a page shows on a line of its own. A text has no layout: no line break, no HTML and no `-LB-`. A text that several groups or feeds use has a key under `feeds.shared.`.
+`info` is a list of notes of a feed, each shown on a line of its own. A group has none: no page shows a group, only its feeds. pfBlockerNG's setup wizard stores the description of `ipv4/PRI1` and of `dnsbl/ADs_Basic` with the groups that it makes. A text has no layout: no line break, no HTML and no `-LB-`. A text that several feeds use has a key under `feeds.shared.`.
 
 `"warning": true` marks a note to see before choosing the feed: false positives, blocking that breaks something, a very large list, a paid subscription, or a feed that no longer works.
 
