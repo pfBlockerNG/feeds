@@ -27,3 +27,12 @@ jobs:
         run: |
           base=$(git merge-base "$BASE" HEAD)
           ./list-changes.sh "$base"
+      # Last, so that every other step has run if an administrator merges with a gap. The release only warns of it.
+      - name: Every text has its translations
+        run: |
+          missing=$(go run . untranslated)
+          [ -z "$missing" ] || {
+            echo "::error::Texts without a translation. Add each one to the file that its line names, as the README says under Translations."
+            printf '%s\n' "$missing"
+            exit 1
+          }

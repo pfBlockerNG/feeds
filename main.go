@@ -3,6 +3,7 @@
 //	feeds version COMMIT [TAG...]    print the version of a release of COMMIT, after the versions in the tags
 //	feeds build VERSION              write the unsigned bundle of this checkout to stdout
 //	feeds page VERSION               write the web page that shows this checkout to stdout
+//	feeds untranslated               list the shown texts of this checkout that a language lacks, with the English text of each
 //	feeds changes BEFORE AFTER       list the changed addresses between two feeds.json files, for a reviewer; a lost feed ID or legacy ID is an error
 package main
 
@@ -40,6 +41,19 @@ func run(args []string, stdout io.Writer) error {
 		}
 		bundle.Version = args[1]
 		return json.NewEncoder(stdout).Encode(bundle)
+	case len(args) == 1 && args[0] == "untranslated":
+		bundle, err := Load(".")
+		if err != nil {
+			return err
+		}
+		catalog, err := parseCatalog(bundle.Catalog)
+		if err != nil {
+			return err
+		}
+		for _, text := range Untranslated(catalog, bundle.Texts) {
+			fmt.Fprintln(stdout, text)
+		}
+		return nil
 	case len(args) == 2 && args[0] == "page":
 		bundle, err := Load(".")
 		if err != nil {
@@ -68,7 +82,7 @@ func run(args []string, stdout io.Writer) error {
 		}
 		return nil
 	}
-	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | changes BEFORE AFTER")
+	return errors.New("usage: feeds version COMMIT [TAG...] | build VERSION | page VERSION | untranslated | changes BEFORE AFTER")
 }
 
 func readCatalog(path string) (*Catalog, error) {

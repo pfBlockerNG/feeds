@@ -769,59 +769,54 @@ func TestAReleaseIsSignedAndHoldsTheRepository(t *testing.T) {
 	}
 }
 
-// A GUI shows the English text where its language has none, so a page would mix the two. A pull request of a feed can wait for
-// its translation if check.yml sets UNTRANSLATED: allow. A release cannot.
-func TestEveryTextThatIsShownIsTranslated(t *testing.T) {
-	bundle, err := Load(".")
-	if err != nil {
-		t.Fatal(err)
+// A pull request with a gap fails, but an administrator can merge it all the same: the bundle and the release go on, and the pages
+// show the English text.
+func TestATextWithoutATranslationIsNamedAndStopsNoRelease(t *testing.T) {
+	dir := t.TempDir()
+	if out, err := exec.Command("cp", "-r", "feeds.json", "categories.json", "scripts", "i18n", dir).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
 	}
-	catalog, err := parseCatalog(bundle.Catalog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if missing := untranslated(catalog, bundle.Texts); len(missing) > 0 {
-		if report := strings.Join(missing, "\n"); os.Getenv("UNTRANSLATED") == "allow" {
-			t.Skip(report)
-		} else {
-			t.Error(report)
+	t.Chdir(dir)
+	command := func(args ...string) string {
+		var out bytes.Buffer
+		if err := run(args, &out); err != nil {
+			t.Fatalf("%q: %v", args, err)
 		}
+		return out.String()
+	}
+	before := command("untranslated")
+	raw, err := os.ReadFile("i18n/fr.json")
+	var french map[string]string
+	if err != nil || json.Unmarshal(raw, &french) != nil {
+		t.Fatalf("cannot read the French texts (%v)", err)
+	}
+	const key = "feeds.shared.very_large"
+	delete(french, key)
+	if raw, err = json.Marshal(french); err != nil || os.WriteFile("i18n/fr.json", raw, 0o600) != nil {
+		t.Fatal("cannot write the French texts")
+	}
+	if want := "i18n/fr.json needs \"feeds.shared.very_large\", in English: Very large list.\n"; strings.Contains(before, want) || !strings.Contains(command("untranslated"), want) {
+		t.Errorf("before: %q, now: %q, want in the second only %q", before, command("untranslated"), want)
+	}
+	var bundle Bundle
+	if err := json.Unmarshal([]byte(command("build", "v2026-12-30.1.aaaaaaa")), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if text, ok := bundle.Texts["fr"][key]; ok || bundle.Texts["en"][key] != "Very large list." { // pfBlockerNG takes the English one then
+		t.Errorf("the bundle has the French text %q and the English one %q", text, bundle.Texts["en"][key])
+	}
+	if !strings.Contains(command("page", "v2026-12-30.1.aaaaaaa"), "Very large list.") {
+		t.Error("the web page lacks the text")
 	}
 }
 
 func TestATextThatOnlyAGroupUsesNeedsNoTranslation(t *testing.T) {
 	c := tree(t)
 	c["ipv6"].(map[string]any)["G6"].(map[string]any)["description"] = map[string]any{"i18n": "about"} // also a note of a feed
-	missing := strings.Join(untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}), "\n")
-	if strings.Contains(missing, `"g4"`) || !strings.Contains(missing, `fr.json has no text for "about"`) || !strings.Contains(missing, `pt_BR.json has no text for "large"`) {
+	missing := strings.Join(Untranslated(parsed(t, c), map[string]map[string]string{"en": testTexts()["en"]}), "\n")
+	if strings.Contains(missing, `"g4"`) || !strings.Contains(missing, `fr.json needs "about"`) || !strings.Contains(missing, `pt_BR.json needs "large"`) {
 		t.Errorf("missing: %s", missing)
 	}
-}
-
-// Only the setup wizard shows the description of a group, and only of those that it makes.
-func untranslated(c *Catalog, texts map[string]map[string]string) (missing []string) {
-	for _, s := range c.sections() {
-		for name, group := range s.groups {
-			if !slices.Contains(wizardGroups, s.name+"/"+name) {
-				group.Description.Key = experimentalNote // a text that is always needed, so this adds none
-				s.groups[name] = group
-			}
-		}
-	}
-	shown := c.keys()
-	for key := range texts["en"] {
-		if strings.HasPrefix(key, "categories.") {
-			shown[key] = true
-		}
-	}
-	for _, locale := range []string{"fr", "pt_BR"} {
-		for _, key := range slices.Sorted(maps.Keys(shown)) {
-			if _, ok := texts[locale][key]; !ok {
-				missing = append(missing, fmt.Sprintf("i18n/%s.json has no text for %q", locale, key))
-			}
-		}
-	}
-	return missing
 }
 
 func TestNothingIsSignedWithoutTheKeyThatCoreKnows(t *testing.T) {
