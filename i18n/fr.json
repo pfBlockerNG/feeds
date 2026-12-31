@@ -147,5 +147,10 @@
 	"feeds.shared.qs_track": "Publicités et traceurs",
 	"feeds.shared.qs_mal": "Logiciels malveillants, hameçonnage et logiciels publicitaires",
 	"feeds.shared.pa_same": "N'est plus proposée. La même liste que Phishing Army.",
-	"feeds.ipv4.TOR.BDS_TOR.info": "N'est plus proposée. Non mise à jour depuis décembre 2021."
+	"feeds.ipv4.TOR.BDS_TOR.info": "N'est plus proposée. Non mise à jour depuis décembre 2021.",
+	"feeds.dnsbl.Firebog_Malicious.URLhaus_Mal.info": "N'est plus proposée. La même liste qu'abuse.ch - URLhaus.",
+	"feeds.dnsbl.Malicious2.KAD_BD.info": "N'est plus proposée. La même liste que PolishFiltersTeam KADhosts.",
+	"feeds.dnsbl.Malicious2.Piwik_Spam.info": "N'est plus proposée. La même liste que Matomo Referrer Spam.",
+	"feeds.dnsbl.Firebog_Suspicious.SWC_Zero.info": "N'est plus proposée. La même liste que Someone Who Cares.",
+	"feeds.dnsbl.ADs.Yoyo.info": "N'est plus proposée. La même liste que Peter Lowe's Adservers."
 }

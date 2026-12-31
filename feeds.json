@@ -2895,6 +2895,7 @@
 					"info":		[{"i18n": "feeds.shared.trackers"}]
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Peter Lowe's Adservers (Plain List)",
 					"website":	"https://pgl.yoyo.org/adservers/",
 					"url":		"https://pgl.yoyo.org/adservers/serverlist.php?hostformat=nohtml",
@@ -2908,6 +2909,7 @@
 					"commercial_use":	"unknown",
 					"included_in":	["e979fbff-ba18-405d-a9a5-fa8d070034fd"],
 					"legacy_id":	"yoyo",
+					"info":		[{"i18n": "feeds.dnsbl.ADs.Yoyo.info", "warning": true}],
 					"header":	"Yoyo"
 				}
 			]
@@ -2995,7 +2997,6 @@
 					"license":	"custom",
 					"license_url":	"https://someonewhocares.org/hosts/",
 					"commercial_use":	"no",
-					"included_in":	["0c0bf050-32e9-45e1-a388-0ddc844332fb"],
 					"legacy_id":	"swc",
 					"header":	"SWC"
 				},
@@ -3203,7 +3204,6 @@
 					"license":	"custom",
 					"license_url":	"https://abuse.ch/terms-of-use/",
 					"commercial_use":	"no",
-					"included_in":	["cde453d8-c2e5-46cc-aa2f-d5a309ec0e6f"],
 					"legacy_id":	"abuse_urlhaus",
 					"header":	"Abuse_urlhaus",
 					"alternate": [
@@ -3790,6 +3790,7 @@
 					"header":	"Krog_BD"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"PolishFiltersTeam KADhosts (azet12)",
 					"website":	"https://github.com/azet12/KAD",
 					"url":		"https://raw.githubusercontent.com/azet12/KADhosts/master/KADhosts.txt",
@@ -3804,6 +3805,7 @@
 					"languages":	["pl"],
 					"included_in":	["38f6d886-42ed-422e-9df1-62e35d79fafe"],
 					"legacy_id":	"kad_bd",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.KAD_BD.info", "warning": true}],
 					"header":	"KAD_BD"
 				},
 				{
@@ -3864,6 +3866,7 @@
 					"header":	"JL_BD"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Matomo Referrer Spam (Piwik)",
 					"website":	"https://github.com/piwik/referrer-spam-blacklist",
 					"url":		"https://raw.githubusercontent.com/piwik/referrer-spam-blacklist/master/spammers.txt",
@@ -3877,6 +3880,7 @@
 					"commercial_use":	"yes",
 					"included_in":	["609c7d88-d468-4bd9-8828-aa49a0abb6c8"],
 					"legacy_id":	"piwik_spam",
+					"info":		[{"i18n": "feeds.dnsbl.Malicious2.Piwik_Spam.info", "warning": true}],
 					"header":	"Piwik_Spam"
 				},
 				{
@@ -4123,8 +4127,9 @@
 			"feeds": [
 				{
 					"feed":		"PolishFiltersTeam KADhosts",
-					"website":	"https://github.com/PolishFiltersTeam/KADhosts",
-					"url":		"https://raw.githubusercontent.com/PolishFiltersTeam/KADhosts/master/KADhosts.txt",
+					"website":	"https://github.com/FiltersHeroes/KADhosts",
+					"url":		"https://raw.githubusercontent.com/FiltersHeroes/KADhosts/master/KADhosts.txt",
+					"past_urls":	["https://raw.githubusercontent.com/PolishFiltersTeam/KADhosts/master/KADhosts.txt"],
 					"id":		"38f6d886-42ed-422e-9df1-62e35d79fafe",
 					"categories":	["cat.dnsbl.malware", "cat.dnsbl.phishing"],
 					"method":	"compiled",
@@ -4134,7 +4139,6 @@
 					"license_url":	"https://github.com/FiltersHeroes/KADhosts/blob/master/LICENSE",
 					"commercial_use":	"yes",
 					"languages":	["pl"],
-					"included_in":	["477a3347-8cad-43ff-a481-95493d549a17"],
 					"legacy_id":	"kadhosts",
 					"header":	"KADhosts"
 				},
@@ -4171,8 +4175,9 @@
 				},
 				{
 					"feed":		"Matomo Referrer Spam",
-					"website":	"https://github.com/matomo-org/referrer-spam-blacklist",
-					"url":		"https://raw.githubusercontent.com/matomo-org/referrer-spam-blacklist/master/spammers.txt",
+					"website":	"https://github.com/matomo-org/referrer-spam-list",
+					"url":		"https://raw.githubusercontent.com/matomo-org/referrer-spam-list/master/spammers.txt",
+					"past_urls":	["https://raw.githubusercontent.com/matomo-org/referrer-spam-blacklist/master/spammers.txt"],
 					"id":		"609c7d88-d468-4bd9-8828-aa49a0abb6c8",
 					"categories":	["cat.dnsbl.tracking"],
 					"method":	"curated",
@@ -4181,11 +4186,11 @@
 					"license":	"custom",
 					"license_url":	"https://github.com/matomo-org/referrer-spam-list/blob/master/README.md",
 					"commercial_use":	"yes",
-					"included_in":	["c56756bc-8329-40cc-b37f-6148170ac48d"],
 					"legacy_id":	"matomo_spam",
 					"header":	"Matomo_Spam"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Someone Who Cares (0.0.0.0)",
 					"website":	"https://someonewhocares.org/",
 					"url":		"https://someonewhocares.org/hosts/zero/hosts",
@@ -4199,6 +4204,7 @@
 					"commercial_use":	"no",
 					"included_in":	["aad13a94-191c-48f3-95e4-6adcbe88bba7"],
 					"legacy_id":	"firebog_swc",
+					"info":		[{"i18n": "feeds.dnsbl.Firebog_Suspicious.SWC_Zero.info", "warning": true}],
 					"header":	"SWC_Zero"
 				},
 				{
@@ -4325,7 +4331,6 @@
 					"license":	"custom",
 					"license_url":	"https://pgl.yoyo.org/adservers/",
 					"commercial_use":	"unknown",
-					"included_in":	["33b45d9a-acab-440a-9b4b-dd1fff1b05a2"],
 					"legacy_id":	"pl_adservers",
 					"header":	"PL_Adservers"
 				},
@@ -4647,12 +4652,13 @@
 					"header":	"Risky_Hosts"
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"abuse.ch - URLhaus (Duplicate)",
 					"website":	"https://urlhaus.abuse.ch/api/",
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
 					"credential":	"abuse_ch",
-					"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.shared.abuse_ch_terms"}],
+					"info":		[{"i18n": "feeds.dnsbl.Firebog_Malicious.URLhaus_Mal.info", "warning": true}],
 					"id":		"cde453d8-c2e5-46cc-aa2f-d5a309ec0e6f",
 					"categories":	["cat.dnsbl.malware"],
 					"first_published":	"< 2020-02-11",
