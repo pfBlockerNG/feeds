@@ -345,7 +345,6 @@
 					"commercial_use":	"no",
 					"legacy_id":	"bbc_c2",
 					"header":	"BBC_C2",
-					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-ipmasterlist.txt",
@@ -3119,7 +3118,6 @@
 					"commercial_use":	"no",
 					"legacy_id":	"bbc_dc2",
 					"header":	"BBC_DC2",
-					"info":		[{"i18n": "feeds.shared.bambenek_registration"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist.txt",
@@ -3414,7 +3412,7 @@
 					"included_in":	["3faf20fc-bc7d-453b-8117-64688e27647f"],
 					"legacy_id":	"bbc_dga",
 					"header":	"BBC_DGA",
-					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}, {"i18n": "feeds.shared.bambenek_registration"}],
+					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed.gz",
