@@ -55,8 +55,8 @@ func (f Feed) Linked() bool {
 	return f.Credential == "" && !strings.ContainsAny(f.URL, "{}") && !strings.Contains(f.URL, "_API_KEY_")
 }
 
-// Made is the feed's method in words.
-func (f Facts) Made() string { return cmp.Or(methods[f.Method], "Unknown") }
+// Made is the feed's method in words, or empty when it is not known.
+func (f Facts) Made() string { return methods[f.Method] }
 
 // Commercial is whether the feed's terms allow commercial use, in words.
 func (f Facts) Commercial() string { return commercialUses[f.CommercialUses()] }
@@ -78,13 +78,13 @@ func (f Facts) CommercialUses() CommercialUse { return cmp.Or(f.CommercialUse, C
 // Licensed is License, which is unknown when nobody looked.
 func (f Facts) Licensed() string { return cmp.Or(f.License, string(LicenseUnknown)) }
 
-// Terms is the feed's license in words.
+// Terms is the feed's license in words, or empty when it is not known.
 func (f Facts) Terms() string {
 	switch License(f.Licensed()) {
 	case LicenseCustom:
 		return "Provider's own terms"
 	case LicenseUnknown:
-		return "Unknown"
+		return ""
 	}
 	return f.License
 }
@@ -92,11 +92,11 @@ func (f Facts) Terms() string {
 // units are the words for the units of an update frequency, by all but its number.
 var units = map[string]string{"PTM": "minute", "PTH": "hour", "PD": "day", "PW": "week", "PM": "month"}
 
-// Updated is the feed's update frequency in words.
+// Updated is the feed's update frequency in words, or empty when it is not known.
 func (f Facts) Updated() string {
 	switch f.UpdateFrequency {
 	case "":
-		return "Unknown"
+		return ""
 	case "irregular":
 		return "Irregular"
 	}

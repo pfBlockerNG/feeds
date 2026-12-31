@@ -108,12 +108,12 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .notes .warning{color:var(--amber)}
 td{vertical-align:top}
 td .notes{margin:0;padding:0;list-style:none;white-space:normal}
-.group td{white-space:normal}
+.group td,.group th:nth-child(4){white-space:normal}
 td.feed{min-width:260px}
 td.addr{min-width:200px;overflow-wrap:anywhere}
 .use{text-align:center}
-.use span{font-size:1.3rem;font-weight:700;line-height:1}
-.use .yes{color:#5FD38D}.use .no{color:#FF5A5A}.use .unknown{color:var(--muted)}
+td [role=img]{font-size:1.3rem;font-weight:700;line-height:1}
+td .yes{color:#5FD38D}td .no{color:#FF5A5A}td .unknown{color:var(--muted)}
 [hidden]{display:none!important}
 </style></head><body>
 <a class="skip" href="#main-content">Skip to content</a>
@@ -157,6 +157,7 @@ td.addr{min-width:200px;overflow-wrap:anywhere}
 </div>
 </header>
 {{define "time"}}<time datetime="{{.Format "2006-01-02T15:04:05Z07:00"}}">{{.Format "02 Jan 2006, 15:04"}} UTC</time>{{end}}
+{{define "unknown"}}<span class="unknown" role="img" aria-label="Unknown" title="Unknown">?</span>{{end}}
 {{define "notes"}}{{if .}}<ul class="notes">{{range .}}<li{{if .Warning}} class="warning"{{end}}>{{if .Warning}}Warning: {{end}}{{text .Key}}</li>{{end}}</ul>{{end}}{{end}}
 <main id="main-content" class="pkg-shell">
 <section class="pkg-hero"><p class="eyebrow">Official feeds catalog</p><h1>pfBlockerNG feeds.</h1>
@@ -183,8 +184,8 @@ td.addr{min-width:200px;overflow-wrap:anywhere}
 {{range .Kinds}}{{$headers := .Headers}}<section class="kind"><h3 id="{{.ID}}">{{.Title}}</h3>
 {{range .Categories}}<details class="group"><summary><b>{{text .Label.Key}}</b> <span class="badge pfb-count">{{len .Rows}}</span></summary>
 <p class="blurb">{{text .Description.Key}}</p>
-<div class="tablewrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Address</th><th scope="col">Made</th><th scope="col">Updated</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr></thead><tbody>
-{{range .Rows}}<tr data-id="{{.ID}}" data-name="{{.Name}} {{.Header}} {{.URL}}" data-first="{{.FirstPublished}}" data-license="{{.Licensed}}" data-commercial="{{.CommercialUses}}" data-account="{{if .Account}}yes{{else}}no{{end}}" data-languages="{{range $i, $code := .Languages}}{{if $i}} {{end}}{{$code}}{{end}}" data-discontinued="{{if .Status.Gone}}yes{{else}}no{{end}}"><td class="feed">{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge">Alternative</span>{{end}}{{if .Status.Gone}}<span class="badge">Discontinued</span>{{else if .Status.Experimental}}<span class="badge">Experimental</span>{{end}}{{range .Languages}}<span class="badge">{{language .}}</span>{{end}}<br><code>{{.Header}}</code>{{template "notes" .Info}}<ul class="notes">{{with .IncludedIn}}<li>Already included in: {{range $i, $id := .}}{{if $i}}, {{end}}{{index $headers $id}}{{end}}</li>{{end}}{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{.Made}}</td><td>{{.Updated}}</td><td>{{if .FirstPublished}}<a href="{{.FirstPublishedURL}}">{{.FirstPublished}}</a>{{else}}Unknown{{end}}</td><td>{{if .LicenseURL}}<a href="{{.LicenseURL}}">{{.Terms}}</a>{{else}}{{.Terms}}{{end}}</td><td class="use"><span class="{{.CommercialUses}}" role="img" aria-label="Commercial use: {{.Commercial}}" title="Commercial use: {{.Commercial}}">{{.CommercialMark}}</span></td></tr>
+<div class="tablewrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Address</th><th scope="col">Made</th><th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr></thead><tbody>
+{{range .Rows}}<tr data-id="{{.ID}}" data-name="{{.Name}} {{.Header}} {{.URL}}" data-first="{{.FirstPublished}}" data-license="{{.Licensed}}" data-commercial="{{.CommercialUses}}" data-account="{{if .Account}}yes{{else}}no{{end}}" data-languages="{{range $i, $code := .Languages}}{{if $i}} {{end}}{{$code}}{{end}}" data-discontinued="{{if .Status.Gone}}yes{{else}}no{{end}}"><td class="feed">{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge">Alternative</span>{{end}}{{if .Status.Gone}}<span class="badge">Discontinued</span>{{else if .Status.Experimental}}<span class="badge">Experimental</span>{{end}}{{range .Languages}}<span class="badge">{{language .}}</span>{{end}}<br><code>{{.Header}}</code>{{template "notes" .Info}}<ul class="notes">{{with .IncludedIn}}<li>Already included in: {{range $i, $id := .}}{{if $i}}, {{end}}{{index $headers $id}}{{end}}</li>{{end}}{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{with .Made}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{with .Updated}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{if .FirstPublished}}<a href="{{.FirstPublishedURL}}">{{.FirstPublished}}</a>{{else}}{{template "unknown"}}{{end}}</td><td>{{if .LicenseURL}}<a href="{{.LicenseURL}}">{{end}}{{with .Terms}}{{.}}{{else}}{{template "unknown"}}{{end}}{{if .LicenseURL}}</a>{{end}}</td><td class="use"><span class="{{.CommercialUses}}" role="img" aria-label="Commercial use: {{.Commercial}}" title="Commercial use: {{.Commercial}}">{{.CommercialMark}}</span></td></tr>
 {{end}}</tbody></table></div></details>
 {{end}}</section>
 {{end}}</section></main>
