@@ -4703,7 +4703,7 @@
 			"feeds": [
 				{
 					"status":	"discontinued",
-					"feed":		"ZeroDot1 CoinBlockerLists",
+					"feed":		"CoinBlocker (Browser, Hosts Format)",
 					"website":	"https://gitlab.com/ZeroDot1/CoinBlockerLists",
 					"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/hosts_browser",
 					"id":		"2358073a-37a3-4203-8185-37a8ded20d78",

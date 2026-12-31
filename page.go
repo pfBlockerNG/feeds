@@ -27,7 +27,7 @@ type row struct {
 }
 
 // Rows are the group's feeds, each followed by its alternates. An alternate has the website, the categories and the facts of its feed, and
-// its name, state, notes and links unless it has its own. A discontinued group has no other feeds.
+// its state, notes and links unless it has its own ones. A discontinued group has no other feeds.
 func (g Group) Rows() (rows []row) {
 	for _, feed := range g.Feeds {
 		if g.Status.Gone() {
@@ -35,7 +35,7 @@ func (g Group) Rows() (rows []row) {
 		}
 		rows = append(rows, row{Feed: feed})
 		for _, alt := range feed.Alternate {
-			alt.Name, alt.Website, alt.Categories, alt.Facts = cmp.Or(alt.Name, feed.Name), feed.Website, feed.Categories, feed.Facts
+			alt.Website, alt.Categories, alt.Facts = feed.Website, feed.Categories, feed.Facts
 			if alt.Status == "" || feed.Status.Gone() {
 				alt.Status = feed.Status
 			}
@@ -150,7 +150,7 @@ func writePage(w io.Writer, bundle *Bundle, catalog *Catalog, now time.Time) err
 		})
 		for i, r := range rows {
 			rows[i].Account = r.Register != "" || len(catalog.Credentials[r.Credential].Fields) > 0
-			k.Names[r.ID] = cmp.Or(r.Name, r.Header)
+			k.Names[r.ID] = r.Name
 			if r.Status.Gone() {
 				gone++
 			} else {

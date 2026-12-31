@@ -36,6 +36,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		"delist": "https://acme.example/delist", "donate": "https://acme.example/donate", "categories": []any{"cat.ip.spam-mail", "cat.ip.attackers"},
 		"method": "honeypot", "first_published": "< 2010", "first_published_url": "https://acme.example/since", "update_frequency": "PT30M",
 		"license": "custom", "license_url": "https://acme.example/terms", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["feed"] = "<b>Acme\"</b>"
 	open := feed(c, "ipv4", "G4", 1)
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
 		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
@@ -160,6 +161,7 @@ func TestThePageFindsSortsAndFiltersItsFeeds(t *testing.T) {
 	}
 	c := tree(t)
 	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "license": "ISC", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["feed"] = "Acme"
 	maps.Copy(feed(c, "ipv6", "G6", 0), map[string]any{"feed": "Zulu", "header": "Open", "url": "http://open.example/a.txt"}) // the same list as the next, but another feed
 	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT", "commercial_use": "yes"})
 	// Each step adds the headings and feeds that show, with the summary of their category, and what the search says.

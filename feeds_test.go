@@ -49,10 +49,10 @@ func tree(t *testing.T) map[string]any {
 	    "username": {"label": {"i18n": "credentials.acme.username.label"}, "secret": false},
 	    "token": {"label": {"i18n": "credentials.acme.token.label"}, "secret": true}}}},
 	  "ipv4": {"G4": {"description": {"i18n": "g4"},
-	    "feeds": [{"id": "keyed", "categories": ["cat.ip.attackers"], "header": "Keyed", "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}], "url": "https://acme.example/list?k={token}", "credential": "acme",
-	    "alternate": [{"id": "alt", "header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"id": "open", "categories": ["cat.ip.attackers"], "legacy_id": "open_text", "header": "Open", "url": "http://open.example/a.txt"}]}},
-	  "ipv6": {"G6": {"description": {"i18n": "g6"}, "feeds": [{"id": "page", "categories": ["cat.ip.attackers"], "header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
-	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"id": "old", "categories": ["cat.dnsbl.ads"], "header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`)), &c); err != nil {
+	    "feeds": [{"id": "keyed", "categories": ["cat.ip.attackers"], "feed": "Keyed", "header": "Keyed", "info": [{"i18n": "about"}, {"i18n": "large", "warning": true}], "url": "https://acme.example/list?k={token}", "credential": "acme",
+	    "alternate": [{"id": "alt", "feed": "Alt", "header": "Alt", "url": "https://alt.example/list", "info": [{"i18n": "alt"}]}]}, {"id": "open", "categories": ["cat.ip.attackers"], "legacy_id": "open_text", "feed": "Open", "header": "Open", "url": "http://open.example/a.txt"}]}},
+	  "ipv6": {"G6": {"description": {"i18n": "g6"}, "feeds": [{"id": "page", "categories": ["cat.ip.attackers"], "feed": "Page", "header": "Page", "url": "https://page.example/", "script": "ip_pre_pfB_Page.star"}]}},
+	  "dnsbl": {"D": {"description": {"i18n": "d"}, "feeds": [{"id": "old", "categories": ["cat.dnsbl.ads"], "feed": "Old", "header": "Old", "url": "https://old.example/?k=_API_KEY_", "status": "discontinued"}]}}}`)), &c); err != nil {
 		t.Fatal(err)
 	}
 	return c
@@ -183,14 +183,17 @@ func TestFaultsAreReported(t *testing.T) {
 		`"a/b" is not a header`: func(c map[string]any) { open(c)["header"] = "a/b" },
 		"has this header twice": func(c map[string]any) { open(c)["header"] = "ALT" },
 		`"Open" is the header of ipv4/G4/Open and ipv4/H4/Open`: func(c map[string]any) {
-			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "categories": []any{"cat.ip.attackers"}, "header": "Open", "url": "http://open.example/b.txt"}}}
+			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "categories": []any{"cat.ip.attackers"}, "feed": "Other", "header": "Open", "url": "http://open.example/b.txt"}}}
 		},
 		`"acme  LIST" is the name of ipv4/G4/Keyed and ipv4/G4/Open`: func(c map[string]any) {
 			keyed(c)["feed"], open(c)["feed"] = "Acme List", "acme  LIST"
 			keyed(c)["alternate"].([]any)[0].(map[string]any)["feed"] = "Acme List (All)"
 		},
-		`"Acme" is the name of ipv4/G4/Keyed and ipv4/G4/Alt`: func(c map[string]any) { keyed(c)["feed"] = "Acme" }, // an alternate has that of its feed
-		`"alt" is the name of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["feed"] = "alt" },   // without a name, the pages show the header
+		"ipv4/G4/Alt: no name": func(c map[string]any) { delete(keyed(c)["alternate"].([]any)[0].(map[string]any), "feed") },
+		`"open" is the name of ipv4/G4/Open and ipv4/H4/Other`: func(c map[string]any) { // in another group
+			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "categories": []any{"cat.ip.attackers"}, "feed": "open", "header": "Other", "url": "http://open.example/b.txt"}}}
+		},
+		"ipv4/G4/Open: no name": func(c map[string]any) { delete(open(c), "feed") },
 		"ipv4/G4/Open: its categories are of lists to allow, but the action of the group is \"\"": func(c map[string]any) {
 			open(c)["categories"] = []any{"cat.ip.allow"}
 		},
@@ -412,7 +415,7 @@ func TestTheFactsOfAFeedHaveAFixedForm(t *testing.T) {
 	c = tree(t) // the same, with the alternate after the feed
 	page := feed(c, "ipv6", "G6", 0)
 	page["categories"] = []any{"cat.ip.spam-mail"}
-	page["alternate"] = []any{map[string]any{"id": id("late"), "header": "Late", "url": feed(c, "ipv4", "G4", 1)["url"]}}
+	page["alternate"] = []any{map[string]any{"id": id("late"), "feed": "Late", "header": "Late", "url": feed(c, "ipv4", "G4", 1)["url"]}}
 	if got := all(c); len(got) != 1 || got[0] != "http://open.example/a.txt: one source has the same categories everywhere" {
 		t.Errorf("a later alternate at the address of a feed with other categories: faults %q", got)
 	}
@@ -993,9 +996,9 @@ func TestAnExperimentalFeedSaysSoEverywhere(t *testing.T) {
 }
 
 func TestLoadRefusesAFaultAndAFileFromOutsideTheCheckout(t *testing.T) {
-	good := withIDs(`{"ipv4": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a4", "categories": ["cat.ip.a"], "header": "A", "url": "https://a.example/"}]}},
-	  "ipv6": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a6", "categories": ["cat.ip.a"], "header": "A", "url": "https://a.example/"}]}},
-	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a", "categories": ["cat.dnsbl.a"], "header": "A", "url": "https://a.example/"}]}}}`)
+	good := withIDs(`{"ipv4": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a4", "categories": ["cat.ip.a"], "feed": "A", "header": "A", "url": "https://a.example/"}]}},
+	  "ipv6": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a6", "categories": ["cat.ip.a"], "feed": "A", "header": "A", "url": "https://a.example/"}]}},
+	  "dnsbl": {"G": {"description": {"i18n": "g"}, "feeds": [{"id": "a", "categories": ["cat.dnsbl.a"], "feed": "A", "header": "A", "url": "https://a.example/"}]}}}`)
 	categories := `{"ip": [{"id": "cat.ip.a", "label": {"i18n": "categories.ip.a.label"}, "description": {"i18n": "categories.ip.a.description"}}], "dnsbl": [{"id": "cat.dnsbl.a", "label": {"i18n": "categories.dnsbl.a.label"}, "description": {"i18n": "categories.dnsbl.a.description"}}]}`
 	texts := `{"g": "G", "feeds.shared.experimental": "E", "categories.ip.a.label": "A", "categories.ip.a.description": "A", "categories.dnsbl.a.label": "A", "categories.dnsbl.a.description": "A"}`
 	outside := filepath.Join(t.TempDir(), "outside")
