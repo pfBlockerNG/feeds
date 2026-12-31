@@ -185,6 +185,12 @@ func TestFaultsAreReported(t *testing.T) {
 		`"Open" is the header of ipv4/G4/Open and ipv4/H4/Open`: func(c map[string]any) {
 			c["ipv4"].(map[string]any)["H4"] = map[string]any{"description": map[string]any{"i18n": "g4"}, "feeds": []any{map[string]any{"id": id("other"), "categories": []any{"cat.ip.attackers"}, "header": "Open", "url": "http://open.example/b.txt"}}}
 		},
+		`"acme  LIST" is the name of ipv4/G4/Keyed and ipv4/G4/Open`: func(c map[string]any) {
+			keyed(c)["feed"], open(c)["feed"] = "Acme List", "acme  LIST"
+			keyed(c)["alternate"].([]any)[0].(map[string]any)["feed"] = "Acme List (All)"
+		},
+		`"Acme" is the name of ipv4/G4/Keyed and ipv4/G4/Alt`: func(c map[string]any) { keyed(c)["feed"] = "Acme" }, // an alternate has that of its feed
+		`"alt" is the name of ipv4/G4/Alt and ipv4/G4/Open`:   func(c map[string]any) { open(c)["feed"] = "alt" },   // without a name, the pages show the header
 		"ipv4/G4/Open: its categories are of lists to allow, but the action of the group is \"\"": func(c map[string]any) {
 			open(c)["categories"] = []any{"cat.ip.allow"}
 		},

@@ -26,8 +26,8 @@ type row struct {
 	Account   bool // whether the user needs one
 }
 
-// Rows are the group's feeds, each followed by its alternates. An alternate has the name, the website, the categories and the facts of its
-// feed, and its state, notes and links unless it has its own. A discontinued group has no other feeds.
+// Rows are the group's feeds, each followed by its alternates. An alternate has the website, the categories and the facts of its feed, and
+// its name, state, notes and links unless it has its own. A discontinued group has no other feeds.
 func (g Group) Rows() (rows []row) {
 	for _, feed := range g.Feeds {
 		if g.Status.Gone() {
@@ -35,7 +35,7 @@ func (g Group) Rows() (rows []row) {
 		}
 		rows = append(rows, row{Feed: feed})
 		for _, alt := range feed.Alternate {
-			alt.Name, alt.Website, alt.Categories, alt.Facts = feed.Name, feed.Website, feed.Categories, feed.Facts
+			alt.Name, alt.Website, alt.Categories, alt.Facts = cmp.Or(alt.Name, feed.Name), feed.Website, feed.Categories, feed.Facts
 			if alt.Status == "" || feed.Status.Gone() {
 				alt.Status = feed.Status
 			}

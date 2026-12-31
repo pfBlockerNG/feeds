@@ -22,7 +22,10 @@ This repository holds addresses, scripts and texts, never the content of a feed.
 
 1. Edit `feeds.json` or `scripts/`. When a feed moves, put its former address in `past_urls`.
 2. Give a new feed its `categories`: every kind that its provider or the list itself says it blocks, such as `["cat.dnsbl.ads", "cat.dnsbl.tracking"]`. An alternate names none: it has those of its feed. An IPv4 and an IPv6 list of the same source have the same ones. A list to allow has `cat.ip.allow` or `cat.dnsbl.allow`, and only such a list may stand in a group with the action `permit`. An IP one must: pfBlockerNG starts a new group for it as Disabled. For a DNSBL one, look at its lines, because pfBlockerNG adds it with the action of its group: plain names or `hosts` lines need `permit`, as Deny blocks them. Adblock exceptions (`@@||name^`) need `block`, as pfBlockerNG ignores Adblock rules in a feed with the action Permit. When the provider has both forms, take the Adblock one: it is richer, so an exception that the list needs later is easier to write in it than in plain names.
-3. When a feed is a copy that another site made of a list, such as those of Firebog, say so in its name: `EasyList (Firebog)`.
+3. Give each feed and each alternate a name (`feed`) of its own, because the pages show nothing else to tell them apart. The check refuses a name that another feed of the same section (`ipv4`, `ipv6` or `dnsbl`) has, also when only capitals or spaces differ. Write the name of a provider the same way in all its feeds, as the provider writes it.
+   - **Another version or another source of a feed:** the main one keeps the plain name, and the others say in parentheses what is different: `EasyList` and `EasyList (Firebog)`, or `Stop Forum Spam` and `Stop Forum Spam (Last 7 Days)`.
+   - **Different feeds of one provider:** a hyphen between spaces, and then what the list is: `Blocklist DE - SSH` and `Blocklist DE - Apache`.
+   - **Both:** the hyphen comes first: `Bambenek Consulting - C2 IPs (All Families)`.
 4. For a new category, credential set or field, a description or a note, name its key in `feeds.json` or `categories.json` and add its text to every file of `i18n/`. The description of a group mostly needs only English (see [Translations](#translations)).
 5. Run `go test ./...`, and `go -C scripttest test ./...` for a script. The test of the web page needs Chrome, in the `PATH` or named by `$CHROME`, and is skipped without it.
 6. Open a pull request. Its check lists every feed that is newly offered, every feed whose address changed, and every host that newly receives a user's credentials. Look at each of them before you approve.
@@ -75,7 +78,7 @@ A list of a firewall can name a feed or a script of this repository, so the chec
 ]
 ```
 
-`info` is a list of notes of a feed, each shown on a line of its own. A group has none: no page shows a group, only its feeds. pfBlockerNG's setup wizard stores the description of `ipv4/PRI1` and of `dnsbl/ADs_Basic` with the groups that it makes. A text has no layout: no line break, no HTML and no `-LB-`. A text that several feeds use has a key under `feeds.shared.`. Lists that share the name of a provider each have a note of a few words that tells them apart, such as `Only Tor exit nodes`. An alternate with notes of its own does not show those of its feed, so repeat a warning that applies to both.
+`info` is a list of notes of a feed, each shown on a line of its own. A group has none: no page shows a group, only its feeds. pfBlockerNG's setup wizard stores the description of `ipv4/PRI1` and of `dnsbl/ADs_Basic` with the groups that it makes. A text has no layout: no line break, no HTML and no `-LB-`. A text that several feeds use has a key under `feeds.shared.`. Lists of one provider each have a note of a few words that tells them apart, such as `Only Tor exit nodes`. An alternate with notes of its own does not show those of its feed, so repeat a warning that applies to both.
 
 `"warning": true` marks a note to see before choosing the feed: false positives, blocking that breaks something, a very large list, a paid subscription, or a feed that no longer works.
 

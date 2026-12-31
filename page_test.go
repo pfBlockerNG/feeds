@@ -39,7 +39,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	open := feed(c, "ipv4", "G4", 1)
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
 		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
-		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
+		"alternate": []any{map[string]any{"feed": "Open (All)", "header": "OpenAlt", "url": "https://open.example/b.txt"}}})
 	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
 	merge(feed(c, "ipv6", "G6", 0), map[string]any{"license": "unknown", "license_url": "https://page.example/terms"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
@@ -67,7 +67,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		// An alternate has what it does not say itself from its feed.
 		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + `<code>Alt</code><ul class="notes"><li>Alternate</li></ul><ul class="notes">` + links + `</ul></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
 		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
-		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
+		`>Open (All)<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
 		`<td>` + unknown + `</td><td>` + unknown + `</td><td>` + unknown + `</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
 		`<td>` + unknown + `</td><td class="use">`,                          // a license that is not known
 		`<td><a href="https://page.example/terms">` + unknown + `</a></td>`, // terms that nobody could classify

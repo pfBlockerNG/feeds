@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"html"
 	"maps"
@@ -71,7 +72,7 @@ type Feed struct {
 	ID         string            `json:"id"`         // a list of a firewall names its feed by it, so it never changes
 	LegacyID   string            `json:"legacy_id"`  // finds the feed for a list of a version whose lists hold no ID, by the name that the feed had
 	Categories []string          `json:"categories"` // the ID of each kind that it blocks; an alternate has those of its feed and names none
-	Name       string            `json:"feed"`
+	Name       string            `json:"feed"`       // of the feed for people; an alternate has one of its own
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
 	PastURLs   []string          `json:"past_urls"`
@@ -217,6 +218,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		if len(s.groups) == 0 {
 			fault("%s: no group", s.name)
 		}
+		names := map[string]string{} // where each name is, whatever its capitals and spaces: a page shows only the name of a feed, so no two have the same
 		for g, group := range s.groups {
 			if !name.MatchString(g) || len(group.Feeds) == 0 {
 				fault("%s/%s: not a group name, or a group without a feed", s.name, g)
@@ -227,6 +229,12 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			for _, row := range group.Rows() {
 				if !row.Status.Gone() {
 					choices[row.ID] = s.name
+				}
+				where, shown := s.name+"/"+g+"/"+row.Header, cmp.Or(row.Name, row.Header)
+				if key := strings.ToLower(strings.Join(strings.Fields(shown), " ")); names[key] == "" {
+					names[key] = where
+				} else {
+					fault("%q is the name of %s and %s", shown, names[key], where)
 				}
 			}
 			for _, feed := range group.Feeds {
