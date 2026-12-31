@@ -62,6 +62,7 @@
 	"feeds.shared.aggressive": "Contient des adresses signalées pour du spam sur des forums web. Utile surtout pour protéger les serveurs web. Peut aussi bloquer des visiteurs légitimes.",
 	"feeds.shared.from_urls": "Peut bloquer un site entier à cause d'une seule page malveillante.",
 	"feeds.shared.very_large": "Cette liste peut être très volumineuse.",
+	"feeds.shared.discontinued_by_provider": "N'est plus proposée, à la demande de son fournisseur.",
 	"feeds.shared.subscription_only": "Nécessite un abonnement payant.",
 	"feeds.shared.qfeeds_token": "Nécessite un jeton d'API. Avec un jeton gratuit, vous recevez de nouvelles données une fois par jour.",
 	"feeds.shared.bambenek_registration": "Nécessite une inscription. La licence se trouve à l'adresse https://faf.bambenekconsulting.com/feeds/license.txt",
