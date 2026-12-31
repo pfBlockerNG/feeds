@@ -119,10 +119,13 @@ func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, tree(t)), testCategories(), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("the valid catalog has faults: %q", faults)
 	}
-	exceptions := tree(t) // a DNSBL list to allow stands in a group that blocks
-	exceptions["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.allow"}
-	if faults := Faults(parsed(t, exceptions), testCategories(), testScripts, testTexts()); len(faults) > 0 {
-		t.Fatalf("a DNSBL list of exceptions has faults: %q", faults)
+	for _, action := range []string{"block", "permit"} { // a DNSBL list to allow has Adblock exceptions, or plain names
+		allowed := tree(t)
+		group := allowed["dnsbl"].(map[string]any)["D"].(map[string]any)
+		group["action"], group["feeds"].([]any)[0].(map[string]any)["categories"] = action, []any{"cat.dnsbl.allow"}
+		if faults := Faults(parsed(t, allowed), testCategories(), testScripts, testTexts()); len(faults) > 0 {
+			t.Fatalf("a DNSBL list to allow in a group with the action %s has faults: %q", action, faults)
+		}
 	}
 	mixed := tree(t) // each feed has a script of its own
 	feed(mixed, "ipv4", "G4", 1)["script"] = "ip_pre_pfB_Page.star"
@@ -175,15 +178,11 @@ func TestFaultsAreReported(t *testing.T) {
 		"ipv4/G4/Open: its categories are of lists to allow, but the action of the group is \"\"": func(c map[string]any) {
 			open(c)["categories"] = []any{"cat.ip.allow"}
 		},
-		"dnsbl/D: the action of a DNSBL group is never permit": func(c map[string]any) {
-			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
-			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.allow"}
-		},
 		"dnsbl/D/Old: its categories are of lists to allow and of lists to block": func(c map[string]any) {
 			c["dnsbl"].(map[string]any)["D"].(map[string]any)["feeds"].([]any)[0].(map[string]any)["categories"] = []any{"cat.dnsbl.ads", "cat.dnsbl.allow"}
 		},
-		"ipv4/G4/Open: its categories are of lists to block, but the action of the group is \"permit\"": func(c map[string]any) {
-			c["ipv4"].(map[string]any)["G4"].(map[string]any)["action"] = "permit"
+		"dnsbl/D/Old: its categories are of lists to block, but the action of the group is \"permit\"": func(c map[string]any) {
+			c["dnsbl"].(map[string]any)["D"].(map[string]any)["action"] = "permit"
 		},
 		`"ftp://x/" is not a web`:                                       func(c map[string]any) { open(c)["url"] = "ftp://x/" },
 		`"https:///x" is not a web`:                                     func(c map[string]any) { open(c)["url"] = "https:///x" },
