@@ -83,7 +83,7 @@ func testCategories() *Categories {
 		key := strings.Replace(id, "cat.", "categories.", 1)
 		return Category{ID: id, Label: Text{key + ".label"}, Description: Text{key + ".description"}}
 	}
-	return &Categories{IP: []Category{category("cat.ip.attackers"), category("cat.ip.spam-mail")}, DNSBL: []Category{category("cat.dnsbl.ads"), category("cat.dnsbl.allow")}}
+	return &Categories{IP: []Category{category("cat.ip.attackers"), category("cat.ip.spam-mail"), category("cat.ip.allow")}, DNSBL: []Category{category("cat.dnsbl.ads"), category("cat.dnsbl.allow")}}
 }
 
 func testTexts() map[string]map[string]string {
@@ -92,6 +92,7 @@ func testTexts() map[string]map[string]string {
 			"d": "D", "g4": "G4", "about": "About", "large": "Large", "feeds.shared.experimental": "Experimental", "alt": "Alternate", "g6": "G6",
 			"categories.ip.attackers.label": "Attackers", "categories.ip.attackers.description": "They attack",
 			"categories.ip.spam-mail.label": "Spam", "categories.ip.spam-mail.description": "They send spam",
+			"categories.ip.allow.label": "Allow lists", "categories.ip.allow.description": "They may pass",
 			"categories.dnsbl.ads.label": "Ads", "categories.dnsbl.ads.description": "They show ads",
 			"categories.dnsbl.allow.label": "Allow lists", "categories.dnsbl.allow.description": "They may stay"},
 		"pt_BR": {"credentials.acme.username.label": "Nome de usuário"}, "zh_Hans_CN": {}, "es_419": {},
@@ -118,6 +119,15 @@ func TestTheRepositoryCanBeReleased(t *testing.T) {
 func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, tree(t)), testCategories(), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("the valid catalog has faults: %q", faults)
+	}
+	allowedIP := tree(t)
+	g4 := allowedIP["ipv4"].(map[string]any)["G4"].(map[string]any)
+	g4["action"] = "permit"
+	for _, each := range g4["feeds"].([]any) {
+		each.(map[string]any)["categories"] = []any{"cat.ip.allow"}
+	}
+	if faults := Faults(parsed(t, allowedIP), testCategories(), testScripts, testTexts()); len(faults) > 0 {
+		t.Fatalf("an IP list to allow in a group with the action permit has faults: %q", faults)
 	}
 	for _, action := range []string{"block", "permit"} { // a DNSBL list to allow has Adblock exceptions, or plain names
 		allowed := tree(t)

@@ -242,7 +242,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				switch {
 				case allows && len(feed.Categories) > 1:
 					fault("%s/%s/%s: its categories are of lists to allow and of lists to block", s.name, g, feed.Header)
-				case s.kind == "ip" && allows && !permits:
+				case s.kind == KindIP && allows && !permits:
 					fault("%s/%s/%s: its categories are of lists to allow, but the action of the group is %q", s.name, g, feed.Header, group.Action)
 				case permits && !allows:
 					fault("%s/%s/%s: its categories are of lists to block, but the action of the group is %q", s.name, g, feed.Header, group.Action)

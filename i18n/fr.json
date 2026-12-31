@@ -83,6 +83,6 @@
 	"feeds.dnsbl.Email.Edwin_Email.info": "Peut aussi bloquer Gmail, Outlook et Yahoo.",
 	"feeds.dnsbl.Adult.OISD_NSFW.info": "Recommandée. Pour la plupart des réseaux, cette liste suffit à bloquer les contenus pour adultes.",
 	"feeds.dnsbl.Adult.HaGeZi_NSFW.info": "Une alternative à OISD NSFW.",
-	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Certaines listes bloquent des serveurs par lesquels passent des liens dans les résultats de recherche et les e-mails, ce qui empêche ces liens de s'ouvrir. Cette liste autorise ces serveurs. Ils peuvent voir sur quels liens vous cliquez. Laissez l'action sur Refuser : cette liste contient des exceptions, que l'action Autoriser ignore.",
+	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Certaines listes bloquent des serveurs par lesquels passent des liens dans les résultats de recherche et les e-mails, ce qui empêche ces liens de s'ouvrir. Cette liste autorise ces serveurs. Ils peuvent voir sur quels liens vous cliquez. Laissez l'action sur Refuser : ce sont des règles d'autorisation Adblock, ignorées avec Autoriser.",
 	"feeds.shared.abuse_ch_terms": "Nécessite une Auth-Key gratuite d'abuse.ch. Un usage commercial peut exiger un abonnement payant."
 }

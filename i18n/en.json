@@ -119,7 +119,7 @@
 	"feeds.dnsbl.Adult.OISD_NSFW.info": "Recommended. Most networks need only this list to block adult content.",
 	"feeds.dnsbl.Adult.HaGeZi_NSFW.info": "An alternative to OISD NSFW.",
 	"feeds.dnsbl.Compilation.description": "Compilation - feeds that aggregate other feeds",
-	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Some feeds block servers that links in search results and emails go through, so the links do not open. This list allows these servers. They can see what you click. Keep the action on Deny: the list consists of exceptions, which Permit ignores.",
+	"feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info": "Some feeds block servers that links in search results and emails go through, so the links do not open. This list allows these servers. They can see what you click. Keep the action on Deny: these are Adblock allow rules, which Permit ignores.",
 	"feeds.shared.suspicious": "Suspicious domains",
 	"feeds.shared.advertising": "Advertising domains",
 	"feeds.shared.tracking": "Tracking domains",
