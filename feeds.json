@@ -81,7 +81,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
-					"feed":		"Abuse Feodo Tracker",
+					"feed":		"abuse.ch - Feodo Tracker",
 					"website":	"https://feodotracker.abuse.ch/",
 					"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt",
 					"id":		"6459378a-f4af-4460-9e6e-fd2c410461fb",
@@ -105,6 +105,7 @@
 							"id":		"5de84f5c-5e30-4399-89c3-8065270d590e",
 							"included_in":	["fa91ccac-0256-4a13-8aec-2f8fe524b4af", "f1df07a6-aacd-4b74-a9ee-572dc4c572ba"],
 							"legacy_id":	"abuse_feodo_c2_med",
+							"feed":		"abuse.ch - Feodo Tracker (Last 30 Days)",
 							"header":	"Abuse_Feodo_C2_med",
 							"info":		[{"i18n": "feeds.shared.feodo_empty", "warning": true}, {"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_med.info"}]
 							},
@@ -112,6 +113,7 @@
 							"url":		"https://feodotracker.abuse.ch/downloads/ipblocklist_aggressive.txt",
 							"id":		"fa91ccac-0256-4a13-8aec-2f8fe524b4af",
 							"legacy_id":	"abuse_feodo_c2_agr",
+							"feed":		"abuse.ch - Feodo Tracker (All Time)",
 							"header":	"Abuse_Feodo_C2_Agr",
 							"info":		[{"i18n": "feeds.ipv4.PRI1.Abuse_Feodo_C2_Agr.info", "warning": true}]
 							}
@@ -119,7 +121,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Abuse Ransomware Tracker",
+					"feed":		"abuse.ch - Ransomware Tracker",
 					"website":	"https://ransomwaretracker.abuse.ch/",
 					"url":		"https://ransomwaretracker.abuse.ch/downloads/RW_IPBL.txt",
 					"id":		"d41046a8-3d05-43d6-91b7-8898ae5a86c8",
@@ -129,7 +131,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Abuse SSL Blacklist",
+					"feed":		"abuse.ch - SSL Blacklist",
 					"website":	"https://sslbl.abuse.ch/",
 					"url":		"https://sslbl.abuse.ch/blacklist/sslipblacklist.txt",
 					"id":		"dfd19ed2-ed37-4f79-a747-84969105d576",
@@ -141,6 +143,7 @@
 							"url":		"https://sslbl.abuse.ch/blacklist/sslipblacklist_aggressive.txt",
 							"id":		"2a4ed9f3-4e31-42cf-80d2-d7ce40bb9877",
 							"legacy_id":	"abuse_sslbl_agr",
+							"feed":		"abuse.ch - SSL Blacklist (All Time)",
 							"header":	"Abuse_SSLBL_Agr"
 							}
 						]
@@ -162,7 +165,7 @@
 					"header":	"CINS_army"
 				},
 				{
-					"feed":		"Emerging Threats",
+					"feed":		"Emerging Threats - Combined Block List",
 					"website":	"http://doc.emergingthreats.net/bin/view/Main/AllRulesets",
 					"contact":	"https://www.proofpoint.com/us/contact-us",
 					"url":		"https://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt",
@@ -179,7 +182,7 @@
 					"info":		[{"i18n": "feeds.shared.et_block"}]
 				},
 				{
-					"feed":		"Emerging Threats",
+					"feed":		"Emerging Threats - Compromised IPs",
 					"website":	"http://doc.emergingthreats.net/bin/view/Main/CompromisedHost",
 					"url":		"https://rules.emergingthreats.net/blockrules/compromised-ips.txt",
 					"id":		"74d0a8cd-9861-43c3-9525-4ae0a2c3112e",
@@ -196,7 +199,7 @@
 					"info":		[{"i18n": "feeds.shared.et_comp"}]
 				},
 				{
-					"feed":		"Internet Storm Center",
+					"feed":		"Internet Storm Center - DShield Block List",
 					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/block.txt",
 					"past_urls": [
@@ -256,7 +259,7 @@
 					"header":	"QFeeds_Malware_IP"
 				},
 				{
-					"feed":		"Spamhaus",
+					"feed":		"Spamhaus - DROP",
 					"website":	"https://www.spamhaus.org/blocklists/do-not-route-or-peer/",
 					"contact":	"https://contact-center.spamhaus.org/",
 					"url":		"https://www.spamhaus.org/drop/drop_v4.json",
@@ -276,7 +279,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Spamhaus",
+					"feed":		"Spamhaus - EDROP",
 					"website":	"https://www.spamhaus.org/blocklists/do-not-route-or-peer/",
 					"url":		"https://www.spamhaus.org/drop/edrop.txt",
 					"delist":	"https://www.spamhaus.org/lookup/",
@@ -334,7 +337,7 @@
 					"header":	"Shunlist"
 				},
 				{
-					"feed":		"Bambenek Consulting",
+					"feed":		"Bambenek Consulting - C2 IPs",
 					"website":	"https://faf.bambenekconsulting.com/feeds/",
 					"contact":	"https://www.bambenekconsulting.com/contact/",
 					"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-ipmasterlist-high.txt",
@@ -357,13 +360,14 @@
 							"basic":	["username", "password"],
 							"id":		"07a71ad0-d29d-4395-9f91-5d8b82ecdb4c",
 							"legacy_id":	"bbc_c2_agr",
+							"feed":		"Bambenek Consulting - C2 IPs (All Families)",
 							"header":	"BBC_C2_Agr",
 							"info":		[{"i18n": "feeds.shared.c2_all"}]
 							}
 						]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - All",
 					"website":	"https://www.blocklist.de/",
 					"contact":	"https://www.blocklist.de/en/contact.html",
 					"url":		"https://lists.blocklist.de/lists/all.txt",
@@ -469,7 +473,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"NoThink",
+					"feed":		"NoThink - SSH",
 					"website":	"https://www.nothink.org/",
 					"url":		"https://www.nothink.org/blacklist/blacklist_ssh_week.txt",
 					"id":		"7293b555-14eb-49a7-b177-1d7a08d4346e",
@@ -481,19 +485,21 @@
 							"url":		"https://www.nothink.org/blacklist/blacklist_snmp_day.txt",
 							"id":		"d4858acd-6a23-427b-8c15-516d9f7f0ae9",
 							"legacy_id":	"nothink_ssh_1d",
+							"feed":		"NoThink - SSH (Last 24 Hours)",
 							"header":	"NoThink_SSH_1d"
 							},
 							{
 							"url":		"https://www.nothink.org/blacklist/blacklist_snmp_year.txt",
 							"id":		"6c0fba68-47ac-46be-a946-d65c4961b839",
 							"legacy_id":	"nothink_ssh_365d",
+							"feed":		"NoThink - SSH (Last 365 Days)",
 							"header":	"NoThink_SSH_365d"
 							}
 						]
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"NoThink",
+					"feed":		"NoThink - SNMP",
 					"website":	"https://www.nothink.org/",
 					"url":		"https://www.nothink.org/blacklist/blacklist_snmp_week.txt",
 					"id":		"3c66d3c2-729b-4559-8138-7490c67e7db3",
@@ -505,19 +511,21 @@
 							"url":		"https://www.nothink.org/blacklist/blacklist_snmp_day.txt",
 							"id":		"b3b05a97-21d5-440b-b39c-0bfedbd5c206",
 							"legacy_id":	"nothink_snmp_1d",
+							"feed":		"NoThink - SNMP (Last 24 Hours)",
 							"header":	"NoThink_SNMP_1d"
 							},
 							{
 							"url":		"https://www.nothink.org/blacklist/blacklist_snmp_year.txt",
 							"id":		"00c31131-def9-437c-ad88-e5859452907c",
 							"legacy_id":	"nothink_snmp_365d",
+							"feed":		"NoThink - SNMP (Last 365 Days)",
 							"header":	"NoThink_SNMP_365d"
 							}
 						]
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"NoThink",
+					"feed":		"NoThink - Telnet",
 					"website":	"https://www.nothink.org/",
 					"url":		"https://www.nothink.org/blacklist/blacklist_telnet_week.txt",
 					"id":		"6b0f5cc3-4ad2-43e3-97ef-283dc6948975",
@@ -529,18 +537,20 @@
 							"url":		"https://www.nothink.org/blacklist/blacklist_telnet_day.txt",
 							"id":		"8634d91c-fabe-4b17-b70d-776dfb8bf1cf",
 							"legacy_id":	"nothink_telnet_1d",
+							"feed":		"NoThink - Telnet (Last 24 Hours)",
 							"header":	"NoThink_Telnet_1d"
 							},
 							{
 							"url":		"https://www.nothink.org/blacklist/blacklist_telnet_year.txt",
 							"id":		"0b4d7b22-610c-407d-a31c-8e36f98ef5f5",
 							"legacy_id":	"nothink_telnet_365d",
+							"feed":		"NoThink - Telnet (Last 365 Days)",
 							"header":	"NoThink_Telnet_365d"
 							}
 						]
 				},
 				{
-					"feed":		"Stop Forum Spam",
+					"feed":		"Stop Forum Spam - Toxic IPs",
 					"website":	"https://www.stopforumspam.com/",
 					"contact":	"https://www.stopforumspam.com/contact",
 					"url":		"https://www.stopforumspam.com/downloads/toxic_ip_cidr.txt",
@@ -622,42 +632,48 @@
 							"url":	"https://www.badips.com/get/list/any/2?age=1d",
 							"id":		"7be87c76-fad0-4997-8273-bf0d0369f364",
 							"legacy_id":	"badips_1d",
+							"feed":		"BadIPS (Last 24 Hours)",
 							"header":	"BadIPs_1d"
 							},
 							{
 							"url":		"https://www.badips.com/get/list/any/2?age=7d",
 							"id":		"390acfce-b795-482a-b2c6-aa74fba9938f",
 							"legacy_id":	"badips_7d",
+							"feed":		"BadIPS (Last 7 Days)",
 							"header":	"BadIPs_7d"
 							},
 							{
 							"url":		"https://www.badips.com/get/list/any/2?age=14d",
 							"id":		"1c7c06a6-9a7c-4c24-91f0-2af376bedafe",
 							"legacy_id":	"badips_14d",
+							"feed":		"BadIPS (Last 14 Days)",
 							"header":	"BadIPs_14d"
 							},
 							{
 							"url":		"https://www.badips.com/get/list/any/2?age=60d",
 							"id":		"7e9001f2-7d13-436c-a8c4-136654fa84ed",
 							"legacy_id":	"badips_60d",
+							"feed":		"BadIPS (Last 60 Days)",
 							"header":	"BadIPs_60d"
 							},
 							{
 							"url":		"https://www.badips.com/get/list/any/2?age=180d",
 							"id":		"423bb634-afca-4a0a-9f15-8df01231543f",
 							"legacy_id":	"badips_180d",
+							"feed":		"BadIPS (Last 180 Days)",
 							"header":	"BadIPs_180d"
 							},
 							{
 							"url":		"https://www.badips.com/get/list/any/2?age=365d",
 							"id":		"a2d49caa-5cfe-418f-8ef6-587cb0a1ac40",
 							"legacy_id":	"badips_365d",
+							"feed":		"BadIPS (Last 365 Days)",
 							"header":	"BadIPs_365d"
 							}
 						]
 				},
 				{
-					"feed":		"Binary Defense",
+					"feed":		"Binary Defense - Ban List",
 					"website":	"https://www.binarydefense.com",
 					"url":		"https://www.binarydefense.com/banlist.txt",
 					"id":		"89c71aae-8bce-40d8-9747-031d1aa82980",
@@ -727,7 +743,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Internet Storm Center",
+					"feed":		"Internet Storm Center - Miners",
 					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/api/threatlist/miner",
 					"id":		"485981ed-3c8f-4102-83d6-d0ffe0e92df1",
@@ -737,7 +753,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Krisk Intel",
+					"feed":		"Krisk Intel - Malicious IPs",
 					"website":	"https://kriskintel.com/",
 					"url":		"https://kriskintel.com/feeds/ktip_malicious_Ips.txt",
 					"id":		"d48f5fbf-e404-4166-bc78-123877d5cc2b",
@@ -747,7 +763,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Krisk Intel",
+					"feed":		"Krisk Intel - Ransomware",
 					"website":	"https://kriskintel.com/",
 					"url":		"https://kriskintel.com/feeds/ktip_ransomware_feeds.txt",
 					"id":		"e4cb4ae6-4094-421e-869d-4d50dc63685f",
@@ -786,6 +802,7 @@
 							"url":		"https://www.myip.ms/files/blacklist/general/full_blacklist_database.zip",
 							"id":		"2ed625c9-ee00-43c6-8546-90f983848a22",
 							"legacy_id":	"myip_bl_all",
+							"feed":		"Myip.ms (Full Database)",
 							"header":	"Myip_BL_ALL",
 							"info":		[{"i18n": "feeds.shared.all_time"}]
 							}
@@ -848,7 +865,7 @@
 					"header":	"TheGreatWall_DoH_IP"
 				},
 				{
-					"feed":		"Dibdot DoH list",
+					"feed":		"Dibdot DoH List",
 					"website":	"https://github.com/dibdot/DoH-IP-blocklists",
 					"url":		"https://raw.githubusercontent.com/dibdot/DoH-IP-blocklists/master/doh-ipv4.txt",
 					"id":		"cc47e028-e6c6-4e40-9bae-daa0d7653179",
@@ -926,7 +943,7 @@
 					"header":	"ISC_Rapid7Sonar"
 				},
 				{
-					"feed":		"Internet Storm Center - ShadowServer",
+					"feed":		"Internet Storm Center - Shadowserver",
 					"website":	"https://www.shadowserver.org/",
 					"url":		"https://isc.sans.edu/api/threatlist/shadowserver?text",
 					"past_urls": [
@@ -1005,6 +1022,7 @@
 							"id":		"3b5c2282-f5b1-4b1c-8306-ca6815abd2ef",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "af6606d2-7b5e-4c97-8c92-c14c2f608fa5", "19c4b34a-7622-4e09-a946-47d551ada6a0", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_1h",
+							"feed":		"Stop Forum Spam (Last 24 Hours)",
 							"header":	"SFS_1h",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_24h"}]
 							},
@@ -1013,6 +1031,7 @@
 							"id":		"af6606d2-7b5e-4c97-8c92-c14c2f608fa5",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "19c4b34a-7622-4e09-a946-47d551ada6a0", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_7d",
+							"feed":		"Stop Forum Spam (Last 7 Days)",
 							"header":	"SFS_7d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_7d"}]
 							},
@@ -1021,6 +1040,7 @@
 							"id":		"19c4b34a-7622-4e09-a946-47d551ada6a0",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_30d",
+							"feed":		"Stop Forum Spam (Last 30 Days)",
 							"header":	"SFS_30d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_30d"}]
 							},
@@ -1029,6 +1049,7 @@
 							"id":		"3c0bddd3-886c-4597-91e9-2b1e8b3503f0",
 							"included_in":	["a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_90d",
+							"feed":		"Stop Forum Spam (Last 90 Days)",
 							"header":	"SFS_90d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_90d"}]
 							},
@@ -1037,6 +1058,7 @@
 							"id":		"a2430059-589d-48e7-91f5-d7ece57cd3b2",
 							"included_in":	["b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_180d",
+							"feed":		"Stop Forum Spam (Last 180 Days)",
 							"header":	"SFS_180d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_180d"}]
 							},
@@ -1044,6 +1066,7 @@
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_365.zip",
 							"id":		"b1ce49e6-3e21-4931-83e2-d58873a00588",
 							"legacy_id":	"sfs_365d",
+							"feed":		"Stop Forum Spam (Last 365 Days)",
 							"header":	"SFS_365d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_365d"}]
 							}
@@ -1058,7 +1081,7 @@
 			"feeds": [
 				{
 					"status":	"discontinued",
-					"feed":		"Binary Defense",
+					"feed":		"Binary Defense - Tor Nodes",
 					"website":	"https://www.binarydefense.com",
 					"url":		"https://www.binarydefense.com/tor.txt",
 					"id":		"0491e343-b873-429f-bfa5-2172a716fd1d",
@@ -1072,7 +1095,7 @@
 					"info":		[{"i18n": "feeds.ipv4.TOR.BDS_TOR.info", "warning": true}]
 				},
 				{
-					"feed":		"Dan.me",
+					"feed":		"Dan.me.uk - Tor Exit Nodes",
 					"website":	"https://www.dan.me.uk/",
 					"url":		"https://www.dan.me.uk/torlist/?exit",
 					"id":		"d29b5326-0ab5-4c51-9d2c-851b4036426b",
@@ -1092,6 +1115,7 @@
 							"url":		"https://www.dan.me.uk/torlist/",
 							"id":		"bd36a176-6b27-4682-ae2b-c4c45eb6f3da",
 							"legacy_id":	"dme_tor_all",
+							"feed":		"Dan.me.uk - All Tor Nodes",
 							"header":	"DMe_TOR_All",
 							"info":		[{"i18n": "feeds.shared.tor_all"}]
 							}
@@ -1112,7 +1136,7 @@
 					"header":	"RUECKGR_TOR_All"
 				},
 				{
-					"feed":		"Emerging Threats",
+					"feed":		"Emerging Threats - Tor Nodes",
 					"website":	"http://doc.emergingthreats.net/bin/view/Main/TorRules",
 					"url":		"https://rules.emergingthreats.net/blockrules/emerging-tor.rules",
 					"id":		"938c7886-0545-476c-871d-a10ed6ecccf9",
@@ -1142,7 +1166,7 @@
 					"header":	"PROJECT_TOR_EN"
 				},
 				{
-					"feed":		"Internet Storm Center",
+					"feed":		"Internet Storm Center - Tor Exit Nodes",
 					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/api/threatlist/torexit?text",
 					"past_urls": [
@@ -1219,6 +1243,7 @@
 							"url":		"https://www.spamcop.net/w3m?action=map;net=cmaxratio;mask=65535;sort=spam;format=text",
 							"id":		"ecc0ead8-618f-49ab-8097-db43e6f24a54",
 							"legacy_id":	"spamcop_sr",
+							"feed":		"SpamCop (Sorted by Ratio)",
 							"header":	"SpamCop_SR",
 							"info":		[{"i18n": "feeds.shared.spamcop_same", "warning": true}]
 						}
@@ -1265,6 +1290,7 @@
 							"url":		"https://public-dns.info/nameservers-all.txt",
 							"id":		"a218187c-01f3-4b81-bd6e-754d36a84272",
 							"legacy_id":	"public_dns4_all",
+							"feed":		"Public DNS (All Servers)",
 							"header":	"Public_DNS4_all",
 							"info":		[{"i18n": "feeds.shared.dns_all"}]
 						}
@@ -1361,7 +1387,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Apache",
 					"website":	"https://www.blocklist.de/",
 					"contact":	"https://www.blocklist.de/en/contact.html",
 					"url":		"https://lists.blocklist.de/lists/apache.txt",
@@ -1379,7 +1405,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_web"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Asterisk",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/asterisk.txt",
 					"id":		"8c527246-7e6d-435a-8c8c-266ed2535728",
@@ -1395,7 +1421,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Bots",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bots.txt",
 					"id":		"24d31d58-23fd-44c6-9d96-05213d06524c",
@@ -1411,7 +1437,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Website Logins",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bruteforcelogin.txt",
 					"id":		"8949c337-cbd2-44d9-8649-bdd3daa3b3e9",
@@ -1427,7 +1453,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_weblogin"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Email",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/email.txt",
 					"id":		"79247943-8313-4027-b287-442d27dabde3",
@@ -1443,7 +1469,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - FTP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/ftp.txt",
 					"id":		"83cb95a2-9fc6-4b4d-9fae-66b6fd5a64c3",
@@ -1459,7 +1485,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - ProFTPD",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/proftpd.txt",
 					"id":		"6800ab95-4e3f-473e-b767-fb967b9b706f",
@@ -1475,7 +1501,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - IRC Bots",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/ircbot.txt",
 					"id":		"649486e3-1e49-4aa2-aa82-181c08d64f4a",
@@ -1490,7 +1516,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_irc"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - IMAP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/imap.txt",
 					"id":		"127e4d29-2eb9-4e88-98de-73a05ba1fde7",
@@ -1506,7 +1532,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Mail",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/mail.txt",
 					"id":		"74841fed-6813-43b1-8b91-5f5bc65dc0d0",
@@ -1522,7 +1548,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - POP3",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/pop3.txt",
 					"id":		"063862b6-bd4e-46a0-bcfa-3ebdc163bf3b",
@@ -1538,7 +1564,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Postfix",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/postfix.txt",
 					"id":		"70329947-0813-48e4-903b-b302c552fc7e",
@@ -1554,7 +1580,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - SIP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/sip.txt",
 					"id":		"d4e10a2b-705d-48d4-84d1-8fb4a3475f96",
@@ -1570,7 +1596,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - SSH",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/ssh.txt",
 					"id":		"9516eb7d-bdfa-4b3e-ba82-e4b34f070cc9",
@@ -1586,7 +1612,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Persistent Attackers",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/strongips.txt",
 					"id":		"25f4d898-0e29-4a98-9944-64e3f2f5c60b",
@@ -1608,7 +1634,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Malicious IPs",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?rss=1",
 					"past_urls": [
@@ -1628,7 +1654,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_all"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Malicious IPs (With Web Hosts)",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=b&rss=1",
 					"past_urls": [
@@ -1648,7 +1674,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_bad"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Comment Spammers",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=p&rss=1",
 					"past_urls": [
@@ -1668,7 +1694,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_comment"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Dictionary Attackers",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=d&rss=1",
 					"past_urls": [
@@ -1688,7 +1714,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_dict"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Harvesters",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=h&rss=1",
 					"past_urls": [
@@ -1708,7 +1734,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_harvest"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Malicious Web Hosts",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=w&rss=1",
 					"past_urls": [
@@ -1728,7 +1754,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_web"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Rule Breakers",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=r&rss=1",
 					"past_urls": [
@@ -1748,7 +1774,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_rules"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Search Engines",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=se&rss=1",
 					"past_urls": [
@@ -1768,7 +1794,7 @@
 					"info":		[{"i18n": "feeds.shared.hp_search"}]
 				},
 				{
-					"feed":		"Project HoneyPot",
+					"feed":		"Project Honey Pot - Spam Servers",
 					"website":	"https://www.projecthoneypot.org/",
 					"url":		"https://www.projecthoneypot.org/list_of_ips.php?t=s&rss=1",
 					"past_urls": [
@@ -1839,6 +1865,7 @@
 							"url":		"https://www.myip.ms/files/blacklist/general/full_blacklist_database.zip",
 							"id":		"6a702185-cc1e-40a4-9108-228880f45157",
 							"legacy_id":	"myip_bl6_all",
+							"feed":		"Myip.ms (Full Database)",
 							"header":	"Myip_BL6_ALL",
 							"info":		[{"i18n": "feeds.shared.all_time"}]
 							}
@@ -1863,7 +1890,7 @@
 					"header":	"QFeeds_Malware_IP6"
 				},
 				{
-					"feed":		"Spamhaus",
+					"feed":		"Spamhaus - DROP",
 					"website":	"https://www.spamhaus.org/blocklists/do-not-route-or-peer/",
 					"contact":	"https://contact-center.spamhaus.org/",
 					"url":		"https://www.spamhaus.org/drop/drop_v6.json",
@@ -1933,7 +1960,7 @@
 					"header":	"TheGreatWall_DoH_IP6"
 				},
 				{
-					"feed":		"Dibdot DoH list",
+					"feed":		"Dibdot DoH List",
 					"website":	"https://github.com/dibdot/DoH-IP-blocklists",
 					"url":		"https://raw.githubusercontent.com/dibdot/DoH-IP-blocklists/master/doh-ipv6.txt",
 					"id":		"e4f91625-18f7-4356-823b-ed2c40cbb78d",
@@ -1956,7 +1983,7 @@
 			"cron":		"12hours",
 			"feeds": [
 				{
-					"feed":		"Stop Forum Spam",
+					"feed":		"Stop Forum Spam (Last 30 Days)",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/listed_ip_30_ipv6.zip",
 					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_30d"}],
@@ -1977,6 +2004,7 @@
 							"id":		"50307bff-577e-4cce-9ba7-83ff120fbc49",
 							"included_in":	["328eabb5-bf79-43f2-bda5-a149dc72b4a9", "12bb01e2-540f-45ef-83cd-c9412472c991", "a3a2b066-d234-4c0b-b79b-61f636d362ee", "62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_1d",
+							"feed":		"Stop Forum Spam (Last 24 Hours)",
 							"header":	"SFS6_1d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_24h"}]
 							},
@@ -1985,6 +2013,7 @@
 							"id":		"328eabb5-bf79-43f2-bda5-a149dc72b4a9",
 							"included_in":	["12bb01e2-540f-45ef-83cd-c9412472c991", "a3a2b066-d234-4c0b-b79b-61f636d362ee", "62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_7d",
+							"feed":		"Stop Forum Spam (Last 7 Days)",
 							"header":	"SFS6_7d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_7d"}]
 							},
@@ -1993,6 +2022,7 @@
 							"id":		"a3a2b066-d234-4c0b-b79b-61f636d362ee",
 							"included_in":	["62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_90d",
+							"feed":		"Stop Forum Spam (Last 90 Days)",
 							"header":	"SFS6_90d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_90d"}]
 							},
@@ -2001,6 +2031,7 @@
 							"id":		"62259d04-9783-4ad1-8751-734127aa3c2a",
 							"included_in":	["7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_180d",
+							"feed":		"Stop Forum Spam (Last 180 Days)",
 							"header":	"SFS6_180d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_180d"}]
 							},
@@ -2008,6 +2039,7 @@
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_365_ipv6.zip",
 							"id":		"7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae",
 							"legacy_id":	"sfs6_365d",
+							"feed":		"Stop Forum Spam (Last 365 Days)",
 							"header":	"SFS6_365d",
 							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_365d"}]
 							}
@@ -2041,6 +2073,7 @@
 							"url":		"https://public-dns.info/nameservers-all.txt",
 							"id":		"61399fa3-459a-4f3f-b275-cd5056de63be",
 							"legacy_id":	"public_dns6_all",
+							"feed":		"Public DNS (All Servers)",
 							"header":	"Public_DNS6_all",
 							"info":		[{"i18n": "feeds.shared.dns_all"}]
 						}
@@ -2139,7 +2172,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Apache",
 					"website":	"https://www.blocklist.de/",
 					"contact":	"https://www.blocklist.de/en/contact.html",
 					"url":		"https://lists.blocklist.de/lists/apache.txt",
@@ -2156,7 +2189,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_web"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Asterisk",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/asterisk.txt",
 					"id":		"7e1b8c85-43c4-45a9-8437-a83983be1254",
@@ -2171,7 +2204,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Bots",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bots.txt",
 					"id":		"084fc6c4-22a4-4107-98e8-8af25a00d1f4",
@@ -2186,7 +2219,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Website Logins",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bruteforcelogin.txt",
 					"id":		"d373c024-69ca-4f61-819a-ac0dc863fd09",
@@ -2202,7 +2235,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_weblogin"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Email",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/email.txt",
 					"id":		"55982d44-cbc9-40fe-93c8-f0d41909cd6c",
@@ -2218,7 +2251,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - FTP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/ftp.txt",
 					"id":		"1d8b6b04-1c74-43eb-adf9-4b4f968f9968",
@@ -2233,7 +2266,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - ProFTPD",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/proftpd.txt",
 					"id":		"ef68f7f3-d47c-4f45-93c8-42b703a07412",
@@ -2248,7 +2281,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - IRC Bots",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/ircbot.txt",
 					"id":		"1d33d6d1-b212-4be4-b8f2-92231d7a8746",
@@ -2263,7 +2296,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_irc"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - IMAP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/imap.txt",
 					"id":		"d69071be-4b36-4b84-a3bd-cdc02cb84528",
@@ -2279,7 +2312,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Mail",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/mail.txt",
 					"id":		"590c3c45-bdc0-4131-9d36-2a5961e3fd8f",
@@ -2295,7 +2328,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - POP3",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/pop3.txt",
 					"id":		"a5e4b10d-bfa5-43db-8493-c1696d7ad80f",
@@ -2311,7 +2344,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Postfix",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://www.blocklist.de/lists/postfix.txt",
 					"id":		"28e3491e-b5b2-4c75-b97f-5ab3922091e4",
@@ -2327,7 +2360,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - SIP",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/sip.txt",
 					"id":		"216e37de-bbef-40d6-96ad-1981c3dd927b",
@@ -2342,7 +2375,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - SSH",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/ssh.txt",
 					"id":		"afa9f020-119e-4642-a606-cff219b79e0e",
@@ -2357,7 +2390,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
-					"feed":		"BlockList DE",
+					"feed":		"Blocklist DE - Persistent Attackers",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/strongips.txt",
 					"id":		"bb324c2e-b48f-4dd5-b86c-af7b0b07728b",
@@ -2798,7 +2831,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"Adaway",
+					"feed":		"AdAway",
 					"website":	"https://adaway.org/",
 					"url":		"https://adaway.org/hosts.txt",
 					"id":		"ceef51f1-b3d5-40a8-9bf7-ff393cc160bb",
@@ -2813,7 +2846,7 @@
 					"header":	"Adaway"
 				},
 				{
-					"feed":		"AdGuard DNS filter",
+					"feed":		"AdGuard DNS Filter",
 					"website":	"https://github.com/AdguardTeam/AdGuardSDNSFilter",
 					"url":		"https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
 					"info":		[{"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info"}, {"i18n": "feeds.dnsbl.ADs.AdGuard_DNS_Filter.info.links"}],
@@ -2829,7 +2862,7 @@
 					"header":	"AdGuard_DNS_Filter"
 				},
 				{
-					"feed":		"Disconnect.Me",
+					"feed":		"Disconnect.me - Ads",
 					"website":	"https://disconnect.me/disconnect",
 					"url":		"https://s3.amazonaws.com/lists.disconnect.me/simple_ad.txt",
 					"id":		"7f31e83d-5047-4da3-8beb-0731c5987df1",
@@ -2845,7 +2878,7 @@
 					"info":		[{"i18n": "feeds.shared.ads"}]
 				},
 				{
-					"feed":		"Disconnect.Me",
+					"feed":		"Disconnect.me - Trackers",
 					"website":	"https://disconnect.me/disconnect",
 					"url":		"https://s3.amazonaws.com/lists.disconnect.me/simple_tracking.txt",
 					"id":		"f299e93a-ec3a-4fde-8546-8cf4f7fb28bd",
@@ -2862,7 +2895,7 @@
 					"info":		[{"i18n": "feeds.shared.trackers"}]
 				},
 				{
-					"feed":		"Yoyo",
+					"feed":		"Peter Lowe's Adservers (Plain List)",
 					"website":	"https://pgl.yoyo.org/adservers/",
 					"url":		"https://pgl.yoyo.org/adservers/serverlist.php?hostformat=nohtml",
 					"id":		"33b45d9a-acab-440a-9b4b-dd1fff1b05a2",
@@ -2942,7 +2975,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Krisk Intel",
+					"feed":		"Krisk Intel - COVID-19",
 					"website":	"https://kriskintel.com/",
 					"url":		"https://kriskintel.com/feeds/ktip_covid_domains.txt",
 					"id":		"b7513e7e-1804-43db-aeb4-cd75efa58d82",
@@ -2951,7 +2984,7 @@
 					"header":	"Krisk_C19"
 				},
 				{
-					"feed":		"Dan Pollock",
+					"feed":		"Someone Who Cares",
 					"website":	"https://someonewhocares.org/",
 					"url":		"https://someonewhocares.org/hosts/hosts",
 					"id":		"aad13a94-191c-48f3-95e4-6adcbe88bba7",
@@ -2967,7 +3000,7 @@
 					"header":	"SWC"
 				},
 				{
-					"feed":		"Disconnect.Me",
+					"feed":		"Disconnect.me - Malvertising",
 					"website":	"https://disconnect.me/disconnect",
 					"url":		"https://s3.amazonaws.com/lists.disconnect.me/simple_malvertising.txt",
 					"id":		"8b0786a8-5982-4d79-b7ce-dc66ed0745db",
@@ -2984,7 +3017,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Disconnect.Me",
+					"feed":		"Disconnect.me - Malware",
 					"website":	"https://disconnect.me/disconnect",
 					"url":		"https://s3.amazonaws.com/lists.disconnect.me/simple_malware.txt",
 					"id":		"54877527-7021-4585-86b0-d3593dcf3c2e",
@@ -3011,7 +3044,7 @@
 					"header":	"Juniper"
 				},
 				{
-					"feed":		"Maltrail",
+					"feed":		"Maltrail - Malware Domains",
 					"website":	"https://github.com/stamparm/maltrail",
 					"url":		"https://github.com/stamparm/trails/releases/latest/download/maltrail-malware-domains.txt",
 					"id":		"b5111a00-1419-4e5f-b342-5e3739a93597",
@@ -3039,7 +3072,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Malware Domains",
+					"feed":		"Malware Domains - Immortal Domains",
 					"website":	"https://www.malwaredomains.com/",
 					"url":		"https://mirror1.malwaredomains.com/files/immortal_domains.txt",
 					"id":		"70a244e5-ef9b-4cfe-8dfc-d39ea5096b5e",
@@ -3106,7 +3139,7 @@
 					"header":	"Spam404"
 				},
 				{
-					"feed":		"Stop Forum Spam",
+					"feed":		"Stop Forum Spam - Toxic Domains",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/toxic_domains_whole.txt",
 					"id":		"9be1df9e-3e63-4b58-9f2a-47a701692ab7",
@@ -3125,6 +3158,7 @@
 							"id":		"12fb81c3-ae0e-4db5-8bc7-bd137d6203d9",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7"],
 							"legacy_id":	"sfs_toxic_bd_f1",
+							"feed":		"Stop Forum Spam - Toxic Domains (Without Top 1,000)",
 							"header":	"SFS_Toxic_BD_F1",
 							"info":		[{"i18n": "feeds.shared.without_1000"}]
 							},
@@ -3133,6 +3167,7 @@
 							"id":		"ffead7cc-6e9e-44c3-a21d-d70b2e5258be",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7", "12fb81c3-ae0e-4db5-8bc7-bd137d6203d9"],
 							"legacy_id":	"sfs_toxic_bd_f2",
+							"feed":		"Stop Forum Spam - Toxic Domains (Without Top 10,000)",
 							"header":	"SFS_Toxic_BD_F2",
 							"info":		[{"i18n": "feeds.shared.without_10000"}]
 							},
@@ -3141,6 +3176,7 @@
 							"id":		"5cae6638-34ac-43f7-9fbe-04fa4056c4f1",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7", "12fb81c3-ae0e-4db5-8bc7-bd137d6203d9", "ffead7cc-6e9e-44c3-a21d-d70b2e5258be"],
 							"legacy_id":	"sfs_toxic_bd_f3",
+							"feed":		"Stop Forum Spam - Toxic Domains (Without Top 50,000)",
 							"header":	"SFS_Toxic_BD_F3",
 							"info":		[{"i18n": "feeds.shared.without_50000"}]
 							}
@@ -3154,7 +3190,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"Abuse URLhaus",
+					"feed":		"abuse.ch - URLhaus",
 					"website":	"https://urlhaus.abuse.ch/",
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
@@ -3177,6 +3213,7 @@
 							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"1e91b6b1-1c33-42db-b351-e993c5ebcd58",
 							"legacy_id":	"abuse_urlhaus_30d",
+							"feed":		"abuse.ch - URLhaus (Last 30 Days)",
 							"header":	"Abuse_urlhaus_30d"
 							},
 							{
@@ -3185,12 +3222,13 @@
 							"info":		[{"i18n": "feeds.dnsbl.Phishing.Abuse_urlhaus_urls.info", "warning": true}],
 							"id":		"7d3fd2ef-f050-45b7-b64c-08f16cb24004",
 							"legacy_id":	"abuse_urlhaus_online",
+							"feed":		"abuse.ch - URLhaus (Online)",
 							"header":	"Abuse_urlhaus_online"
 							}
 					]
 				},
 				{
-					"feed":		"Bambenek Consulting",
+					"feed":		"Bambenek Consulting - C2 Domains",
 					"website":	"https://faf.bambenekconsulting.com/feeds/",
 					"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist-high.txt",
 					"credential":	"bambenek",
@@ -3214,6 +3252,7 @@
 							"script":	"dnsbl_pre_pfB_Bambenek.star",
 							"id":		"539d1339-b591-4ecd-ba91-ed4d785968be",
 							"legacy_id":	"bbc_dc2_agr",
+							"feed":		"Bambenek Consulting - C2 Domains (All Families)",
 							"header":	"BBC_DC2_Agr",
 							"info":		[{"i18n": "feeds.shared.c2_all"}]
 							}
@@ -3221,7 +3260,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Internet Storm Center",
+					"feed":		"Internet Storm Center - Suspicious Domains (High Sensitivity)",
 					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/feeds/suspiciousdomains_High.txt",
 					"info":		[{"i18n": "feeds.dnsbl.Phishing.ISC_SDH.info", "warning": true}],
@@ -3234,12 +3273,14 @@
 							"url":		"https://isc.sans.edu/feeds/suspiciousdomains_Low.txt",
 							"id":		"0e06bdb7-a205-4119-b6a1-bbfe5675901a",
 							"legacy_id":	"isc_sdl",
+							"feed":		"Internet Storm Center - Suspicious Domains (Low Sensitivity)",
 							"header":	"ISC_SDL"
 							},
 							{
 							"url":		"https://isc.sans.edu/feeds/suspiciousdomains_Medium.txt",
 							"id":		"82709378-b099-4ec8-a96b-125ea99b7b59",
 							"legacy_id":	"isc_sdm",
+							"feed":		"Internet Storm Center - Suspicious Domains (Medium Sensitivity)",
 							"header":	"ISC_SDM"
 							}
 						]
@@ -3301,6 +3342,7 @@
 							"script":	"dnsbl_pre_pfB_PhishTank.star",
 							"id":		"dc4a2d87-e7fb-4b46-a669-f2e912b887e0",
 							"legacy_id":	"phishtank_r",
+							"feed":		"PhishTank (With Application Key)",
 							"header":	"PhishTank_R",
 							"info":		[{"i18n": "feeds.shared.from_urls", "warning": true}, {"i18n": "feeds.dnsbl.Phishing.PhishTank_R.info"}]
 							}
@@ -3338,7 +3380,7 @@
 			"feeds": [
 				{
 					"status":	"discontinued",
-					"feed":		"Malware Domains",
+					"feed":		"Malware Domains - URL Shorteners",
 					"website":	"https://www.malwaredomains.com/",
 					"url":		"https://mirror1.malwaredomains.com/files/url_shorteners.txt",
 					"id":		"43ac83a9-028d-42d1-8d53-0deded499fec",
@@ -3355,7 +3397,7 @@
 			"feeds": [
 				{
 					"status":	"discontinued",
-					"feed":		"Malware Domains",
+					"feed":		"Malware Domains - Skype Resolvers",
 					"website":	"https://www.malwaredomains.com/",
 					"url":		"https://mirror1.malwaredomains.com/files/Skype-resolvers.txt",
 					"id":		"3b305012-d2eb-4ae6-98a8-1fd14ea70ea5",
@@ -3408,7 +3450,7 @@
 					"header":	"TheGreatWall_DoH"
 				},
 				{
-					"feed":		"Bambenek Consulting",
+					"feed":		"Bambenek Consulting - DNS over HTTPS",
 					"website":	"https://github.com/bambenek/block-doh",
 					"url":		"https://raw.githubusercontent.com/bambenek/block-doh/master/doh-hosts.txt",
 					"id":		"bb00c87b-4767-49cb-8d54-613bef391dd4",
@@ -3439,7 +3481,7 @@
 					"header":	"Oneoffdallas_DoH"
 				},
 				{
-					"feed":		"Dibdot DoH list",
+					"feed":		"Dibdot DoH List",
 					"website":	"https://github.com/dibdot/DoH-IP-blocklists",
 					"url":		"https://raw.githubusercontent.com/dibdot/DoH-IP-blocklists/master/doh-domains.txt",
 					"id":		"bc1099fe-7775-4092-aea4-307decf1d5c8",
@@ -3485,7 +3527,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"Bambenek Consulting",
+					"feed":		"Bambenek Consulting - DGA Domains",
 					"website":	"https://faf.bambenekconsulting.com/feeds/",
 					"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed-high.gz",
 					"credential":	"bambenek",
@@ -3511,6 +3553,7 @@
 							"id":		"3faf20fc-bc7d-453b-8117-64688e27647f",
 							"included_in":	["45c05ac3-a1e0-442a-9e5d-0c44d90b9450"],
 							"legacy_id":	"bbc_dga_agr",
+							"feed":		"Bambenek Consulting - DGA Domains (All Families)",
 							"header":	"BBC_DGA_Agr",
 							"info":		[{"i18n": "feeds.shared.very_large", "warning": true}, {"i18n": "feeds.shared.dga_all"}]
 							}
@@ -3524,7 +3567,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"Abuse",
+					"feed":		"abuse.ch - ThreatFox",
 					"website":	"https://threatfox.abuse.ch/",
 					"url":		"https://threatfox-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://threatfox.abuse.ch/downloads/hostfile/"],
@@ -3630,25 +3673,28 @@
 							"url":		"https://tracker.h3x.eu/api/sites_1hour.php",
 							"id":		"a2c69747-ab6d-414d-9310-b6eb2e470d04",
 							"legacy_id":	"h3x_1h",
+							"feed":		"H3X (Last Hour)",
 							"header":	"H3X_1h"
 							},
 							{
 							"url":		"https://tracker.h3x.eu/api/sites_1day.php",
 							"id":		"84a193d4-4156-4e9c-8b58-48f248bb09f0",
 							"legacy_id":	"h3x_1d",
+							"feed":		"H3X (Last 24 Hours)",
 							"header":	"H3X_1d"
 							},
 							{
 							"url":		"https://tracker.h3x.eu/api/sites_1week.php",
 							"id":		"08843b0b-9144-48f7-a0ba-f0399726a7e3",
 							"legacy_id":	"h3x_1w",
+							"feed":		"H3X (Last 7 Days)",
 							"header":	"H3X_1w"
 							}
 					]
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Krisk Intel",
+					"feed":		"Krisk Intel - Malicious Domains",
 					"website":	"https://kriskintel.com/",
 					"url":		"https://kriskintel.com/feeds/ktip_malicious_domains.txt",
 					"id":		"6820c909-0a4c-4505-ad30-5c87a0518419",
@@ -3667,7 +3713,7 @@
 					"header":	"Malc0de"
 				},
 				{
-					"feed":		"Maltrail",
+					"feed":		"Maltrail - Blackbook",
 					"website":	"https://github.com/stamparm/blackbook",
 					"url":		"https://raw.githubusercontent.com/stamparm/blackbook/master/blackbook.txt",
 					"id":		"5a9630db-57cf-42a7-9dd7-986eb762b490",
@@ -3699,7 +3745,7 @@
 					"header":	"Pulsedive_BD"
 				},
 				{
-					"feed":		"Steven Black",
+					"feed":		"Steven Black - Own Entries",
 					"website":	"https://github.com/StevenBlack/hosts",
 					"url":		"https://raw.githubusercontent.com/StevenBlack/hosts/master/data/StevenBlack/hosts",
 					"id":		"ab33373a-cce7-4981-8d11-4451b84fa613",
@@ -3744,7 +3790,7 @@
 					"header":	"Krog_BD"
 				},
 				{
-					"feed":		"KAD",
+					"feed":		"PolishFiltersTeam KADhosts (azet12)",
 					"website":	"https://github.com/azet12/KAD",
 					"url":		"https://raw.githubusercontent.com/azet12/KADhosts/master/KADhosts.txt",
 					"id":		"477a3347-8cad-43ff-a481-95493d549a17",
@@ -3775,7 +3821,7 @@
 					"header":	"Kowabit"
 				},
 				{
-					"feed":		"Joewein",
+					"feed":		"Joewein - Base",
 					"website":	"https://www.joewein.de/sw/bl-text.htm",
 					"url":		"https://www.joewein.net/dl/bl/dom-bl-base.txt",
 					"id":		"d5eaadf8-ee9c-4e0a-bce2-a89edfd7dd63",
@@ -3792,7 +3838,7 @@
 					"info":		[{"i18n": "feeds.shared.jw_base"}]
 				},
 				{
-					"feed":		"Joewein",
+					"feed":		"Joewein - Recent",
 					"website":	"https://www.joewein.de/sw/bl-text.htm",
 					"url":		"https://www.joewein.net/dl/bl/dom-bl.txt",
 					"id":		"fafe93a8-10af-425c-9d9e-efe82280ee90",
@@ -3818,7 +3864,7 @@
 					"header":	"JL_BD"
 				},
 				{
-					"feed":		"Piwik",
+					"feed":		"Matomo Referrer Spam (Piwik)",
 					"website":	"https://github.com/piwik/referrer-spam-blacklist",
 					"url":		"https://raw.githubusercontent.com/piwik/referrer-spam-blacklist/master/spammers.txt",
 					"id":		"c56756bc-8329-40cc-b37f-6148170ac48d",
@@ -3834,7 +3880,7 @@
 					"header":	"Piwik_Spam"
 				},
 				{
-					"feed":		"Quidsup",
+					"feed":		"QuidsUp - Ads and Trackers",
 					"website":	"https://quidsup.net/notrack/blocklist.php",
 					"url":		"https://gitlab.com/quidsup/notrack-blocklists/raw/master/notrack-blocklist.txt",
 					"id":		"4f13e8db-98ff-4b91-a92f-650c4d20175e",
@@ -3850,7 +3896,7 @@
 					"info":		[{"i18n": "feeds.shared.qs_track"}]
 				},
 				{
-					"feed":		"Quidsup",
+					"feed":		"QuidsUp - Malware",
 					"website":	"https://quidsup.net/notrack/blocklist.php",
 					"url":		"https://gitlab.com/quidsup/notrack-blocklists/raw/master/notrack-malware.txt",
 					"id":		"678fe96b-ef7c-4005-981c-cfbbfe9bae4f",
@@ -3929,13 +3975,14 @@
 							"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/list_browser.txt",
 							"id":		"d5c97efd-a56d-46d5-996a-bf28f4f5da8d",
 							"legacy_id":	"coinblocker_browser",
+							"feed":		"CoinBlocker (Browser)",
 							"header":	"CoinBlocker_Browser"
 							}
 						]
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"CoinBlocker",
+					"feed":		"CoinBlocker - Optional",
 					"website":	"https://zerodot1.gitlab.io/CoinBlockerListsWeb/index.html",
 					"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/list_optional.txt",
 					"id":		"d784d124-1924-405a-9027-7a5ad27f0ab1",
@@ -3981,7 +4028,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"OISD NSFW",
+					"feed":		"OISD - NSFW",
 					"website":	"https://oisd.nl/",
 					"url":		"https://nsfw.oisd.nl/",
 					"info":		[{"i18n": "feeds.dnsbl.Adult.OISD_NSFW.info"}],
@@ -3997,7 +4044,7 @@
 					"header":	"OISD_NSFW"
 				},
 				{
-					"feed":		"HaGeZi NSFW",
+					"feed":		"HaGeZi - NSFW",
 					"website":	"https://gitlab.com/hagezi/mirror",
 					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/nsfw.txt",
 					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt"],
@@ -4061,6 +4108,7 @@
 							"id":		"904e0aa9-fe10-439e-b544-84271f8bf777",
 							"included_in":	["b0446f48-e0f9-4400-985b-8aa1ae6cd85f", "a9649159-2571-4ca9-ad14-b39888cfd9b2"],
 							"legacy_id":	"phishingarmy_agr",
+							"feed":		"Phishing Army (Extended, Duplicate)",
 							"header":	"PhishingArmy_agr",
 							"info":		[{"i18n": "feeds.shared.pa_same", "warning": true}]
 							}
@@ -4091,7 +4139,7 @@
 					"header":	"KADhosts"
 				},
 				{
-					"feed":		"Fademind's Spammers",
+					"feed":		"FadeMind - Spammers",
 					"website":	"https://github.com/FadeMind/hosts.extras/",
 					"url":		"https://raw.githubusercontent.com/FadeMind/hosts.extras/master/add.Spam/hosts",
 					"id":		"00bd643d-bfd5-4a93-8e97-3acead10fe68",
@@ -4138,7 +4186,7 @@
 					"header":	"Matomo_Spam"
 				},
 				{
-					"feed":		"Someone Who Cares",
+					"feed":		"Someone Who Cares (0.0.0.0)",
 					"website":	"https://someonewhocares.org/",
 					"url":		"https://someonewhocares.org/hosts/zero/hosts",
 					"id":		"0c0bf050-32e9-45e1-a388-0ddc844332fb",
@@ -4170,7 +4218,7 @@
 					"header":	"neoHosts"
 				},
 				{
-					"feed":		"RooneyMcNibNug's SNAFU list",
+					"feed":		"RooneyMcNibNug's SNAFU List",
 					"website":	"https://github.com/RooneyMcNibNug/pihole-stuff/",
 					"url":		"https://raw.githubusercontent.com/RooneyMcNibNug/pihole-stuff/master/SNAFU.txt",
 					"id":		"53e0083f-9dbb-4a72-b82e-61fc42fc0b55",
@@ -4207,7 +4255,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"AdGuard DNS filter (Firebog)",
+					"feed":		"AdGuard DNS Filter (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/AdguardDNS.txt",
 					"id":		"33555baa-1cc3-4ce3-8c5b-fc0c0065e8ce",
@@ -4236,7 +4284,7 @@
 					"header":	"Firebog_LanikSJ"
 				},
 				{
-					"feed":		"Anudeep ND's Blacklist",
+					"feed":		"Anudeep ND - Blacklist",
 					"website":	"https://github.com/anudeepND/blacklist",
 					"url":		"https://raw.githubusercontent.com/anudeepND/blacklist/master/adservers.txt",
 					"id":		"936aec68-5289-49ce-81ea-21bf534411fe",
@@ -4282,7 +4330,7 @@
 					"header":	"PL_Adservers"
 				},
 				{
-					"feed":		"Fademind's Unchecky Ads",
+					"feed":		"FadeMind - Unchecky Ads",
 					"website":	"https://github.com/FadeMind/hosts.extras",
 					"url":		"https://raw.githubusercontent.com/FadeMind/hosts.extras/master/UncheckyAds/hosts",
 					"id":		"c079b24f-78b9-4569-9373-b897bb7d2c44",
@@ -4353,7 +4401,7 @@
 					"header":	"Firebog_EasyPrivacy"
 				},
 				{
-					"feed":		"Fabrice Prigent's Ads (Firebog)",
+					"feed":		"Fabrice Prigent - Ads (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Ads.txt",
 					"id":		"b15fa0cd-8762-43ee-95df-7249c6b45413",
@@ -4368,7 +4416,7 @@
 					"header":	"Firebog_Prigent_Ads"
 				},
 				{
-					"feed":		"Fademind's 2o7 Network Trackers",
+					"feed":		"FadeMind - 2o7 Network Trackers",
 					"website":	"https://github.com/Fademind/hosts.extras",
 					"url":		"https://raw.githubusercontent.com/FadeMind/hosts.extras/master/add.2o7Net/hosts",
 					"id":		"74d2ef96-e73c-4053-8697-8f9b30f9f918",
@@ -4399,7 +4447,7 @@
 					"header":	"Max_MS"
 				},
 				{
-					"feed":		"Geoffrey Frogeye's First-Party Trackers",
+					"feed":		"Geoffrey Frogeye - First-Party Trackers",
 					"website":	"https://hostfiles.frogeye.fr/",
 					"url":		"https://hostfiles.frogeye.fr/firstparty-trackers-hosts.txt",
 					"id":		"4d252867-9ecd-44a6-bbeb-238ebc401900",
@@ -4415,7 +4463,7 @@
 					"header":	"Frogeye_First"
 				},
 				{
-					"feed":		"Geoffrey Frogeye's Multi-Party Trackers",
+					"feed":		"Geoffrey Frogeye - Multi-Party Trackers",
 					"website":	"https://hostfiles.frogeye.fr/",
 					"url":		"https://hostfiles.frogeye.fr/multiparty-trackers-hosts.txt",
 					"id":		"220fa99a-4b30-405b-b5b4-d256090f01fa",
@@ -4445,7 +4493,7 @@
 					"header":	"Lightswitch05"
 				},
 				{
-					"feed":		"Perflyst's Android Trackers",
+					"feed":		"Perflyst - Android Trackers",
 					"website":	"https://github.com/Perflyst/PiHoleBlocklist",
 					"url":		"https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/android-tracking.txt",
 					"id":		"ec1501a1-32f3-482b-b9bf-12a4a7fa5a50",
@@ -4460,7 +4508,7 @@
 					"header":	"Perflyst_Android"
 				},
 				{
-					"feed":		"Perflyst's SmartTV Domains",
+					"feed":		"Perflyst - SmartTV Domains",
 					"website":	"https://github.com/Perflyst/PiHoleBlocklist",
 					"url":		"https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/SmartTV.txt",
 					"id":		"2541df22-d12a-41ea-9ceb-802c11078d9a",
@@ -4475,7 +4523,7 @@
 					"header":	"Perflyst_TV"
 				},
 				{
-					"feed":		"Perflyst's Amazon FireTV Domains",
+					"feed":		"Perflyst - Amazon FireTV Domains",
 					"website":	"https://github.com/Perflyst/PiHoleBlocklist",
 					"url":		"https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/AmazonFireTV.txt",
 					"id":		"bda6db56-cf67-4452-ad50-4e9921949727",
@@ -4522,7 +4570,7 @@
 					"header":	"DigitalSide"
 				},
 				{
-					"feed":		"Fabrice Prigent's Cryptojacking (Firebog)",
+					"feed":		"Fabrice Prigent - Cryptojacking (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Crypto.txt",
 					"id":		"6179db49-e21f-407e-ab2c-b648a945a759",
@@ -4538,7 +4586,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Immortal' Malware Domains",
+					"feed":		"Malware Domains - Immortal Domains (CEDIA)",
 					"website":	"https://www.malwaredomains.com/wordpress/?p=1282",
 					"url":		"https://mirror.cedia.org.ec/malwaredomains/immortal_domains.txt",
 					"id":		"1564a30d-abdc-4db6-8fc2-4b1340c0a986",
@@ -4557,7 +4605,7 @@
 					"header":	"APT1_Report"
 				},
 				{
-					"feed":		"Phishing Army's Extended Blocklist",
+					"feed":		"Phishing Army (Extended)",
 					"website":	"https://www.phishing.army/",
 					"url":		"https://phishing.army/download/phishing_army_blocklist_extended.txt",
 					"id":		"a9649159-2571-4ca9-ad14-b39888cfd9b2",
@@ -4584,7 +4632,7 @@
 					"header":	"Firebog_Shalla_Malicious"
 				},
 				{
-					"feed":		"Fademind's Risky Hosts",
+					"feed":		"FadeMind - Risky Hosts",
 					"website":	"https://github.com/FadeMind/hosts.extras",
 					"url":		"https://raw.githubusercontent.com/FadeMind/hosts.extras/master/add.Risk/hosts",
 					"id":		"7fbf6a9b-53bf-4fe2-8504-289f5755d303",
@@ -4599,7 +4647,7 @@
 					"header":	"Risky_Hosts"
 				},
 				{
-					"feed":		"URLhaus Malicious URL blocklist",
+					"feed":		"abuse.ch - URLhaus (Duplicate)",
 					"website":	"https://urlhaus.abuse.ch/api/",
 					"url":		"https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/hostfile.txt",
 					"past_urls":	["https://urlhaus.abuse.ch/downloads/hostfile/"],
@@ -4617,7 +4665,7 @@
 					"header":	"URLhaus_Mal"
 				},
 				{
-					"feed":		"Fabrice Prigent's Malware (Firebog)",
+					"feed":		"Fabrice Prigent - Malware (Firebog)",
 					"website":	"https://firebog.net/",
 					"url":		"https://v.firebog.net/hosts/Prigent-Malware.txt",
 					"id":		"72307deb-ab79-4d28-b67a-545ad91f2dfc",
@@ -4655,7 +4703,7 @@
 			"feeds": [
 				{
 					"status":	"discontinued",
-					"feed":		"ZeroDot1 CoinBlockerLists",
+					"feed":		"CoinBlocker (Browser, Hosts Format)",
 					"website":	"https://gitlab.com/ZeroDot1/CoinBlockerLists",
 					"url":		"https://zerodot1.gitlab.io/CoinBlockerLists/hosts_browser",
 					"id":		"2358073a-37a3-4203-8185-37a8ded20d78",
@@ -4664,7 +4712,7 @@
 					"header":	"ZeroDot1"
 				},
 				{
-					"feed":		"Chad Mayfield (All)",
+					"feed":		"Chad Mayfield",
 					"website":	"https://github.com/chadmayfield/my-pihole-blocklists",
 					"url":		"https://raw.githubusercontent.com/chadmayfield/my-pihole-blocklists/master/lists/pi_blocklist_porn_all.list",
 					"id":		"44cb741c-c687-4f8a-8b7e-37f39c90a538",
@@ -4694,7 +4742,7 @@
 					"header":	"Chad_Mayfield_1M"
 				},
 				{
-					"feed":		"Anudeep ND's Facebook Blacklist",
+					"feed":		"Anudeep ND - Facebook Blacklist",
 					"website":	"https://github.com/anudeepND/blacklist",
 					"url":		"https://raw.githubusercontent.com/anudeepND/blacklist/master/facebook.txt",
 					"id":		"a592fb09-311f-4fde-befc-50a172ac7e8c",
@@ -4717,7 +4765,7 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
-					"feed":		"HaGeZi Referral Allowlist",
+					"feed":		"HaGeZi - Referral Allowlist",
 					"website":	"https://gitlab.com/hagezi/mirror/-/blob/main/FAQ.md#referral",
 					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/whitelist-referral.txt",
 					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt"],

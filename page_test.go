@@ -36,23 +36,28 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		"delist": "https://acme.example/delist", "donate": "https://acme.example/donate", "categories": []any{"cat.ip.spam-mail", "cat.ip.attackers"},
 		"method": "honeypot", "first_published": "< 2010", "first_published_url": "https://acme.example/since", "update_frequency": "PT30M",
 		"license": "custom", "license_url": "https://acme.example/terms", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["feed"] = "<b>Acme\"</b>"
 	open := feed(c, "ipv4", "G4", 1)
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
 		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
-		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
+		"alternate": []any{map[string]any{"id": id("openalt"), "feed": "Open (All)", "header": "OpenAlt", "url": "https://open.example/b.txt"}}})
 	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
 	merge(feed(c, "ipv6", "G6", 0), map[string]any{"license": "unknown", "license_url": "https://page.example/terms"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
 	texts := testTexts()
 	texts["en"]["categories.ip.attackers.description"] = "Fish & chips"
 	page := testPage(t, c, texts)
+	// box is the button of a feed and what it opens, with items after the short name.
+	box := func(category, name, id, header, items string) string {
+		return ` <button type="button" class="info" popovertarget="info-` + category + `-` + id + `" aria-label="About ` + name + `" title="About ` + name + `">i</button><div popover id="info-` + category + `-` + id + `" class="infobox"><ul><li><b>Short name:</b> <code>` + header + `</code></li>` + items + `</ul></div></td>`
+	}
 	const (
 		facts   = `data-first="&lt; 2010" data-license="custom" data-commercial="no"`
 		known   = `<td>Honeypots</td><td>Every 30 minutes</td><td><a href="https://acme.example/since">&lt; 2010</a></td><td><a href="https://acme.example/terms">Provider&#39;s own terms</a></td><td class="use"><span class="no" role="img" aria-label="Commercial use: not allowed" title="Commercial use: not allowed">✗</span></td></tr>`
 		links   = `<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`
 		names   = `<a href="https://acme.example/about">&lt;b&gt;Acme&#34;&lt;/b&gt;</a>`
 		unknown = `<span class="unknown" role="img" aria-label="Unknown" title="Unknown">?</span>`
-		speak   = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span><br>`
+		speak   = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span>`
 	)
 	for _, want := range []string{
 		`<dt>Last updated</dt><dd><time datetime="2026-12-23T18:05:00Z">23 Dec 2026, 18:05 UTC<`,
@@ -61,21 +66,20 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		"<dd>4 feeds and 2 discontinued ones</dd>",
 		`<b>Attackers</b> <span class="badge pfb-count">4</span></summary>` + "\n" + `<p class="blurb">Fish &amp; chips</p>`,
 		`<b>Spam</b> <span class="badge pfb-count">2</span></summary>`, // the first feed and its alternate again
-		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt; Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + speak + `<code>Keyed</code>`,
+		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt; Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + speak + box("cat.ip.attackers", "&lt;b&gt;Acme&#34;&lt;/b&gt;", id("keyed"), "Keyed", `<li><b>Description:</b><span>About</span><span class="warning">Warning: Large</span></li><li><b>Needs credentials:</b> <a href="https://acme.example/">Acme</a></li>`+links),
 		"<code>https://acme.example/list?k={token}</code></td>" + known, // no link, as the address is not complete
-		`<li>Needs credentials: <a href="https://acme.example/">Acme</a></li>` + links,
 		// An alternate has what it does not say itself from its feed.
-		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + `<code>Alt</code><ul class="notes"><li>Alternate</li></ul><ul class="notes">` + links + `</ul></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
-		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
-		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
+		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + box("cat.ip.attackers", "&lt;b&gt;Acme&#34;&lt;/b&gt;", id("alt"), "Alt", `<li><b>Description:</b><span>Alternate</span></li>`+links) + `<td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
+		`>Open<span class="badge">Experimental</span>` + box("cat.ip.attackers", "Open", id("open"), "Open", `<li><b>Description:</b><span>Experimental</span><span class="warning">Warning: Large</span></li><li><b>Included in:</b> &lt;b&gt;Acme&#34;&lt;/b&gt;</li>`),
+		`>Open (All)<span class="badge">Alternative</span><span class="badge">Experimental</span>` + box("cat.ip.attackers", "Open (All)", id("openalt"), "OpenAlt", `<li><b>Description:</b><span>Experimental</span><span class="warning">Warning: Large</span></li>`) + `<td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
 		`<td>` + unknown + `</td><td>` + unknown + `</td><td>` + unknown + `</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
 		`<td>` + unknown + `</td><td class="use">`,                          // a license that is not known
 		`<td><a href="https://page.example/terms">` + unknown + `</a></td>`, // terms that nobody could classify
 		`<th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr>`,
 		`<span class="yes" role="img" aria-label="Commercial use: allowed" title="Commercial use: allowed">✓</span>`,
-		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed"><span class="badge">Discontinued</span><br><code>Page</code>`,
-		`<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
-		`>Gone<span class="badge">Discontinued</span><br><code>Old</code><ul class="notes"><li><a href="https://old.example/join">Registration</a></li></ul></td><td class="addr"><code>https://old.example/?k=_API_KEY_</code></td>`,
+		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed">Page<span class="badge">Discontinued</span> <button`,
+		`<li><b>Script:</b> <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
+		`>Gone<span class="badge">Discontinued</span>` + box("cat.dnsbl.ads", "Gone", id("old"), "Old", `<li><a href="https://old.example/join">Registration</a></li>`) + `<td class="addr"><code>https://old.example/?k=_API_KEY_</code></td>`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page has no %s", want)
@@ -157,6 +161,7 @@ func TestThePageFindsSortsAndFiltersItsFeeds(t *testing.T) {
 	}
 	c := tree(t)
 	maps.Copy(feed(c, "ipv4", "G4", 0), map[string]any{"feed": "Acme", "categories": []any{"cat.ip.attackers", "cat.ip.spam-mail"}, "first_published": "2012", "license": "ISC", "commercial_use": "no", "languages": []any{"nb", "da"}})
+	feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["feed"] = "Acme"
 	maps.Copy(feed(c, "ipv6", "G6", 0), map[string]any{"feed": "Zulu", "header": "Open", "url": "http://open.example/a.txt"}) // the same list as the next, but another feed
 	maps.Copy(feed(c, "ipv4", "G4", 1), map[string]any{"feed": "Zulu", "first_published": "< 2010", "license": "MIT", "commercial_use": "yes"})
 	// Each step adds the headings and feeds that show, with the summary of their category, and what the search says.
@@ -175,6 +180,12 @@ set('[data-find]','-');step('cleared');
 set('[data-filter=languages]','da');step('language');set('[data-filter=languages]','');set('[data-filter=license]','MIT');step('license');set('[data-filter=license]','');
 set('[data-filter=commercial]','yes');step('commercial');set('[data-filter=commercial]','no');step('not commercial');set('[data-filter=commercial]','');
 set('[data-filter=account]','yes');step('account');set('[data-filter=account]','');set('[data-filter=discontinued]','');step('discontinued');
+var info=document.querySelector('.info'),box=info.nextElementSibling,at,below;info.scrollIntoView({block:'center',behavior:'instant'});scrollBy({top:-60,behavior:'instant'});info.click(); // more room above, enough below
+at=box.getBoundingClientRect();below=at.top-info.getBoundingClientRect().bottom;
+steps.textContent+='box = '+document.querySelectorAll(':popover-open').length+' '+box.innerText.trim().split(/\s*\n\s*/).join(', ')+(at.left>=0&&at.right<=innerWidth&&at.width>100?' inside':' cut')+(below>=0&&below<12?', below':', elsewhere')+'\n';
+box.hidePopover();info.before(document.createElement('br')); // as in a narrow window
+info.scrollIntoView({block:'end',behavior:'instant'});info.click();var name=document.createRange();name.setStart(info.parentElement,0);name.setEndBefore(info);
+steps.textContent+='at the bottom = '+(box.getBoundingClientRect().bottom<=name.getBoundingClientRect().top?'above the name':'elsewhere')+'\n';
 steps.textContent+=document.querySelector('[data-filter=languages]').innerText.trim().split(/\s*\n\s*/).join(', ')+'\n'})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
 	if err := os.WriteFile(file, []byte(page), 0o600); err != nil {
@@ -204,6 +215,8 @@ commercial = IPv4 Attackers 1 open: Open [Feeds found: 1]
 not commercial = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed [Feeds found: 1]
 discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Open DNSBL Ads 1 open: Old [Feeds found: 5]
+box = 1 Short name: Open inside, below
+at the bottom = above the name
 Any, Danish, Norwegian Bokmål
 `
 	if steps != want {

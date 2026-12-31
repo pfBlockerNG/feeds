@@ -104,10 +104,25 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .group>summary{padding:12px 0;font-size:1rem}
 .group>summary b{color:var(--text)}
 .group .tablewrap{margin-bottom:16px;background:var(--page)}
-.notes{margin:4px 0 12px;padding-left:20px;color:var(--muted);font-size:.95rem}
-.notes .warning{color:var(--amber)}
 td{vertical-align:top}
-td .notes{margin:0;padding:0;list-style:none;white-space:normal}
+.info{width:24px;height:24px;margin-left:6px;padding:0;border:1px solid var(--line2);border-radius:50%;background:none;color:var(--muted);font:italic 700 14px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
+.info:hover,.info:focus-visible,.info:has(+:popover-open){border-color:var(--tint);color:var(--text)}
+@media(max-width:640px),(pointer:coarse){.info{width:40px;height:40px}}
+.infobox{--edge:32px;width:max-content;max-width:min(60ch,100vw - 2*var(--edge));height:fit-content;max-height:calc(100dvh - 20px);margin:auto;padding:12px 16px;overflow:auto;overflow-wrap:anywhere;
+  border:1px solid var(--line2);border-radius:12px;background:var(--soft);color:var(--text);font-size:.95rem;font-weight:400;text-align:left;white-space:normal;box-shadow:0 8px 24px #0008}
+.infobox ul{margin:0;padding-left:1.2em}
+.infobox span{display:block}
+.infobox .warning{color:var(--amber)}
+/* Below its button, from there to the right. Without room there: further to the left, else above the name, else as much as fits below, and it
+   scrolls. A browser that cannot do this shows it in the middle. */
+@supports(anchor-scope:all){td.feed{anchor-name:--feed;anchor-scope:--feed}
+.infobox{inset:auto;margin:4px var(--edge) 4px 0;position-area:bottom span-right;position-try:--below,--above,--above-left,--scroll,--scroll-left}}
+@position-try --below{position-area:bottom;margin:4px var(--edge)}
+@position-try --above{position-anchor:--feed;position-area:top span-right}
+@position-try --above-left{position-anchor:--feed;position-area:top;margin:4px var(--edge)}
+@position-try --scroll{height:auto;align-self:stretch}
+@position-try --scroll-left{position-area:bottom;margin:4px var(--edge);height:auto;align-self:stretch}
+@media(max-width:640px){.infobox{--edge:20px}}
 .group td,.group th:nth-child(4){white-space:normal}
 td.feed{min-width:260px}
 td.addr{min-width:200px;overflow-wrap:anywhere}
@@ -158,7 +173,6 @@ td .yes{color:#5FD38D}td .no{color:#FF5A5A}td .unknown{color:var(--muted)}
 </header>
 {{define "time"}}<time datetime="{{.Format "2006-01-02T15:04:05Z07:00"}}">{{.Format "02 Jan 2006, 15:04"}} UTC</time>{{end}}
 {{define "unknown"}}<span class="unknown" role="img" aria-label="Unknown" title="Unknown">?</span>{{end}}
-{{define "notes"}}{{if .}}<ul class="notes">{{range .}}<li{{if .Warning}} class="warning"{{end}}>{{if .Warning}}Warning: {{end}}{{text .Key}}</li>{{end}}</ul>{{end}}{{end}}
 <main id="main-content" class="pkg-shell">
 <section class="pkg-hero"><p class="eyebrow">Official feeds catalog</p><h1>pfBlockerNG feeds.</h1>
 <p class="hero-lede">The IPv4, IPv6 and DNSBL feeds that pfBlockerNG offers, by what they block. Each release delivers them as one signed file.</p>
@@ -181,11 +195,11 @@ td .yes{color:#5FD38D}td .no{color:#FF5A5A}td .unknown{color:var(--muted)}
 <label>Account <select data-filter="account"><option value="">Any</option><option value="no">Not needed</option><option value="yes">Needed</option></select></label>
 <label>Discontinued feeds <select data-filter="discontinued"><option value="no">Hidden</option><option value="">Shown</option></select></label>
 <p role="status"><span data-similar hidden>Nothing has this name. These are similar names. </span><span data-found hidden>Feeds found: <b></b></span><span data-none hidden>No feed fits the search and the filters.</span></p></div>
-{{range .Kinds}}{{$headers := .Headers}}<section class="kind"><h3 id="{{.ID}}">{{.Title}}</h3>
-{{range .Categories}}<details class="group"><summary><b>{{text .Label.Key}}</b> <span class="badge pfb-count">{{len .Rows}}</span></summary>
+{{range .Kinds}}{{$names := .Names}}<section class="kind"><h3 id="{{.ID}}">{{.Title}}</h3>
+{{range $category := .Categories}}<details class="group"><summary><b>{{text .Label.Key}}</b> <span class="badge pfb-count">{{len .Rows}}</span></summary>
 <p class="blurb">{{text .Description.Key}}</p>
 <div class="tablewrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Address</th><th scope="col">Made</th><th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr></thead><tbody>
-{{range .Rows}}<tr data-id="{{.ID}}" data-name="{{.Name}} {{.Header}} {{.URL}}" data-first="{{.FirstPublished}}" data-license="{{.Licensed}}" data-commercial="{{.CommercialUses}}" data-account="{{if .Account}}yes{{else}}no{{end}}" data-languages="{{range $i, $code := .Languages}}{{if $i}} {{end}}{{$code}}{{end}}" data-discontinued="{{if .Status.Gone}}yes{{else}}no{{end}}"><td class="feed">{{if .Website}}<a href="{{.Website}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}{{if .Alternate}}<span class="badge">Alternative</span>{{end}}{{if .Status.Gone}}<span class="badge">Discontinued</span>{{else if .Status.Experimental}}<span class="badge">Experimental</span>{{end}}{{range .Languages}}<span class="badge">{{language .}}</span>{{end}}<br><code>{{.Header}}</code>{{template "notes" .Info}}<ul class="notes">{{with .IncludedIn}}<li>Already included in: {{range $i, $id := .}}{{if $i}}, {{end}}{{index $headers $id}}{{end}}</li>{{end}}{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li>Needs credentials: <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{with .Made}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{with .Updated}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{if .FirstPublished}}<a href="{{.FirstPublishedURL}}">{{.FirstPublished}}</a>{{else}}{{template "unknown"}}{{end}}</td><td>{{if .LicenseURL}}<a href="{{.LicenseURL}}">{{end}}{{with .Terms}}{{.}}{{else}}{{template "unknown"}}{{end}}{{if .LicenseURL}}</a>{{end}}</td><td class="use"><span class="{{.CommercialUses}}" role="img" aria-label="Commercial use: {{.Commercial}}" title="Commercial use: {{.Commercial}}">{{.CommercialMark}}</span></td></tr>
+{{range .Rows}}<tr data-id="{{.ID}}" data-name="{{.Name}} {{.Header}} {{.URL}}" data-first="{{.FirstPublished}}" data-license="{{.Licensed}}" data-commercial="{{.CommercialUses}}" data-account="{{if .Account}}yes{{else}}no{{end}}" data-languages="{{range $i, $code := .Languages}}{{if $i}} {{end}}{{$code}}{{end}}" data-discontinued="{{if .Status.Gone}}yes{{else}}no{{end}}"><td class="feed">{{$name := .Name}}{{if .Website}}<a href="{{.Website}}">{{$name}}</a>{{else}}{{$name}}{{end}}{{if .Alternate}}<span class="badge">Alternative</span>{{end}}{{if .Status.Gone}}<span class="badge">Discontinued</span>{{else if .Status.Experimental}}<span class="badge">Experimental</span>{{end}}{{range .Languages}}<span class="badge">{{language .}}</span>{{end}} <button type="button" class="info" popovertarget="info-{{$category.ID}}-{{.ID}}" aria-label="About {{$name}}" title="About {{$name}}">i</button><div popover id="info-{{$category.ID}}-{{.ID}}" class="infobox"><ul><li><b>Short name:</b> <code>{{.Header}}</code></li>{{with .Info}}<li><b>Description:</b>{{range .}}<span{{if .Warning}} class="warning"{{end}}>{{if .Warning}}Warning: {{end}}{{text .Key}}</span>{{end}}</li>{{end}}{{with .IncludedIn}}<li><b>Included in:</b> {{range $i, $id := .}}{{if $i}}, {{end}}{{index $names $id}}{{end}}</li>{{end}}{{with .Credential}}{{with index $.Credentials .}}{{if .Fields}}<li><b>Needs credentials:</b> <a href="{{.Register}}">{{text .Label.Key}}</a></li>{{end}}{{end}}{{end}}{{with .Register}}<li><a href="{{.}}">Registration</a></li>{{end}}{{with .Script}}<li><b>Script:</b> <a href="https://github.com/pfBlockerNG/feeds/blob/{{$.Version}}/scripts/{{.}}">{{.}}</a></li>{{end}}{{with .Contact}}<li><a href="{{.}}">Contact</a></li>{{end}}{{with .Delist}}<li><a href="{{.}}">Delisting</a></li>{{end}}{{with .Donate}}<li><a href="{{.}}">Donate</a></li>{{end}}</ul></div></td><td class="addr">{{if .Linked}}<a href="{{.URL}}">{{.URL}}</a>{{else}}<code>{{.URL}}</code>{{end}}</td><td>{{with .Made}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{with .Updated}}{{.}}{{else}}{{template "unknown"}}{{end}}</td><td>{{if .FirstPublished}}<a href="{{.FirstPublishedURL}}">{{.FirstPublished}}</a>{{else}}{{template "unknown"}}{{end}}</td><td>{{if .LicenseURL}}<a href="{{.LicenseURL}}">{{end}}{{with .Terms}}{{.}}{{else}}{{template "unknown"}}{{end}}{{if .LicenseURL}}</a>{{end}}</td><td class="use"><span class="{{.CommercialUses}}" role="img" aria-label="Commercial use: {{.Commercial}}" title="Commercial use: {{.Commercial}}">{{.CommercialMark}}</span></td></tr>
 {{end}}</tbody></table></div></details>
 {{end}}</section>
 {{end}}</section></main>
