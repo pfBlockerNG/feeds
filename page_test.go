@@ -40,17 +40,19 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
 		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
 		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
-	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "license": "MIT", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
+	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
+	merge(feed(c, "ipv6", "G6", 0), map[string]any{"license": "unknown", "license_url": "https://page.example/terms"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
 	texts := testTexts()
 	texts["en"]["categories.ip.attackers.description"] = "Fish & chips"
 	page := testPage(t, c, texts)
 	const (
-		facts = `data-first="&lt; 2010" data-license="custom" data-commercial="no"`
-		known = `<td>Honeypots</td><td>Every 30 minutes</td><td><a href="https://acme.example/since">&lt; 2010</a></td><td><a href="https://acme.example/terms">Provider&#39;s own terms</a></td><td class="use"><span class="no" role="img" aria-label="Commercial use: not allowed" title="Commercial use: not allowed">✗</span></td></tr>`
-		links = `<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`
-		names = `<a href="https://acme.example/about">&lt;b&gt;Acme&#34;&lt;/b&gt;</a>`
-		speak = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span><br>`
+		facts   = `data-first="&lt; 2010" data-license="custom" data-commercial="no"`
+		known   = `<td>Honeypots</td><td>Every 30 minutes</td><td><a href="https://acme.example/since">&lt; 2010</a></td><td><a href="https://acme.example/terms">Provider&#39;s own terms</a></td><td class="use"><span class="no" role="img" aria-label="Commercial use: not allowed" title="Commercial use: not allowed">✗</span></td></tr>`
+		links   = `<li><a href="mailto:a@acme.example">Contact</a></li><li><a href="https://acme.example/delist">Delisting</a></li><li><a href="https://acme.example/donate">Donate</a></li>`
+		names   = `<a href="https://acme.example/about">&lt;b&gt;Acme&#34;&lt;/b&gt;</a>`
+		unknown = `<span class="unknown" role="img" aria-label="Unknown" title="Unknown">?</span>`
+		speak   = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span><br>`
 	)
 	for _, want := range []string{
 		`<dt>Last updated</dt><dd><time datetime="2026-12-23T18:05:00Z">23 Dec 2026, 18:05 UTC<`,
@@ -66,8 +68,10 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + `<span class="badge">Alternative</span>` + speak + `<code>Alt</code><ul class="notes"><li>Alternate</li></ul><ul class="notes">` + links + `</ul></td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
 		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
 		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
-		`<td>Unknown</td><td>Unknown</td><td>Unknown</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
-		`<th scope="col">License</th><th scope="col">Commercial use</th></tr>`,
+		`<td>` + unknown + `</td><td>` + unknown + `</td><td>` + unknown + `</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
+		`<td>` + unknown + `</td><td class="use">`,                          // a license that is not known
+		`<td><a href="https://page.example/terms">` + unknown + `</a></td>`, // terms that nobody could classify
+		`<th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr>`,
 		`<span class="yes" role="img" aria-label="Commercial use: allowed" title="Commercial use: allowed">✓</span>`,
 		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed"><span class="badge">Discontinued</span><br><code>Page</code>`,
 		`<li>Script: <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
@@ -89,7 +93,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 }
 
 func TestAnUpdateFrequencyInWords(t *testing.T) {
-	for frequency, want := range map[string]string{"": "Unknown", "irregular": "Irregular", "PT5M": "Every 5 minutes", "PT1H": "Every hour", "PT12H": "Every 12 hours",
+	for frequency, want := range map[string]string{"": "", "irregular": "Irregular", "PT5M": "Every 5 minutes", "PT1H": "Every hour", "PT12H": "Every 12 hours",
 		"P1D": "Every day", "P2W": "Every 2 weeks", "P1M": "Every month", "P3M": "Every 3 months"} {
 		if got := (Facts{UpdateFrequency: frequency}).Updated(); got != want {
 			t.Errorf("%q is %q, want %q", frequency, got, want)

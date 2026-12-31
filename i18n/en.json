@@ -62,6 +62,7 @@
 	"feeds.shared.aggressive": "Lists addresses reported for spam in web forums, so it mainly helps web servers. It can also block legitimate visitors.",
 	"feeds.shared.from_urls": "Can block a whole site for one bad page.",
 	"feeds.shared.very_large": "This list can be very large.",
+	"feeds.shared.discontinued_by_provider": "Discontinued at the request of its provider.",
 	"feeds.shared.subscription_only": "Needs a paid subscription.",
 	"feeds.shared.qfeeds_token": "Needs an API token. With a free token, you get new data once a day.",
 	"feeds.ipv4.PRI2.description": "PRI2 - Collection of Feeds from Secondary Tier providers.",
