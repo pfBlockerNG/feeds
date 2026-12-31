@@ -3902,17 +3902,18 @@
 				},
 				{
 					"feed":		"HaGeZi NSFW",
-					"website":	"https://github.com/hagezi/dns-blocklists",
-					"url":		"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt",
+					"website":	"https://gitlab.com/hagezi/mirror",
+					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/nsfw.txt",
+					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt"],
 					"info":		[{"i18n": "feeds.dnsbl.Adult.HaGeZi_NSFW.info"}],
 					"id":		"e2384560-2a86-4c3d-8bb3-c9b2e6995c65",
 					"categories":	["cat.dnsbl.adult"],
 					"method":	"compiled",
 					"first_published":	"< 2025-04-04",
 					"first_published_url":	"https://github.com/hagezi/dns-blocklists/issues/5772",
-					"update_frequency":	"P1D",
+					"update_frequency":	"PT8H",
 					"license":	"GPL-3.0-only",
-					"license_url":	"https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
+					"license_url":	"https://gitlab.com/hagezi/mirror/-/blob/main/LICENSE",
 					"commercial_use":	"yes",
 					"legacy_id":	"hagezi_nsfw",
 					"header":	"HaGeZi_NSFW"
@@ -4619,15 +4620,16 @@
 			"feeds": [
 				{
 					"feed":		"HaGeZi Referral Allowlist",
-					"website":	"https://github.com/hagezi/dns-blocklists/blob/main/FAQ.md#referral",
-					"url":		"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt",
+					"website":	"https://gitlab.com/hagezi/mirror/-/blob/main/FAQ.md#referral",
+					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/whitelist-referral.txt",
+					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt"],
 					"info":		[{"i18n": "feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info"}],
 					"id":		"ef6f4f4f-9fa4-40ce-84b0-a3cc9895f80f",
 					"categories":	["cat.dnsbl.allow"],
 					"first_published":	"< 2022-08-01",
 					"first_published_url":	"https://github.com/hagezi/dns-blocklists/issues/22",
 					"license":	"GPL-3.0-only",
-					"license_url":	"https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
+					"license_url":	"https://gitlab.com/hagezi/mirror/-/blob/main/LICENSE",
 					"commercial_use":	"yes",
 					"header":	"HaGeZi_Referral_Allowlist"
 				}
