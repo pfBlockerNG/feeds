@@ -165,7 +165,7 @@
 					"header":	"CINS_army"
 				},
 				{
-					"feed":		"Emerging Threats - Block IPs",
+					"feed":		"Emerging Threats - Combined Block List",
 					"website":	"http://doc.emergingthreats.net/bin/view/Main/AllRulesets",
 					"contact":	"https://www.proofpoint.com/us/contact-us",
 					"url":		"https://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt",
@@ -1095,7 +1095,7 @@
 					"info":		[{"i18n": "feeds.ipv4.TOR.BDS_TOR.info", "warning": true}]
 				},
 				{
-					"feed":		"Dan.me - Tor Exit Nodes",
+					"feed":		"Dan.me.uk - Tor Exit Nodes",
 					"website":	"https://www.dan.me.uk/",
 					"url":		"https://www.dan.me.uk/torlist/?exit",
 					"id":		"d29b5326-0ab5-4c51-9d2c-851b4036426b",
@@ -1115,7 +1115,7 @@
 							"url":		"https://www.dan.me.uk/torlist/",
 							"id":		"bd36a176-6b27-4682-ae2b-c4c45eb6f3da",
 							"legacy_id":	"dme_tor_all",
-							"feed":		"Dan.me - Tor Nodes",
+							"feed":		"Dan.me.uk - All Tor Nodes",
 							"header":	"DMe_TOR_All",
 							"info":		[{"i18n": "feeds.shared.tor_all"}]
 							}
@@ -1437,7 +1437,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
-					"feed":		"Blocklist DE - Brute Force Logins",
+					"feed":		"Blocklist DE - Website Logins",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bruteforcelogin.txt",
 					"id":		"8949c337-cbd2-44d9-8649-bdd3daa3b3e9",
@@ -1612,7 +1612,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
-					"feed":		"Blocklist DE - Strong IPs",
+					"feed":		"Blocklist DE - Persistent Attackers",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/strongips.txt",
 					"id":		"25f4d898-0e29-4a98-9944-64e3f2f5c60b",
@@ -2219,7 +2219,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
-					"feed":		"Blocklist DE - Brute Force Logins",
+					"feed":		"Blocklist DE - Website Logins",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/bruteforcelogin.txt",
 					"id":		"d373c024-69ca-4f61-819a-ac0dc863fd09",
@@ -2390,7 +2390,7 @@
 					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
-					"feed":		"Blocklist DE - Strong IPs",
+					"feed":		"Blocklist DE - Persistent Attackers",
 					"website":	"https://www.blocklist.de/",
 					"url":		"https://lists.blocklist.de/lists/strongips.txt",
 					"id":		"bb324c2e-b48f-4dd5-b86c-af7b0b07728b",
@@ -3260,7 +3260,7 @@
 				},
 				{
 					"status":	"discontinued",
-					"feed":		"Internet Storm Center - Suspicious Domains",
+					"feed":		"Internet Storm Center - Suspicious Domains (High Sensitivity)",
 					"website":	"https://isc.sans.edu/",
 					"url":		"https://isc.sans.edu/feeds/suspiciousdomains_High.txt",
 					"info":		[{"i18n": "feeds.dnsbl.Phishing.ISC_SDH.info", "warning": true}],
@@ -3273,14 +3273,14 @@
 							"url":		"https://isc.sans.edu/feeds/suspiciousdomains_Low.txt",
 							"id":		"0e06bdb7-a205-4119-b6a1-bbfe5675901a",
 							"legacy_id":	"isc_sdl",
-							"feed":		"Internet Storm Center - Suspicious Domains (Low)",
+							"feed":		"Internet Storm Center - Suspicious Domains (Low Sensitivity)",
 							"header":	"ISC_SDL"
 							},
 							{
 							"url":		"https://isc.sans.edu/feeds/suspiciousdomains_Medium.txt",
 							"id":		"82709378-b099-4ec8-a96b-125ea99b7b59",
 							"legacy_id":	"isc_sdm",
-							"feed":		"Internet Storm Center - Suspicious Domains (Medium)",
+							"feed":		"Internet Storm Center - Suspicious Domains (Medium Sensitivity)",
 							"header":	"ISC_SDM"
 							}
 						]
@@ -3680,14 +3680,14 @@
 							"url":		"https://tracker.h3x.eu/api/sites_1day.php",
 							"id":		"84a193d4-4156-4e9c-8b58-48f248bb09f0",
 							"legacy_id":	"h3x_1d",
-							"feed":		"H3X (Last Day)",
+							"feed":		"H3X (Last 24 Hours)",
 							"header":	"H3X_1d"
 							},
 							{
 							"url":		"https://tracker.h3x.eu/api/sites_1week.php",
 							"id":		"08843b0b-9144-48f7-a0ba-f0399726a7e3",
 							"legacy_id":	"h3x_1w",
-							"feed":		"H3X (Last Week)",
+							"feed":		"H3X (Last 7 Days)",
 							"header":	"H3X_1w"
 							}
 					]
@@ -3745,7 +3745,7 @@
 					"header":	"Pulsedive_BD"
 				},
 				{
-					"feed":		"Steven Black (Own Entries Only)",
+					"feed":		"Steven Black - Own Entries",
 					"website":	"https://github.com/StevenBlack/hosts",
 					"url":		"https://raw.githubusercontent.com/StevenBlack/hosts/master/data/StevenBlack/hosts",
 					"id":		"ab33373a-cce7-4981-8d11-4451b84fa613",
@@ -3821,7 +3821,7 @@
 					"header":	"Kowabit"
 				},
 				{
-					"feed":		"Joewein",
+					"feed":		"Joewein - Base",
 					"website":	"https://www.joewein.de/sw/bl-text.htm",
 					"url":		"https://www.joewein.net/dl/bl/dom-bl-base.txt",
 					"id":		"d5eaadf8-ee9c-4e0a-bce2-a89edfd7dd63",
@@ -3838,7 +3838,7 @@
 					"info":		[{"i18n": "feeds.shared.jw_base"}]
 				},
 				{
-					"feed":		"Joewein (Last Two Weeks)",
+					"feed":		"Joewein - Recent",
 					"website":	"https://www.joewein.de/sw/bl-text.htm",
 					"url":		"https://www.joewein.net/dl/bl/dom-bl.txt",
 					"id":		"fafe93a8-10af-425c-9d9e-efe82280ee90",
@@ -3880,7 +3880,7 @@
 					"header":	"Piwik_Spam"
 				},
 				{
-					"feed":		"QuidsUp - Trackers",
+					"feed":		"QuidsUp - Ads and Trackers",
 					"website":	"https://quidsup.net/notrack/blocklist.php",
 					"url":		"https://gitlab.com/quidsup/notrack-blocklists/raw/master/notrack-blocklist.txt",
 					"id":		"4f13e8db-98ff-4b91-a92f-650c4d20175e",

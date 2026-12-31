@@ -128,7 +128,7 @@ func writePage(w io.Writer, bundle *Bundle, catalog *Catalog, now time.Time) err
 	type kind struct {
 		ID, Title  string
 		Categories []category
-		Headers    map[string]string // by feed ID, for IncludedIn
+		Names      map[string]string // by feed ID, for IncludedIn
 	}
 	kinds := []kind{}
 	feeds, gone := 0, 0
@@ -141,7 +141,7 @@ func writePage(w io.Writer, bundle *Bundle, catalog *Catalog, now time.Time) err
 		{SectionDNSBL, "DNSBL", catalog.DNSBL, categories.DNSBL},
 	} {
 		var rows []row
-		k := kind{ID: s.id, Title: s.title, Headers: map[string]string{}}
+		k := kind{ID: s.id, Title: s.title, Names: map[string]string{}}
 		for _, group := range s.groups {
 			rows = append(rows, group.Rows()...)
 		}
@@ -150,7 +150,7 @@ func writePage(w io.Writer, bundle *Bundle, catalog *Catalog, now time.Time) err
 		})
 		for i, r := range rows {
 			rows[i].Account = r.Register != "" || len(catalog.Credentials[r.Credential].Fields) > 0
-			k.Headers[r.ID] = r.Header
+			k.Names[r.ID] = cmp.Or(r.Name, r.Header)
 			if r.Status.Gone() {
 				gone++
 			} else {
