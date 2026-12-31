@@ -65,7 +65,6 @@
 	"feeds.shared.discontinued_by_provider": "Descontinuado a pedido do provedor.",
 	"feeds.shared.subscription_only": "Requer uma assinatura paga.",
 	"feeds.shared.qfeeds_token": "Requer um token de API. Com um token gratuito, você recebe dados novos uma vez por dia.",
-	"feeds.shared.bambenek_registration": "Requer cadastro. A licença está em https://faf.bambenekconsulting.com/feeds/license.txt",
 	"feeds.shared.vetter_terms": "As redes que você administra para clientes exigem um plano pago.",
 	"feeds.ipv4.PRI4.Darklist.info": "Este feed pode estar vazio, como já aconteceu.",
 	"feeds.ipv4.PRI4.CCT_IP.info": "Descontinuado porque o provedor mudou as regras de acesso e o formato.",
