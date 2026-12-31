@@ -1057,6 +1057,7 @@
 			"cron":		"01hour",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"Binary Defense",
 					"website":	"https://www.binarydefense.com",
 					"url":		"https://www.binarydefense.com/tor.txt",
@@ -1068,7 +1069,7 @@
 					"commercial_use":	"unknown",
 					"legacy_id":	"bds_tor",
 					"header":	"BDS_TOR",
-					"info":		[{"i18n": "feeds.ipv4.TOR.BDS_TOR.info", "warning": true}, {"i18n": "feeds.shared.tor_nodes"}]
+					"info":		[{"i18n": "feeds.ipv4.TOR.BDS_TOR.info", "warning": true}]
 				},
 				{
 					"feed":		"Dan.me",
@@ -1214,11 +1215,12 @@
 					"info":		[{"i18n": "feeds.shared.spamcop_ratio"}],
 					"alternate": [
 						{
+							"status":	"discontinued",
 							"url":		"https://www.spamcop.net/w3m?action=map;net=cmaxratio;mask=65535;sort=spam;format=text",
 							"id":		"ecc0ead8-618f-49ab-8097-db43e6f24a54",
 							"legacy_id":	"spamcop_sr",
 							"header":	"SpamCop_SR",
-							"info":		[{"i18n": "feeds.shared.spamcop_same"}]
+							"info":		[{"i18n": "feeds.shared.spamcop_same", "warning": true}]
 						}
 					]
 				},
@@ -2981,6 +2983,7 @@
 					"info":		[{"i18n": "feeds.shared.malvertising"}]
 				},
 				{
+					"status":	"discontinued",
 					"feed":		"Disconnect.Me",
 					"website":	"https://disconnect.me/disconnect",
 					"url":		"https://s3.amazonaws.com/lists.disconnect.me/simple_malware.txt",
@@ -2994,7 +2997,7 @@
 					"included_in":	["8b0786a8-5982-4d79-b7ce-dc66ed0745db"],
 					"legacy_id":	"d_me_malw",
 					"header":	"D_Me_Malw",
-					"info":		[{"i18n": "feeds.shared.malware_empty"}]
+					"info":		[{"i18n": "feeds.dnsbl.Malicious.D_Me_Malw.info", "warning": true}]
 				},
 				{
 					"status":	"discontinued",
@@ -4048,17 +4051,18 @@
 					"license":	"custom",
 					"license_url":	"https://github.com/drego85/PhishingArmyCore/blob/master/SOURCES.md",
 					"commercial_use":	"no",
-					"included_in":	["904e0aa9-fe10-439e-b544-84271f8bf777", "a9649159-2571-4ca9-ad14-b39888cfd9b2"],
+					"included_in":	["a9649159-2571-4ca9-ad14-b39888cfd9b2"],
 					"legacy_id":	"phishingarmy",
 					"header":	"PhishingArmy",
 					"alternate": [
 							{
+							"status":	"discontinued",
 							"url":		"https://phishing.army/download/phishing_army_blocklist_extended.txt",
 							"id":		"904e0aa9-fe10-439e-b544-84271f8bf777",
 							"included_in":	["b0446f48-e0f9-4400-985b-8aa1ae6cd85f", "a9649159-2571-4ca9-ad14-b39888cfd9b2"],
 							"legacy_id":	"phishingarmy_agr",
 							"header":	"PhishingArmy_agr",
-							"info":		[{"i18n": "feeds.shared.pa_same"}]
+							"info":		[{"i18n": "feeds.shared.pa_same", "warning": true}]
 							}
 						]
 				}
@@ -4565,7 +4569,7 @@
 					"license":	"custom",
 					"license_url":	"https://github.com/drego85/PhishingArmyCore/blob/master/SOURCES.md",
 					"commercial_use":	"no",
-					"included_in":	["b0446f48-e0f9-4400-985b-8aa1ae6cd85f", "904e0aa9-fe10-439e-b544-84271f8bf777"],
+					"included_in":	["b0446f48-e0f9-4400-985b-8aa1ae6cd85f"],
 					"legacy_id":	"firebog_phishing_army",
 					"header":	"Phishing_Army"
 				},
