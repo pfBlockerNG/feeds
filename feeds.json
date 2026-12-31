@@ -96,7 +96,8 @@
 					"legacy_id":	"abuse_feodo_c2",
 					"header":	"Abuse_Feodo_C2",
 					"info": [
-						{"i18n": "feeds.shared.feodo_empty", "warning": true}
+						{"i18n": "feeds.shared.feodo_empty", "warning": true},
+						{"i18n": "feeds.shared.active_only"}
 					],
 					"alternate": [
 							{
@@ -174,7 +175,8 @@
 					"license_url":	"https://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt",
 					"commercial_use":	"yes",
 					"legacy_id":	"et_block",
-					"header":	"ET_Block"
+					"header":	"ET_Block",
+					"info":		[{"i18n": "feeds.shared.et_block"}]
 				},
 				{
 					"feed":		"Emerging Threats",
@@ -190,7 +192,8 @@
 					"license_url":	"https://rules.emergingthreats.net/blockrules/emerging-compromised.rules",
 					"commercial_use":	"yes",
 					"legacy_id":	"et_comp",
-					"header":	"ET_Comp"
+					"header":	"ET_Comp",
+					"info":		[{"i18n": "feeds.shared.et_comp"}]
 				},
 				{
 					"feed":		"Internet Storm Center",
@@ -215,7 +218,8 @@
 					"license_url":	"https://isc.sans.edu/api/",
 					"commercial_use":	"unknown",
 					"legacy_id":	"isc_block",
-					"header":	"ISC_Block"
+					"header":	"ISC_Block",
+					"info":		[{"i18n": "feeds.shared.top20"}]
 				},
 				{
 					"feed":		"Pulsedive",
@@ -345,6 +349,7 @@
 					"commercial_use":	"no",
 					"legacy_id":	"bbc_c2",
 					"header":	"BBC_C2",
+					"info":		[{"i18n": "feeds.shared.c2_high"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-ipmasterlist.txt",
@@ -352,7 +357,8 @@
 							"basic":	["username", "password"],
 							"id":		"07a71ad0-d29d-4395-9f91-5d8b82ecdb4c",
 							"legacy_id":	"bbc_c2_agr",
-							"header":	"BBC_C2_Agr"
+							"header":	"BBC_C2_Agr",
+							"info":		[{"i18n": "feeds.shared.c2_all"}]
 							}
 						]
 				},
@@ -370,7 +376,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_all",
-					"header":	"BlockListDE_All"
+					"header":	"BlockListDE_All",
+					"info":		[{"i18n": "feeds.shared.attacks_all"}]
 				},
 				{
 					"feed":		"BotScout",
@@ -546,7 +553,8 @@
 					"license_url":	"https://www.stopforumspam.com/legal",
 					"commercial_use":	"no",
 					"legacy_id":	"sfs_toxic",
-					"header":	"SFS_Toxic"
+					"header":	"SFS_Toxic",
+					"info":		[{"i18n": "feeds.shared.only_abuse"}]
 				},
 				{
 					"status":	"experimental",
@@ -660,7 +668,8 @@
 					"license_url":	"https://www.binarydefense.com/banlist.txt",
 					"commercial_use":	"no",
 					"legacy_id":	"bds_ban",
-					"header":	"BDS_Ban"
+					"header":	"BDS_Ban",
+					"info":		[{"i18n": "feeds.shared.attackers_live"}]
 				},
 				{
 					"feed":		"Botvrij",
@@ -771,12 +780,14 @@
 					"included_in":	["2ed625c9-ee00-43c6-8546-90f983848a22"],
 					"legacy_id":	"myip_bl",
 					"header":	"Myip_BL",
+					"info":		[{"i18n": "feeds.shared.last_10d"}],
 					"alternate": [
 							{
 							"url":		"https://www.myip.ms/files/blacklist/general/full_blacklist_database.zip",
 							"id":		"2ed625c9-ee00-43c6-8546-90f983848a22",
 							"legacy_id":	"myip_bl_all",
-							"header":	"Myip_BL_ALL"
+							"header":	"Myip_BL_ALL",
+							"info":		[{"i18n": "feeds.shared.all_time"}]
 							}
 						]
 				},
@@ -976,7 +987,7 @@
 					"feed":		"Stop Forum Spam",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/bannedips.zip",
-					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}],
+					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.sfs_banned"}],
 					"id":		"847f059a-32a6-49e4-bbb1-b3ee95a05b45",
 					"categories":	["cat.ip.spam"],
 					"method":	"automatic",
@@ -994,41 +1005,47 @@
 							"id":		"3b5c2282-f5b1-4b1c-8306-ca6815abd2ef",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "af6606d2-7b5e-4c97-8c92-c14c2f608fa5", "19c4b34a-7622-4e09-a946-47d551ada6a0", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_1h",
-							"header":	"SFS_1h"
+							"header":	"SFS_1h",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_24h"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_7.zip",
 							"id":		"af6606d2-7b5e-4c97-8c92-c14c2f608fa5",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "19c4b34a-7622-4e09-a946-47d551ada6a0", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_7d",
-							"header":	"SFS_7d"
+							"header":	"SFS_7d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_7d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_30.zip",
 							"id":		"19c4b34a-7622-4e09-a946-47d551ada6a0",
 							"included_in":	["847f059a-32a6-49e4-bbb1-b3ee95a05b45", "3c0bddd3-886c-4597-91e9-2b1e8b3503f0", "a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_30d",
-							"header":	"SFS_30d"
+							"header":	"SFS_30d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_30d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_90.zip",
 							"id":		"3c0bddd3-886c-4597-91e9-2b1e8b3503f0",
 							"included_in":	["a2430059-589d-48e7-91f5-d7ece57cd3b2", "b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_90d",
-							"header":	"SFS_90d"
+							"header":	"SFS_90d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_90d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_180.zip",
 							"id":		"a2430059-589d-48e7-91f5-d7ece57cd3b2",
 							"included_in":	["b1ce49e6-3e21-4931-83e2-d58873a00588"],
 							"legacy_id":	"sfs_180d",
-							"header":	"SFS_180d"
+							"header":	"SFS_180d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_180d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_365.zip",
 							"id":		"b1ce49e6-3e21-4931-83e2-d58873a00588",
 							"legacy_id":	"sfs_365d",
-							"header":	"SFS_365d"
+							"header":	"SFS_365d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_365d"}]
 							}
 						]
 				}
@@ -1050,7 +1067,8 @@
 					"license":	"unknown",
 					"commercial_use":	"unknown",
 					"legacy_id":	"bds_tor",
-					"header":	"BDS_TOR"
+					"header":	"BDS_TOR",
+					"info":		[{"i18n": "feeds.shared.tor_nodes"}]
 				},
 				{
 					"feed":		"Dan.me",
@@ -1067,12 +1085,14 @@
 					"included_in":	["bd36a176-6b27-4682-ae2b-c4c45eb6f3da"],
 					"legacy_id":	"dme_tor_en",
 					"header":	"DMe_TOR_EN",
+					"info":		[{"i18n": "feeds.shared.tor_exit"}],
 					"alternate": [
 							{
 							"url":		"https://www.dan.me.uk/torlist/",
 							"id":		"bd36a176-6b27-4682-ae2b-c4c45eb6f3da",
 							"legacy_id":	"dme_tor_all",
-							"header":	"DMe_TOR_All"
+							"header":	"DMe_TOR_All",
+							"info":		[{"i18n": "feeds.shared.tor_all"}]
 							}
 						]
 				},
@@ -1103,7 +1123,8 @@
 					"license_url":	"https://rules.emergingthreats.net/blockrules/emerging-tor.rules",
 					"commercial_use":	"yes",
 					"legacy_id":	"et_tor_all",
-					"header":	"ET_TOR_All"
+					"header":	"ET_TOR_All",
+					"info":		[{"i18n": "feeds.shared.tor_nodes"}]
 				},
 				{
 					"feed":		"Tor Project Bulk Exit List",
@@ -1135,7 +1156,8 @@
 					"license_url":	"https://isc.sans.edu/data/threatfeed.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"isc_tor",
-					"header":	"ISC_TOR"
+					"header":	"ISC_TOR",
+					"info":		[{"i18n": "feeds.shared.tor_exit"}]
 				}
 			]
 		},
@@ -1189,12 +1211,14 @@
 					"commercial_use":	"unknown",
 					"legacy_id":	"spamcop_sc",
 					"header":	"SpamCop_SC",
+					"info":		[{"i18n": "feeds.shared.spam_most"}],
 					"alternate": [
 						{
 							"url":		"https://www.spamcop.net/w3m?action=map;net=cmaxratio;mask=65535;sort=spam;format=text",
 							"id":		"ecc0ead8-618f-49ab-8097-db43e6f24a54",
 							"legacy_id":	"spamcop_sr",
-							"header":	"SpamCop_SR"
+							"header":	"SpamCop_SR",
+							"info":		[{"i18n": "feeds.shared.spam_ratio"}]
 						}
 					]
 				},
@@ -1233,12 +1257,14 @@
 					"included_in":	["a218187c-01f3-4b81-bd6e-754d36a84272"],
 					"legacy_id":	"public_dns4",
 					"header":	"Public_DNS4",
+					"info":		[{"i18n": "feeds.shared.dns_working"}],
 					"alternate": [
 						{
 							"url":		"https://public-dns.info/nameservers-all.txt",
 							"id":		"a218187c-01f3-4b81-bd6e-754d36a84272",
 							"legacy_id":	"public_dns4_all",
-							"header":	"Public_DNS4_all"
+							"header":	"Public_DNS4_all",
+							"info":		[{"i18n": "feeds.shared.dns_all"}]
 						}
 					]
 				}
@@ -1347,7 +1373,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e"],
 					"legacy_id":	"blocklistde_apache",
-					"header":	"BlockListDE_Apache"
+					"header":	"BlockListDE_Apache",
+					"info":		[{"i18n": "feeds.shared.attacks_web"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1362,7 +1389,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "d4e10a2b-705d-48d4-84d1-8fb4a3475f96"],
 					"legacy_id":	"blocklistde_asterisk",
-					"header":	"BlockListDE_Asterisk"
+					"header":	"BlockListDE_Asterisk",
+					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1377,7 +1405,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e"],
 					"legacy_id":	"blocklistde_bots",
-					"header":	"BlockListDE_Bots"
+					"header":	"BlockListDE_Bots",
+					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1392,7 +1421,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "af7a1088-1a68-46ba-bdb2-8abae5582f7e"],
 					"legacy_id":	"blocklistde_brute",
-					"header":	"BlockListDE_Brute"
+					"header":	"BlockListDE_Brute",
+					"info":		[{"i18n": "feeds.shared.attacks_weblogin"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1407,7 +1437,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "74841fed-6813-43b1-8b91-5f5bc65dc0d0", "70329947-0813-48e4-903b-b302c552fc7e"],
 					"legacy_id":	"blocklistde_email",
-					"header":	"BlockListDE_Email"
+					"header":	"BlockListDE_Email",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1422,7 +1453,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "6800ab95-4e3f-473e-b767-fb967b9b706f"],
 					"legacy_id":	"blocklistde_ftp",
-					"header":	"BlockListDE_FTP"
+					"header":	"BlockListDE_FTP",
+					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1437,7 +1469,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "83cb95a2-9fc6-4b4d-9fae-66b6fd5a64c3"],
 					"legacy_id":	"blocklistde_ftpd",
-					"header":	"BlockListDE_FTPD"
+					"header":	"BlockListDE_FTPD",
+					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1451,7 +1484,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_irc",
-					"header":	"BlockListDE_IRC"
+					"header":	"BlockListDE_IRC",
+					"info":		[{"i18n": "feeds.shared.attacks_irc"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1466,7 +1500,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "063862b6-bd4e-46a0-bcfa-3ebdc163bf3b", "79247943-8313-4027-b287-442d27dabde3", "74841fed-6813-43b1-8b91-5f5bc65dc0d0", "70329947-0813-48e4-903b-b302c552fc7e"],
 					"legacy_id":	"blocklistde_imap",
-					"header":	"BlockListDE_IMAP"
+					"header":	"BlockListDE_IMAP",
+					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1481,7 +1516,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "79247943-8313-4027-b287-442d27dabde3", "70329947-0813-48e4-903b-b302c552fc7e"],
 					"legacy_id":	"blocklistde_mail",
-					"header":	"BlockListDE_Mail"
+					"header":	"BlockListDE_Mail",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1496,7 +1532,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "127e4d29-2eb9-4e88-98de-73a05ba1fde7", "79247943-8313-4027-b287-442d27dabde3", "74841fed-6813-43b1-8b91-5f5bc65dc0d0", "70329947-0813-48e4-903b-b302c552fc7e"],
 					"legacy_id":	"blocklistde_pop3",
-					"header":	"BlockListDE_POP3"
+					"header":	"BlockListDE_POP3",
+					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1511,7 +1548,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "79247943-8313-4027-b287-442d27dabde3", "74841fed-6813-43b1-8b91-5f5bc65dc0d0"],
 					"legacy_id":	"blocklistde_postfix",
-					"header":	"BlockListDE_Postfix"
+					"header":	"BlockListDE_Postfix",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1526,7 +1564,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e", "8c527246-7e6d-435a-8c8c-266ed2535728"],
 					"legacy_id":	"blocklistde_sip",
-					"header":	"BlockListDE_SIP"
+					"header":	"BlockListDE_SIP",
+					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1541,7 +1580,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["3ac5b9ec-73ff-461d-8698-3c6d2117e63e"],
 					"legacy_id":	"blocklistde_ssh",
-					"header":	"BlockListDE_SSH"
+					"header":	"BlockListDE_SSH",
+					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -1555,7 +1595,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_strong",
-					"header":	"BlockListDE_Strong"
+					"header":	"BlockListDE_Strong",
+					"info":		[{"i18n": "feeds.shared.attacks_strong"}]
 				}
 			]
 		},
@@ -1581,7 +1622,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_ips",
-					"header":	"HoneyPot_IPs"
+					"header":	"HoneyPot_IPs",
+					"info":		[{"i18n": "feeds.shared.hp_all"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1600,7 +1642,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_bad",
-					"header":	"HoneyPot_Bad"
+					"header":	"HoneyPot_Bad",
+					"info":		[{"i18n": "feeds.shared.hp_bad"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1619,7 +1662,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_com",
-					"header":	"HoneyPot_Com"
+					"header":	"HoneyPot_Com",
+					"info":		[{"i18n": "feeds.shared.hp_comment"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1638,7 +1682,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_dict",
-					"header":	"HoneyPot_Dict"
+					"header":	"HoneyPot_Dict",
+					"info":		[{"i18n": "feeds.shared.hp_dict"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1657,7 +1702,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_harv",
-					"header":	"HoneyPot_Harv"
+					"header":	"HoneyPot_Harv",
+					"info":		[{"i18n": "feeds.shared.hp_harvest"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1676,7 +1722,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_mal",
-					"header":	"HoneyPot_Mal"
+					"header":	"HoneyPot_Mal",
+					"info":		[{"i18n": "feeds.shared.hp_web"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1695,7 +1742,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_rule",
-					"header":	"HoneyPot_Rule"
+					"header":	"HoneyPot_Rule",
+					"info":		[{"i18n": "feeds.shared.hp_rules"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1714,7 +1762,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_search",
-					"header":	"HoneyPot_Search"
+					"header":	"HoneyPot_Search",
+					"info":		[{"i18n": "feeds.shared.hp_search"}]
 				},
 				{
 					"feed":		"Project HoneyPot",
@@ -1733,7 +1782,8 @@
 					"license_url":	"https://www.projecthoneypot.org/terms_of_use.php",
 					"commercial_use":	"no",
 					"legacy_id":	"honeypot_spam",
-					"header":	"HoneyPot_Spam"
+					"header":	"HoneyPot_Spam",
+					"info":		[{"i18n": "feeds.shared.hp_spam"}]
 				}
 			]
 		},
@@ -1781,12 +1831,14 @@
 					"included_in":	["6a702185-cc1e-40a4-9108-228880f45157"],
 					"legacy_id":	"myip_bl6",
 					"header":	"Myip_BL6",
+					"info":		[{"i18n": "feeds.shared.last_10d"}],
 					"alternate": [
 							{
 							"url":		"https://www.myip.ms/files/blacklist/general/full_blacklist_database.zip",
 							"id":		"6a702185-cc1e-40a4-9108-228880f45157",
 							"legacy_id":	"myip_bl6_all",
-							"header":	"Myip_BL6_ALL"
+							"header":	"Myip_BL6_ALL",
+							"info":		[{"i18n": "feeds.shared.all_time"}]
 							}
 						]
 				},
@@ -1905,7 +1957,7 @@
 					"feed":		"Stop Forum Spam",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/listed_ip_30_ipv6.zip",
-					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}],
+					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_30d"}],
 					"id":		"12bb01e2-540f-45ef-83cd-c9412472c991",
 					"categories":	["cat.ip.spam"],
 					"method":	"automatic",
@@ -1923,34 +1975,39 @@
 							"id":		"50307bff-577e-4cce-9ba7-83ff120fbc49",
 							"included_in":	["328eabb5-bf79-43f2-bda5-a149dc72b4a9", "12bb01e2-540f-45ef-83cd-c9412472c991", "a3a2b066-d234-4c0b-b79b-61f636d362ee", "62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_1d",
-							"header":	"SFS6_1d"
+							"header":	"SFS6_1d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_24h"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_7_ipv6.zip",
 							"id":		"328eabb5-bf79-43f2-bda5-a149dc72b4a9",
 							"included_in":	["12bb01e2-540f-45ef-83cd-c9412472c991", "a3a2b066-d234-4c0b-b79b-61f636d362ee", "62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_7d",
-							"header":	"SFS6_7d"
+							"header":	"SFS6_7d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_7d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_90_ipv6.zip",
 							"id":		"a3a2b066-d234-4c0b-b79b-61f636d362ee",
 							"included_in":	["62259d04-9783-4ad1-8751-734127aa3c2a", "7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_90d",
-							"header":	"SFS6_90d"
+							"header":	"SFS6_90d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_90d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_180_ipv6.zip",
 							"id":		"62259d04-9783-4ad1-8751-734127aa3c2a",
 							"included_in":	["7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae"],
 							"legacy_id":	"sfs6_180d",
-							"header":	"SFS6_180d"
+							"header":	"SFS6_180d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_180d"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/listed_ip_365_ipv6.zip",
 							"id":		"7dfa6b4c-2d43-4a8c-a681-a7e3f6b220ae",
 							"legacy_id":	"sfs6_365d",
-							"header":	"SFS6_365d"
+							"header":	"SFS6_365d",
+							"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.last_365d"}]
 							}
 						]
 				}
@@ -1976,12 +2033,14 @@
 					"included_in":	["61399fa3-459a-4f3f-b275-cd5056de63be"],
 					"legacy_id":	"public_dns6",
 					"header":	"Public_DNS6",
+					"info":		[{"i18n": "feeds.shared.dns_working"}],
 					"alternate": [
 						{
 							"url":		"https://public-dns.info/nameservers-all.txt",
 							"id":		"61399fa3-459a-4f3f-b275-cd5056de63be",
 							"legacy_id":	"public_dns6_all",
-							"header":	"Public_DNS6_all"
+							"header":	"Public_DNS6_all",
+							"info":		[{"i18n": "feeds.shared.dns_all"}]
 						}
 					]
 				}
@@ -2091,7 +2150,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_apache6",
-					"header":	"BlockListDE_Apache6"
+					"header":	"BlockListDE_Apache6",
+					"info":		[{"i18n": "feeds.shared.attacks_web"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2105,7 +2165,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_asterisk6",
-					"header":	"BlockListDE_Asterisk6"
+					"header":	"BlockListDE_Asterisk6",
+					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2119,7 +2180,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_bots6",
-					"header":	"BlockListDE_Bots6"
+					"header":	"BlockListDE_Bots6",
+					"info":		[{"i18n": "feeds.shared.attacks_bots"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2134,7 +2196,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["9ed20ae9-2dd2-4096-9958-58c599d2a828"],
 					"legacy_id":	"blocklistde_brute6",
-					"header":	"BlockListDE_Brute6"
+					"header":	"BlockListDE_Brute6",
+					"info":		[{"i18n": "feeds.shared.attacks_weblogin"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2149,7 +2212,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["590c3c45-bdc0-4131-9d36-2a5961e3fd8f", "28e3491e-b5b2-4c75-b97f-5ab3922091e4"],
 					"legacy_id":	"blocklistde_email6",
-					"header":	"BlockListDE_Email6"
+					"header":	"BlockListDE_Email6",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2163,7 +2227,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_ftp6",
-					"header":	"BlockListDE_FTP6"
+					"header":	"BlockListDE_FTP6",
+					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2177,7 +2242,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_ftpd6",
-					"header":	"BlockListDE_FTPD6"
+					"header":	"BlockListDE_FTPD6",
+					"info":		[{"i18n": "feeds.shared.attacks_ftp"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2191,7 +2257,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_irc6",
-					"header":	"BlockListDE_IRC6"
+					"header":	"BlockListDE_IRC6",
+					"info":		[{"i18n": "feeds.shared.attacks_irc"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2206,7 +2273,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["a5e4b10d-bfa5-43db-8493-c1696d7ad80f", "55982d44-cbc9-40fe-93c8-f0d41909cd6c", "590c3c45-bdc0-4131-9d36-2a5961e3fd8f", "28e3491e-b5b2-4c75-b97f-5ab3922091e4"],
 					"legacy_id":	"blocklistde_imap6",
-					"header":	"BlockListDE_IMAP6"
+					"header":	"BlockListDE_IMAP6",
+					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2221,7 +2289,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["55982d44-cbc9-40fe-93c8-f0d41909cd6c", "28e3491e-b5b2-4c75-b97f-5ab3922091e4"],
 					"legacy_id":	"blocklistde_mail6",
-					"header":	"BlockListDE_Mail6"
+					"header":	"BlockListDE_Mail6",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2236,7 +2305,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["d69071be-4b36-4b84-a3bd-cdc02cb84528", "55982d44-cbc9-40fe-93c8-f0d41909cd6c", "590c3c45-bdc0-4131-9d36-2a5961e3fd8f", "28e3491e-b5b2-4c75-b97f-5ab3922091e4"],
 					"legacy_id":	"blocklistde_pop3_6",
-					"header":	"BlockListDE_POP36"
+					"header":	"BlockListDE_POP36",
+					"info":		[{"i18n": "feeds.shared.attacks_mailbox"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2251,7 +2321,8 @@
 					"commercial_use":	"unknown",
 					"included_in":	["55982d44-cbc9-40fe-93c8-f0d41909cd6c", "590c3c45-bdc0-4131-9d36-2a5961e3fd8f"],
 					"legacy_id":	"blocklistde_postfix6",
-					"header":	"BlockListDE_Postfix6"
+					"header":	"BlockListDE_Postfix6",
+					"info":		[{"i18n": "feeds.shared.attacks_mail"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2265,7 +2336,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_sip6",
-					"header":	"BlockListDE_SIP6"
+					"header":	"BlockListDE_SIP6",
+					"info":		[{"i18n": "feeds.shared.attacks_sip"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2279,7 +2351,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_ssh6",
-					"header":	"BlockListDE_SSH6"
+					"header":	"BlockListDE_SSH6",
+					"info":		[{"i18n": "feeds.shared.attacks_ssh"}]
 				},
 				{
 					"feed":		"BlockList DE",
@@ -2293,7 +2366,8 @@
 					"license_url":	"https://www.blocklist.de/en/export.html",
 					"commercial_use":	"unknown",
 					"legacy_id":	"blocklistde_strong6",
-					"header":	"BlockListDE_Strong6"
+					"header":	"BlockListDE_Strong6",
+					"info":		[{"i18n": "feeds.shared.attacks_strong"}]
 				}
 			]
 		}
@@ -2765,7 +2839,8 @@
 					"license_url":	"https://s3.amazonaws.com/lists.disconnect.me/simple_ad.txt",
 					"commercial_use":	"yes",
 					"legacy_id":	"d_me_ads",
-					"header":	"D_Me_ADs"
+					"header":	"D_Me_ADs",
+					"info":		[{"i18n": "feeds.shared.ads"}]
 				},
 				{
 					"feed":		"Disconnect.Me",
@@ -2781,7 +2856,8 @@
 					"commercial_use":	"yes",
 					"included_in":	["8b0786a8-5982-4d79-b7ce-dc66ed0745db"],
 					"legacy_id":	"d_me_tracking",
-					"header":	"D_Me_Tracking"
+					"header":	"D_Me_Tracking",
+					"info":		[{"i18n": "feeds.shared.trackers"}]
 				},
 				{
 					"feed":		"Yoyo",
@@ -2819,7 +2895,8 @@
 					"license_url":	"https://github.com/StevenBlack/hosts/blob/master/license.txt",
 					"commercial_use":	"unknown",
 					"legacy_id":	"stevenblack_ads",
-					"header":	"StevenBlack_ADs"
+					"header":	"StevenBlack_ADs",
+					"info":		[{"i18n": "feeds.shared.sb_all"}]
 				}
 			]
 		},
@@ -2900,7 +2977,8 @@
 					"license_url":	"https://s3.amazonaws.com/lists.disconnect.me/simple_malvertising.txt",
 					"commercial_use":	"yes",
 					"legacy_id":	"d_me_malv",
-					"header":	"D_Me_Malv"
+					"header":	"D_Me_Malv",
+					"info":		[{"i18n": "feeds.shared.malvertising"}]
 				},
 				{
 					"feed":		"Disconnect.Me",
@@ -2915,7 +2993,8 @@
 					"commercial_use":	"yes",
 					"included_in":	["8b0786a8-5982-4d79-b7ce-dc66ed0745db"],
 					"legacy_id":	"d_me_malw",
-					"header":	"D_Me_Malw"
+					"header":	"D_Me_Malw",
+					"info":		[{"i18n": "feeds.shared.malware_empty"}]
 				},
 				{
 					"status":	"discontinued",
@@ -2942,7 +3021,8 @@
 					"license_url":	"https://github.com/stamparm/trails/blob/main/LICENSE.md",
 					"commercial_use":	"no",
 					"legacy_id":	"maltrail_bd",
-					"header":	"Maltrail_BD"
+					"header":	"Maltrail_BD",
+					"info":		[{"i18n": "feeds.shared.mt_all"}]
 				},
 				{
 					"status":	"discontinued",
@@ -3035,27 +3115,31 @@
 					"commercial_use":	"no",
 					"legacy_id":	"sfs_toxic_bd",
 					"header":	"SFS_Toxic_BD",
+					"info":		[{"i18n": "feeds.shared.only_abuse"}],
 					"alternate": [
 							{
 							"url":		"https://www.stopforumspam.com/downloads/toxic_domains_whole_filtered_1000.txt",
 							"id":		"12fb81c3-ae0e-4db5-8bc7-bd137d6203d9",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7"],
 							"legacy_id":	"sfs_toxic_bd_f1",
-							"header":	"SFS_Toxic_BD_F1"
+							"header":	"SFS_Toxic_BD_F1",
+							"info":		[{"i18n": "feeds.shared.without_1000"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/toxic_domains_whole_filtered_10000.txt",
 							"id":		"ffead7cc-6e9e-44c3-a21d-d70b2e5258be",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7", "12fb81c3-ae0e-4db5-8bc7-bd137d6203d9"],
 							"legacy_id":	"sfs_toxic_bd_f2",
-							"header":	"SFS_Toxic_BD_F2"
+							"header":	"SFS_Toxic_BD_F2",
+							"info":		[{"i18n": "feeds.shared.without_10000"}]
 							},
 							{
 							"url":		"https://www.stopforumspam.com/downloads/toxic_domains_whole_filtered_50000.txt",
 							"id":		"5cae6638-34ac-43f7-9fbe-04fa4056c4f1",
 							"included_in":	["9be1df9e-3e63-4b58-9f2a-47a701692ab7", "12fb81c3-ae0e-4db5-8bc7-bd137d6203d9", "ffead7cc-6e9e-44c3-a21d-d70b2e5258be"],
 							"legacy_id":	"sfs_toxic_bd_f3",
-							"header":	"SFS_Toxic_BD_F3"
+							"header":	"SFS_Toxic_BD_F3",
+							"info":		[{"i18n": "feeds.shared.without_50000"}]
 							}
 						]
 				}
@@ -3118,6 +3202,7 @@
 					"commercial_use":	"no",
 					"legacy_id":	"bbc_dc2",
 					"header":	"BBC_DC2",
+					"info":		[{"i18n": "feeds.shared.c2_high"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga/c2-dommasterlist.txt",
@@ -3126,7 +3211,8 @@
 							"script":	"dnsbl_pre_pfB_Bambenek.star",
 							"id":		"539d1339-b591-4ecd-ba91-ed4d785968be",
 							"legacy_id":	"bbc_dc2_agr",
-							"header":	"BBC_DC2_Agr"
+							"header":	"BBC_DC2_Agr",
+							"info":		[{"i18n": "feeds.shared.c2_all"}]
 							}
 						]
 				},
@@ -3412,7 +3498,7 @@
 					"included_in":	["3faf20fc-bc7d-453b-8117-64688e27647f"],
 					"legacy_id":	"bbc_dga",
 					"header":	"BBC_DGA",
-					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}],
+					"info":		[{"i18n": "feeds.shared.very_large", "warning": true}, {"i18n": "feeds.shared.dga_high"}],
 					"alternate": [
 							{
 							"url":		"https://faf.bambenekconsulting.com/feeds/dga-feed.gz",
@@ -3422,7 +3508,8 @@
 							"id":		"3faf20fc-bc7d-453b-8117-64688e27647f",
 							"included_in":	["45c05ac3-a1e0-442a-9e5d-0c44d90b9450"],
 							"legacy_id":	"bbc_dga_agr",
-							"header":	"BBC_DGA_Agr"
+							"header":	"BBC_DGA_Agr",
+							"info":		[{"i18n": "feeds.shared.very_large", "warning": true}, {"i18n": "feeds.shared.dga_all"}]
 							}
 						]
 				}
@@ -3589,7 +3676,8 @@
 					"license_url":	"https://github.com/stamparm/blackbook/blob/master/README.md",
 					"commercial_use":	"yes",
 					"legacy_id":	"maltrail_blackbook",
-					"header":	"Maltrail_Blackbook"
+					"header":	"Maltrail_Blackbook",
+					"info":		[{"i18n": "feeds.shared.mt_book"}]
 				},
 				{
 					"feed":		"Pulsedive",
@@ -3620,7 +3708,8 @@
 					"license_url":	"https://github.com/StevenBlack/hosts/blob/master/license.txt",
 					"commercial_use":	"yes",
 					"legacy_id":	"stevenblack_bd",
-					"header":	"StevenBlack_BD"
+					"header":	"StevenBlack_BD",
+					"info":		[{"i18n": "feeds.shared.sb_own"}]
 				},
 				{
 					"feed":		"VXVault",
@@ -3696,7 +3785,8 @@
 					"license_url":	"http://www.joewein.de/sw/bl-text.htm",
 					"commercial_use":	"no",
 					"legacy_id":	"joewein_base",
-					"header":	"Joewein_base"
+					"header":	"Joewein_base",
+					"info":		[{"i18n": "feeds.shared.jw_base"}]
 				},
 				{
 					"feed":		"Joewein",
@@ -3711,7 +3801,8 @@
 					"license_url":	"http://www.joewein.de/sw/bl-text.htm",
 					"commercial_use":	"no",
 					"legacy_id":	"joewein_new",
-					"header":	"Joewein_new"
+					"header":	"Joewein_new",
+					"info":		[{"i18n": "feeds.shared.jw_new"}]
 				},
 				{
 					"status":	"discontinued",
@@ -3752,7 +3843,8 @@
 					"license_url":	"https://gitlab.com/quidsup/notrack-blocklists",
 					"commercial_use":	"yes",
 					"legacy_id":	"quidsup_trackers",
-					"header":	"Quidsup_Trackers"
+					"header":	"Quidsup_Trackers",
+					"info":		[{"i18n": "feeds.shared.qs_track"}]
 				},
 				{
 					"feed":		"Quidsup",
@@ -3767,7 +3859,8 @@
 					"license_url":	"https://gitlab.com/quidsup/notrack-blocklists",
 					"commercial_use":	"yes",
 					"legacy_id":	"quidsup_mal",
-					"header":	"Quidsup_Mal"
+					"header":	"Quidsup_Mal",
+					"info":		[{"i18n": "feeds.shared.qs_mal"}]
 				},
 				{
 					"feed":		"Yhonay",
@@ -3963,7 +4056,8 @@
 							"id":		"904e0aa9-fe10-439e-b544-84271f8bf777",
 							"included_in":	["b0446f48-e0f9-4400-985b-8aa1ae6cd85f", "a9649159-2571-4ca9-ad14-b39888cfd9b2"],
 							"legacy_id":	"phishingarmy_agr",
-							"header":	"PhishingArmy_agr"
+							"header":	"PhishingArmy_agr",
+							"info":		[{"i18n": "feeds.shared.pa_same"}]
 							}
 						]
 				}
