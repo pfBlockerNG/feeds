@@ -186,10 +186,12 @@ steps.textContent+='box = '+document.querySelectorAll(':popover-open').length+' 
 box.hidePopover();info.parentElement.before(document.createElement('br')); // as in a narrow window
 info.scrollIntoView({block:'end',behavior:'instant'});info.click();var name=document.createRange();name.setStart(info.closest('td'),0);name.setEndBefore(info);
 steps.textContent+='at the bottom = '+(box.getBoundingClientRect().bottom<=name.getBoundingClientRect().top?'above the name':'elsewhere')+'\n';
-var apart=0,cell=document.querySelector('[data-id] .feed a[href]')?.closest('td')||info.closest('td');cell.style.display='block';name.selectNodeContents(cell);
+var apart=0,cell=document.querySelector('[data-id] .feed a[href]')?.closest('td')||info.closest('td');cell.style.display='block';
 var texts=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);texts.nextNode();texts.currentNode.data='Acme Networks - Persistent Attackers';name.selectNodeContents(texts.currentNode);
 for(var width=130;width<400;width++){cell.style.width=width+'px';var line=[...name.getClientRects()].at(-1),dot=cell.querySelector('.info').getBoundingClientRect(),middle=(dot.top+dot.bottom)/2;if(middle<line.top||middle>line.bottom)apart++}
 steps.textContent+='on another line than the name = '+apart+'\n';
+var phone=document.body.appendChild(document.createElement('iframe'));phone.width=360;phone.contentDocument.write('<!DOCTYPE html><style>'+document.querySelector('style').textContent+'</style><button class="info">i</button>');
+var circle=phone.contentDocument.querySelector('.info');steps.textContent+='on a phone = circle '+circle.offsetWidth+', to touch '+phone.contentWindow.getComputedStyle(circle,'::after').width+'\n';
 steps.textContent+=document.querySelector('[data-filter=languages]').innerText.trim().split(/\s*\n\s*/).join(', ')+'\n'})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
 	if err := os.WriteFile(file, []byte(page), 0o600); err != nil {
@@ -222,6 +224,7 @@ discontinued = IPv4 Attackers 3 open: Open Keyed Alt Spam 2 open: Keyed Alt IPv6
 box = 1 Short name: Open inside, below
 at the bottom = above the name
 on another line than the name = 0
+on a phone = circle 20, to touch 40px
 Any, Danish, Norwegian Bokmål
 `
 	if steps != want {
