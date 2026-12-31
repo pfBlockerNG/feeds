@@ -62,6 +62,7 @@
 	"feeds.shared.aggressive": "Contém endereços denunciados por spam em fóruns da web. É útil principalmente para proteger servidores web. Também pode bloquear visitantes legítimos.",
 	"feeds.shared.from_urls": "Pode bloquear um site inteiro por causa de uma única página maliciosa.",
 	"feeds.shared.very_large": "Este feed pode ser muito grande.",
+	"feeds.shared.discontinued_by_provider": "Descontinuado a pedido do provedor.",
 	"feeds.shared.subscription_only": "Requer uma assinatura paga.",
 	"feeds.shared.qfeeds_token": "Requer um token de API. Com um token gratuito, você recebe dados novos uma vez por dia.",
 	"feeds.shared.bambenek_registration": "Requer cadastro. A licença está em https://faf.bambenekconsulting.com/feeds/license.txt",

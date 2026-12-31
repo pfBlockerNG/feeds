@@ -799,9 +799,11 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"BBcan177",
 					"website":	"https://forum.netgate.com/user/bbcan177",
 					"url":		"https://gist.githubusercontent.com/BBcan177/bf29d47ea04391cb3eb0/raw",
+					"info":		[{"i18n": "feeds.shared.discontinued_by_provider", "warning": true}],
 					"id":		"5ef77c68-dac3-4acf-997c-99036870caec",
 					"categories":	["cat.ip.malware"],
 					"method":	"curated",
@@ -3225,9 +3227,11 @@
 			"cron":		"EveryDay",
 			"feeds": [
 				{
+					"status":	"discontinued",
 					"feed":		"BBcan177",
 					"website":	"https://forum.netgate.com/user/bbcan177",
 					"url":		"https://gist.githubusercontent.com/BBcan177/4a8bf37c131be4803cb2/raw",
+					"info":		[{"i18n": "feeds.shared.discontinued_by_provider", "warning": true}],
 					"id":		"477aae45-3a28-460b-a8fe-4c30d0ff4699",
 					"categories":	["cat.dnsbl.malware"],
 					"method":	"curated",
