@@ -108,13 +108,20 @@ td{vertical-align:top}
 .info{width:24px;height:24px;margin-left:6px;padding:0;border:1px solid var(--line2);border-radius:50%;background:none;color:var(--muted);font:italic 700 14px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
 .info:hover,.info:focus-visible,.info:has(+:popover-open){border-color:var(--tint);color:var(--text)}
 @media(max-width:640px),(pointer:coarse){.info{width:40px;height:40px}}
-.infobox{width:fit-content;max-width:min(60ch,100vw - 20px);height:fit-content;max-height:calc(100dvh - 20px);margin:auto;padding:12px 16px;overflow:auto;overflow-wrap:anywhere;
+.infobox{--edge:32px;width:max-content;max-width:min(60ch,100vw - 2*var(--edge));height:fit-content;max-height:calc(100dvh - 20px);margin:auto;padding:12px 16px;overflow:auto;overflow-wrap:anywhere;
   border:1px solid var(--line2);border-radius:12px;background:var(--soft);color:var(--text);font-size:.95rem;font-weight:400;text-align:left;white-space:normal;box-shadow:0 8px 24px #0008}
 .infobox ul{margin:0;padding-left:1.2em}
 .infobox span{display:block}
 .infobox .warning{color:var(--amber)}
-/* Below its button, or above it where there is more room, and always inside the window. A browser that cannot do this shows it in the middle. */
-@supports(position-area:bottom){.infobox{inset:auto;margin:4px 10px;max-height:calc(100% - 8px);position-area:bottom;position-try:most-height flip-block}}
+/* Below its button, from there to the right. Without room there: further to the left, else above the name, else as much as fits below, and it
+   scrolls. A browser that cannot do this shows it in the middle. */
+@supports(anchor-scope:all){td.feed{anchor-name:--feed;anchor-scope:--feed}
+.infobox{inset:auto;margin:4px var(--edge) 4px 0;position-area:bottom span-right;position-try:--below,--above,--above-left,--scroll}}
+@position-try --below{position-area:bottom;margin:4px var(--edge)}
+@position-try --above{position-anchor:--feed;position-area:top span-right}
+@position-try --above-left{position-anchor:--feed;position-area:top;margin:4px var(--edge)}
+@position-try --scroll{position-area:bottom;margin:4px var(--edge);height:auto;align-self:stretch}
+@media(max-width:640px){.infobox{--edge:20px}}
 .group td,.group th:nth-child(4){white-space:normal}
 td.feed{min-width:260px}
 td.addr{min-width:200px;overflow-wrap:anywhere}

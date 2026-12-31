@@ -180,8 +180,9 @@ set('[data-find]','-');step('cleared');
 set('[data-filter=languages]','da');step('language');set('[data-filter=languages]','');set('[data-filter=license]','MIT');step('license');set('[data-filter=license]','');
 set('[data-filter=commercial]','yes');step('commercial');set('[data-filter=commercial]','no');step('not commercial');set('[data-filter=commercial]','');
 set('[data-filter=account]','yes');step('account');set('[data-filter=account]','');set('[data-filter=discontinued]','');step('discontinued');
-var info=document.querySelector('.info'),box=info.nextElementSibling,at;info.click();at=box.getBoundingClientRect();
-steps.textContent+='box = '+document.querySelectorAll(':popover-open').length+' '+box.innerText.trim().split(/\s*\n\s*/).join(', ')+(at.left>=0&&at.right<=innerWidth&&at.width>100?' inside':' cut')+'\n';
+var info=document.querySelector('.info'),box=info.nextElementSibling,at,below;info.scrollIntoView({block:'center',behavior:'instant'});scrollBy({top:-60,behavior:'instant'});info.click(); // more room above, enough below
+at=box.getBoundingClientRect();below=at.top-info.getBoundingClientRect().bottom;
+steps.textContent+='box = '+document.querySelectorAll(':popover-open').length+' '+box.innerText.trim().split(/\s*\n\s*/).join(', ')+(at.left>=0&&at.right<=innerWidth&&at.width>100?' inside':' cut')+(below>=0&&below<12?', below':', elsewhere')+'\n';
 steps.textContent+=document.querySelector('[data-filter=languages]').innerText.trim().split(/\s*\n\s*/).join(', ')+'\n'})})()</script></body>`, 1)
 	file := filepath.Join(t.TempDir(), "index.html")
 	if err := os.WriteFile(file, []byte(page), 0o600); err != nil {
@@ -211,7 +212,7 @@ commercial = IPv4 Attackers 1 open: Open [Feeds found: 1]
 not commercial = IPv4 Attackers 2 open: Alt Keyed Spam 2 open: Alt Keyed [Feeds found: 2]
 account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed [Feeds found: 1]
 discontinued = IPv4 Attackers 3 open: Open Alt Keyed Spam 2 open: Alt Keyed IPv6 Attackers 1 open: Open DNSBL Ads 1 open: Old [Feeds found: 5]
-box = 1 Short name: Open inside
+box = 1 Short name: Open inside, below
 Any, Danish, Norwegian Bokmål
 `
 	if steps != want {
