@@ -17,7 +17,7 @@ const (
 // GIVEN a DNSBL list in CSV
 // THEN its script returns the column with the domain name or web address as it is, path included, so that the list's
 // Feed Line Parsing decides what it blocks. It takes blanks out of a web address, where the text after one would be read as a
-// name of its own, leaves damaged rows out and says how many.
+// name of its own, takes the user name out of an address of PhishTank, leaves damaged rows out and says how many.
 func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 	t.Parallel()
 	for name, tc := range map[string]struct{ script, text, want, says string }{
@@ -28,6 +28,18 @@ func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 				"5,https://e.example/a\tb.example" + phishTankEnd + "\n6,https://cut.example,http://www.phish\n7,https://wide.example,x" + phishTankEnd,
 			"https://a.example\nhttps://b.example/login.php?x=1\nhttps://c.example/a,b?q=\"1\"\nhttps://d.example/ab.example\nhttps://e.example/ab.example\n",
 			"left out 2 damaged",
+		},
+		// What stands before the @ is a name to sign in with, made to look like a known site. A browser ends the host at a \ too.
+		// The last two have no host, and Core leaves out what remains of them.
+		"PhishTank with a user name before the host": {
+			"dnsbl_pre_pfB_PhishTank.star",
+			phishTankHeader + "1,https://www.known.example-login1@a.example" + phishTankEnd + "2,https://u:p@x@b.example:8080/c@d?e@f" + phishTankEnd +
+				"3,https://c.example/@name" + phishTankEnd + "4,https://d.example?m=a@known.example" + phishTankEnd +
+				"5,https://e.example#a@known.example" + phishTankEnd + "6,https://f.example\\@known.example" + phishTankEnd + "7,https://g.example/?r=http://u@known.example" + phishTankEnd +
+				"8,https://www.known.example-login@" + phishTankEnd + "9,https://www.known.example-login@/x" + phishTankEnd,
+			"https://a.example\nhttps://b.example:8080/c@d?e@f\nhttps://c.example/@name\nhttps://d.example?m=a@known.example\n" +
+				"https://e.example#a@known.example\nhttps://f.example\\@known.example\nhttps://g.example/?r=http://u@known.example\nhttps://\nhttps:///x\n",
+			"",
 		},
 		"PhishTank with other line ends": {
 			"dnsbl_pre_pfB_PhishTank.star",
