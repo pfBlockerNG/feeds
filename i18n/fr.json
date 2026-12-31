@@ -65,7 +65,6 @@
 	"feeds.shared.discontinued_by_provider": "N'est plus proposée, à la demande de son fournisseur.",
 	"feeds.shared.subscription_only": "Nécessite un abonnement payant.",
 	"feeds.shared.qfeeds_token": "Nécessite un jeton d'API. Avec un jeton gratuit, vous recevez de nouvelles données une fois par jour.",
-	"feeds.shared.bambenek_registration": "Nécessite une inscription. La licence se trouve à l'adresse https://faf.bambenekconsulting.com/feeds/license.txt",
 	"feeds.shared.vetter_terms": "Les réseaux que vous gérez pour des clients nécessitent une formule payante.",
 	"feeds.ipv4.PRI4.Darklist.info": "Cette liste peut être vide, comme cela est déjà arrivé.",
 	"feeds.ipv4.PRI4.CCT_IP.info": "N'est plus proposée, car le fournisseur a changé ses règles d'accès et son format.",

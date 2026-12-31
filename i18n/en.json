@@ -67,7 +67,6 @@
 	"feeds.shared.qfeeds_token": "Needs an API token. With a free token, you get new data once a day.",
 	"feeds.ipv4.PRI2.description": "PRI2 - Collection of Feeds from Secondary Tier providers.",
 	"feeds.ipv4.PRI3.description": "PRI3 - Collection of Feeds from Tertiary Tier providers.",
-	"feeds.shared.bambenek_registration": "Requires registration. The license is at https://faf.bambenekconsulting.com/feeds/license.txt",
 	"feeds.shared.vetter_terms": "Networks that you manage for clients need a paid plan.",
 	"feeds.ipv4.PRI4.description": "PRI4 - Collection of Feeds from Fourth Tier providers.",
 	"feeds.ipv4.PRI4.Darklist.info": "This list may be empty, as it has been in the past.",
