@@ -188,5 +188,10 @@
 	"feeds.shared.qs_track": "Ads and trackers",
 	"feeds.shared.qs_mal": "Malware, phishing and adware",
 	"feeds.shared.pa_same": "Discontinued. The same list as Phishing Army.",
-	"feeds.ipv4.TOR.BDS_TOR.info": "Discontinued. Not updated since December 2021."
+	"feeds.ipv4.TOR.BDS_TOR.info": "Discontinued. Not updated since December 2021.",
+	"feeds.dnsbl.Firebog_Malicious.URLhaus_Mal.info": "Discontinued. The same list as abuse.ch - URLhaus.",
+	"feeds.dnsbl.Malicious2.KAD_BD.info": "Discontinued. The same list as PolishFiltersTeam KADhosts.",
+	"feeds.dnsbl.Malicious2.Piwik_Spam.info": "Discontinued. The same list as Matomo Referrer Spam.",
+	"feeds.dnsbl.Firebog_Suspicious.SWC_Zero.info": "Discontinued. The same list as Someone Who Cares.",
+	"feeds.dnsbl.ADs.Yoyo.info": "Discontinued. The same list as Peter Lowe's Adservers."
 }
