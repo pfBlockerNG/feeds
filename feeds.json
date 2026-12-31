@@ -669,7 +669,7 @@
 					"commercial_use":	"no",
 					"legacy_id":	"bds_ban",
 					"header":	"BDS_Ban",
-					"info":		[{"i18n": "feeds.shared.attackers_live"}]
+					"info":		[{"i18n": "feeds.shared.honeypot_attackers"}]
 				},
 				{
 					"feed":		"Botvrij",
@@ -987,7 +987,7 @@
 					"feed":		"Stop Forum Spam",
 					"website":	"https://www.stopforumspam.com/downloads",
 					"url":		"https://www.stopforumspam.com/downloads/bannedips.zip",
-					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.sfs_banned"}],
+					"info":		[{"i18n": "feeds.shared.aggressive", "warning": true}, {"i18n": "feeds.shared.about_90d"}],
 					"id":		"847f059a-32a6-49e4-bbb1-b3ee95a05b45",
 					"categories":	["cat.ip.spam"],
 					"method":	"automatic",
@@ -1068,7 +1068,7 @@
 					"commercial_use":	"unknown",
 					"legacy_id":	"bds_tor",
 					"header":	"BDS_TOR",
-					"info":		[{"i18n": "feeds.shared.tor_nodes"}]
+					"info":		[{"i18n": "feeds.ipv4.TOR.BDS_TOR.info", "warning": true}, {"i18n": "feeds.shared.tor_nodes"}]
 				},
 				{
 					"feed":		"Dan.me",
@@ -1211,14 +1211,14 @@
 					"commercial_use":	"unknown",
 					"legacy_id":	"spamcop_sc",
 					"header":	"SpamCop_SC",
-					"info":		[{"i18n": "feeds.shared.spam_most"}],
+					"info":		[{"i18n": "feeds.shared.spamcop_ratio"}],
 					"alternate": [
 						{
 							"url":		"https://www.spamcop.net/w3m?action=map;net=cmaxratio;mask=65535;sort=spam;format=text",
 							"id":		"ecc0ead8-618f-49ab-8097-db43e6f24a54",
 							"legacy_id":	"spamcop_sr",
 							"header":	"SpamCop_SR",
-							"info":		[{"i18n": "feeds.shared.spam_ratio"}]
+							"info":		[{"i18n": "feeds.shared.spamcop_same"}]
 						}
 					]
 				},
@@ -1257,7 +1257,7 @@
 					"included_in":	["a218187c-01f3-4b81-bd6e-754d36a84272"],
 					"legacy_id":	"public_dns4",
 					"header":	"Public_DNS4",
-					"info":		[{"i18n": "feeds.shared.dns_working"}],
+					"info":		[{"i18n": "feeds.shared.dns_checked"}],
 					"alternate": [
 						{
 							"url":		"https://public-dns.info/nameservers-all.txt",
@@ -2033,7 +2033,7 @@
 					"included_in":	["61399fa3-459a-4f3f-b275-cd5056de63be"],
 					"legacy_id":	"public_dns6",
 					"header":	"Public_DNS6",
-					"info":		[{"i18n": "feeds.shared.dns_working"}],
+					"info":		[{"i18n": "feeds.shared.dns_checked"}],
 					"alternate": [
 						{
 							"url":		"https://public-dns.info/nameservers-all.txt",
