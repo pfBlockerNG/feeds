@@ -163,7 +163,7 @@
 	"feeds.shared.all_time": "The provider's whole database",
 	"feeds.shared.honeypot_attackers": "Attackers caught by the provider's honeypots",
 	"feeds.shared.spamcop_ratio": "The 200 networks with the most spam reports for the mail they send",
-	"feeds.shared.spamcop_same": "The same list as SpamCop_SC",
+	"feeds.shared.spamcop_same": "Discontinued. The same list as SpamCop_SC.",
 	"feeds.shared.dns_checked": "Only servers that pass the provider's checks",
 	"feeds.shared.dns_all": "All servers, including those that fail the checks",
 	"feeds.shared.hp_all": "The latest malicious addresses, without web hosts",
@@ -178,7 +178,7 @@
 	"feeds.shared.ads": "Ads",
 	"feeds.shared.trackers": "Trackers",
 	"feeds.shared.malvertising": "Ads, trackers and malware in one list",
-	"feeds.shared.malware_empty": "Malware. This list may be almost empty.",
+	"feeds.dnsbl.Malicious.D_Me_Malw.info": "Discontinued. Holds only an address for tests.",
 	"feeds.shared.sb_all": "Ads, trackers and malware, compiled from many lists",
 	"feeds.shared.sb_own": "Only Steven Black's own entries",
 	"feeds.shared.mt_all": "Maltrail's full list of malware domains",
@@ -187,6 +187,6 @@
 	"feeds.shared.jw_new": "Only entries from the last two weeks",
 	"feeds.shared.qs_track": "Ads and trackers",
 	"feeds.shared.qs_mal": "Malware, phishing and adware",
-	"feeds.shared.pa_same": "The same list as PhishingArmy",
-	"feeds.ipv4.TOR.BDS_TOR.info": "Not updated since December 2021"
+	"feeds.shared.pa_same": "Discontinued. The same list as PhishingArmy.",
+	"feeds.ipv4.TOR.BDS_TOR.info": "Discontinued. Not updated since December 2021."
 }
