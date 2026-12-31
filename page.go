@@ -61,6 +61,17 @@ func (f Facts) Made() string { return cmp.Or(methods[f.Method], "Unknown") }
 // Commercial is whether the feed's terms allow commercial use, in words.
 func (f Facts) Commercial() string { return commercialUses[f.CommercialUses()] }
 
+// CommercialMark is Commercial as a sign: three shapes, so that nobody has to tell the colors apart.
+func (f Facts) CommercialMark() string {
+	switch f.CommercialUses() {
+	case CommercialUseYes:
+		return "✓"
+	case CommercialUseNo:
+		return "✗"
+	}
+	return "?"
+}
+
 // CommercialUses is CommercialUse, which is unknown when nobody looked.
 func (f Facts) CommercialUses() CommercialUse { return cmp.Or(f.CommercialUse, CommercialUseUnknown) }
 
