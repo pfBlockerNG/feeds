@@ -38,7 +38,7 @@
 	"categories.dnsbl.services.label": "Services",
 	"categories.dnsbl.services.description": "Services courants, comme les services de messagerie et les serveurs STUN utilisés pour les appels audio et vidéo. Ne les bloquez que si vous ne voulez pas qu'ils soient utilisés sur votre réseau.",
 	"categories.dnsbl.allow.label": "Listes d'autorisation",
-	"categories.dnsbl.allow.description": "Domaines que les autres listes ne doivent pas bloquer. Laissez l'action sur Autoriser, car Refuser bloque ces domaines.",
+	"categories.dnsbl.allow.description": "Domaines que les autres listes ne doivent pas bloquer. Laissez l'action sur Refuser : ces listes contiennent des exceptions, que l'action Autoriser ignore.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",

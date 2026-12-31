@@ -38,7 +38,7 @@
 	"categories.dnsbl.services.label": "Serviços",
 	"categories.dnsbl.services.description": "Serviços comuns, como provedores de e-mail e os servidores STUN usados em chamadas de voz e de vídeo. Bloqueie-os somente se não quiser que sejam usados na sua rede.",
 	"categories.dnsbl.allow.label": "Listas de permissão",
-	"categories.dnsbl.allow.description": "Domínios que os outros feeds não devem bloquear. Mantenha a ação em Permitir, pois Negar bloqueia esses domínios.",
+	"categories.dnsbl.allow.description": "Domínios que os outros feeds não devem bloquear. Mantenha a ação em Negar: essas listas contêm exceções, que a ação Permitir ignora.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",

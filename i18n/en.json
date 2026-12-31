@@ -38,7 +38,7 @@
 	"categories.dnsbl.services.label": "Services",
 	"categories.dnsbl.services.description": "Ordinary services, such as email providers and the STUN servers that calls and video chats use. Block them only if you do not want them to be used on your network.",
 	"categories.dnsbl.allow.label": "Allow lists",
-	"categories.dnsbl.allow.description": "Domains that other feeds must not block. Keep the action on Permit. Deny blocks these domains.",
+	"categories.dnsbl.allow.description": "Domains that other feeds must not block. Keep the action on Deny: these lists consist of exceptions, which Permit ignores.",
 	"credentials.abuse_ch.label": "abuse.ch",
 	"credentials.abuse_ch.auth_key.label": "Auth-Key",
 	"credentials.bambenek.label": "Bambenek Consulting",

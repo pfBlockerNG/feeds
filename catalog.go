@@ -224,6 +224,10 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 			if group.Status != "" && !group.Status.Gone() {
 				fault("%s/%s: a group is discontinued or has no status, and is never experimental", s.name, g)
 			}
+			// The lists to allow are Adblock exceptions (@@||name^), which open names in a group that blocks. pfBlockerNG ignores Adblock rules on Permit.
+			if s.kind == "dnsbl" && group.Action == "permit" {
+				fault("%s/%s: the action of a DNSBL group is never permit", s.name, g)
+			}
 			for _, row := range group.Rows() {
 				if !row.Status.Gone() {
 					choices[row.ID] = s.name
@@ -236,14 +240,14 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 				if len(feed.Categories) == 0 {
 					fault("%s/%s/%s: no category", s.name, g, feed.Header)
 				}
-				// The Feeds page adds a feed with the action of its group: Deny would block what a list to allow names.
+				// The Feeds page adds a feed with the action of its group. An IP group on Deny would block what a list to allow names.
 				allows, permits := slices.Contains(feed.Categories, "cat."+s.kind+".allow"), group.Action == "permit"
 				switch {
 				case allows && len(feed.Categories) > 1:
 					fault("%s/%s/%s: its categories are of lists to allow and of lists to block", s.name, g, feed.Header)
-				case allows && !permits:
+				case s.kind == "ip" && allows && !permits:
 					fault("%s/%s/%s: its categories are of lists to allow, but the action of the group is %q", s.name, g, feed.Header, group.Action)
-				case permits && !allows:
+				case s.kind == "ip" && permits && !allows:
 					fault("%s/%s/%s: its categories are of lists to block, but the action of the group is %q", s.name, g, feed.Header, group.Action)
 				}
 				sorted := slices.Sorted(slices.Values(feed.Categories))
