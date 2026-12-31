@@ -30,14 +30,15 @@ func TestDNSBLCSVScriptsReturnTheirColumn(t *testing.T) {
 			"left out 2 damaged",
 		},
 		// What stands before the @ is a name to sign in with, made to look like a known site. A browser ends the host at a \ too.
+		// The last two have no host, and Core leaves out what remains of them.
 		"PhishTank with a user name before the host": {
 			"dnsbl_pre_pfB_PhishTank.star",
 			phishTankHeader + "1,https://www.known.example-login1@a.example" + phishTankEnd + "2,https://u:p@x@b.example:8080/c@d?e@f" + phishTankEnd +
 				"3,https://c.example/@name" + phishTankEnd + "4,https://d.example?m=a@known.example" + phishTankEnd +
-				"5,https://e.example#a@known.example" + phishTankEnd + "6,https://f.example\\@known.example" + phishTankEnd + "7,g.example" + phishTankEnd +
+				"5,https://e.example#a@known.example" + phishTankEnd + "6,https://f.example\\@known.example" + phishTankEnd + "7,https://g.example/?r=http://u@known.example" + phishTankEnd +
 				"8,https://www.known.example-login@" + phishTankEnd + "9,https://www.known.example-login@/x" + phishTankEnd,
 			"https://a.example\nhttps://b.example:8080/c@d?e@f\nhttps://c.example/@name\nhttps://d.example?m=a@known.example\n" +
-				"https://e.example#a@known.example\nhttps://f.example\\@known.example\ng.example\nhttps://\nhttps:///x\n",
+				"https://e.example#a@known.example\nhttps://f.example\\@known.example\nhttps://g.example/?r=http://u@known.example\nhttps://\nhttps:///x\n",
 			"",
 		},
 		"PhishTank with other line ends": {

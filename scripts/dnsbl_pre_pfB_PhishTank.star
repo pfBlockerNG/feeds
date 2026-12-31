@@ -2,12 +2,12 @@
 # An address keeps its path, because the list's Feed Line Parsing decides what becomes of it: Strict leaves out an address with a path,
 # as blocking its domain name would block the whole site.
 
-# without_user takes out what stands before an @ in front of the host, as in https://www.known.example-login@real.example: Strict
-# leaves out an address with it, and its host would not be blocked. A \ ends the host, as in a browser.
+# without_user takes the user name out of an address: https://www.known.example-login@real.example opens real.example. Strict leaves out
+# any address with a user name, so real.example would not be blocked. As in a browser, a \ ends the host, so an @ after it stays.
 def without_user(address):
     scheme, mark, rest = address.partition("://")
-    host = rest.replace("\\", "/").replace("?", "/").replace("#", "/").split("/", 1)[0]
-    return scheme + mark + rest[host.rfind("@") + 1:]
+    authority = rest.replace("\\", "/").replace("?", "/").replace("#", "/").split("/", 1)[0]
+    return scheme + mark + rest[authority.rfind("@") + 1:]  # all of rest without an @, as rfind is -1 then
 
 def transform(text, family):
     if not text.startswith("phish_id,url,"):
