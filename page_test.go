@@ -40,7 +40,8 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
 		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
 		"alternate": []any{map[string]any{"header": "OpenAlt", "url": "https://open.example/b.txt"}}})
-	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "license": "MIT", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
+	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
+	merge(feed(c, "ipv6", "G6", 0), map[string]any{"license": "unknown", "license_url": "https://page.example/terms"})
 	merge(c["ipv6"].(map[string]any)["G6"].(map[string]any), map[string]any{"status": "discontinued"})
 	texts := testTexts()
 	texts["en"]["categories.ip.attackers.description"] = "Fish & chips"
@@ -68,7 +69,8 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		`>Open<span class="badge">Experimental</span><br><code>Open</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"><li>Already included in: Keyed</li></ul>`,
 		`>Open<span class="badge">Alternative</span><span class="badge">Experimental</span><br><code>OpenAlt</code><ul class="notes"><li>Experimental</li><li class="warning">Warning: Large</li></ul><ul class="notes"></ul></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
 		`<td>` + unknown + `</td><td>` + unknown + `</td><td>` + unknown + `</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
-		`<td>` + unknown + `</td><td class="use">`, // a license that is not known
+		`<td>` + unknown + `</td><td class="use">`,                          // a license that is not known
+		`<td><a href="https://page.example/terms">` + unknown + `</a></td>`, // terms that nobody could classify
 		`<th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr>`,
 		`<span class="yes" role="img" aria-label="Commercial use: allowed" title="Commercial use: allowed">✓</span>`,
 		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed"><span class="badge">Discontinued</span><br><code>Page</code>`,
