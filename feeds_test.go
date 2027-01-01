@@ -150,8 +150,7 @@ func TestFaultsAreReported(t *testing.T) {
 		t.Fatalf("a feed with two categories has faults: %q", faults)
 	}
 	mirrored := tree(t) // a former address can be a mirror
-	merge := maps.Copy[map[string]any, map[string]any]
-	merge(feed(mirrored, "ipv4", "G4", 1), map[string]any{"past_urls": []any{"https://m.example/a.txt"}, "mirrors": []any{"https://m.example/a.txt", "https://n.example/a.txt"}})
+	maps.Copy(feed(mirrored, "ipv4", "G4", 1), map[string]any{"past_urls": []any{"https://m.example/a.txt"}, "mirrors": []any{"https://m.example/a.txt", "https://n.example/a.txt"}})
 	feed(mirrored, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["mirrors"] = []any{"https://m.example/alt"}
 	if faults := Faults(parsed(t, mirrored), testCategories(), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("a feed with mirrors has faults: %q", faults)
@@ -256,6 +255,13 @@ func TestFaultsAreReported(t *testing.T) {
 		"Keyed: a feed with credentials has no mirrors": func(c map[string]any) { keyed(c)["mirrors"] = []any{"https://m.example/a.txt"} },
 		"Old: a feed with credentials has no mirrors": func(c map[string]any) {
 			feed(c, "dnsbl", "D", 0)["mirrors"] = []any{"https://m.example/a.txt"} // its address has _API_KEY_
+		},
+		"Page: a feed with credentials has no mirrors": func(c map[string]any) { // Core refuses a header without a credential set too
+			page(c)["headers"], page(c)["mirrors"] = map[string]any{"Accept": "text/plain"}, []any{"https://m.example/a.txt"}
+		},
+		"Alt: a feed with credentials has no mirrors": func(c map[string]any) {
+			alt := keyed(c)["alternate"].([]any)[0].(map[string]any)
+			alt["status"], alt["basic"], alt["mirrors"] = "discontinued", []any{"u", "p"}, []any{"https://m.example/a.txt"}
 		},
 		"Open: a feed with credentials has no mirrors": func(c map[string]any) {
 			open(c)["url"], open(c)["mirrors"] = "https://u:p@open.example/a.txt", []any{"https://m.example/a.txt"}

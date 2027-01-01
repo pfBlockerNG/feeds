@@ -344,7 +344,7 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		if strings.ContainsAny(placeholder.ReplaceAllString(feed.URL, ""), "{}") {
 			fault("%s: %q has a brace that is no field", where, feed.URL)
 		}
-		if u, err := url.Parse(feed.URL); len(feed.Mirrors) > 0 && (feed.Credential != "" || !feed.Linked() || err == nil && u.User != nil) {
+		if u, err := url.Parse(feed.URL); len(feed.Mirrors) > 0 && (!feed.Linked() || len(feed.Basic)+len(feed.Headers) > 0 || err == nil && u.User != nil) {
 			fault("%s: a feed with credentials has no mirrors", where)
 		}
 		for i, mirror := range feed.Mirrors {
@@ -654,10 +654,10 @@ func Changes(before, after *Catalog) []string {
 			changes[fmt.Sprintf("MIRROR: the feed %+q (%s) ", feed.ID, where)+fmt.Sprintf(format, args...)] = true
 		}
 		for i, address := range feed.Mirrors {
-			if was := slices.Index(old.mirrors, address); was < 0 {
+			if place := slices.Index(old.mirrors, address); place < 0 {
 				mirror("has the new mirror %+q in place %d", address, i+1)
-			} else if was != i {
-				mirror("has the mirror %+q in place %d instead of %d", address, i+1, was+1)
+			} else if place != i {
+				mirror("has the mirror %+q in place %d instead of %d", address, i+1, place+1)
 			}
 		}
 		for _, address := range old.mirrors {
