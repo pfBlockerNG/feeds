@@ -553,13 +553,13 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 			`NEW: the feed "old" (dnsbl/D/Old) is now offered and comes from "https://old.example/?k=_API_KEY_"`,
 		}},
 		"mirrors that are new, gone and in another place": {func(before, after map[string]any) {
-			open(before)["mirrors"] = []any{"https://a.example/", "https://b.example/", "https://c.example/"}
-			open(after)["mirrors"] = []any{"https://c.example/", "https://b.example/", "https://\u043e.example/"}
+			open(before)["mirrors"] = []any{"https://\u0430.example/", "https://b.example/", "https://\u0441.example/"}
+			open(after)["mirrors"] = []any{"https://\u0441.example/", "https://b.example/", "https://\u043e.example/"}
 			alt(before)["mirrors"], alt(after)["mirrors"] = []any{"https://a.example/"}, []any{"https://a.example/"}
 		}, []string{
-			`MIRROR: the feed "open" (ipv4/G4/Open) no longer has the mirror "https://a.example/"`,
+			`MIRROR: the feed "open" (ipv4/G4/Open) no longer has the mirror "https://\u0430.example/"`,
 			`MIRROR: the feed "open" (ipv4/G4/Open) has the new mirror "https://\u043e.example/" in place 3`,
-			`MIRROR: the feed "open" (ipv4/G4/Open) has the mirror "https://c.example/" in place 1 instead of 3`,
+			`MIRROR: the feed "open" (ipv4/G4/Open) has the mirror "https://\u0441.example/" in place 1 instead of 3`,
 		}},
 		"a new feed with a mirror": {func(before, after map[string]any) {
 			open(after)["id"], open(after)["mirrors"] = id("new"), []any{"https://a.example/"}
