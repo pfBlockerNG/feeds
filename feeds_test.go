@@ -149,6 +149,13 @@ func TestFaultsAreReported(t *testing.T) {
 	if faults := Faults(parsed(t, several), testCategories(), testScripts, testTexts()); len(faults) > 0 {
 		t.Fatalf("a feed with two categories has faults: %q", faults)
 	}
+	mirrored := tree(t) // a former address can be a mirror
+	merge := maps.Copy[map[string]any, map[string]any]
+	merge(feed(mirrored, "ipv4", "G4", 1), map[string]any{"past_urls": []any{"https://m.example/a.txt"}, "mirrors": []any{"https://m.example/a.txt", "https://n.example/a.txt"}})
+	feed(mirrored, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["mirrors"] = []any{"https://m.example/alt"}
+	if faults := Faults(parsed(t, mirrored), testCategories(), testScripts, testTexts()); len(faults) > 0 {
+		t.Fatalf("a feed with mirrors has faults: %q", faults)
+	}
 	set := func(c map[string]any) map[string]any {
 		return c["credentials"].(map[string]any)["acme"].(map[string]any)
 	}
@@ -233,8 +240,28 @@ func TestFaultsAreReported(t *testing.T) {
 		"username is used twice":                                          func(c map[string]any) { token(c)["was"] = []any{"username"} },
 		"whether it is secret":                                            func(c map[string]any) { delete(token(c), "secret") },
 		"would show its value":                                            func(c map[string]any) { token(c)["secret"] = false },
-		"by _API_KEY_":                                                    func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
-		"without a credential set":                                        func(c map[string]any) { delete(keyed(c), "credential") },
+		`ipv4/G4/Open: "http://m.example/a.txt" is not an HTTPS address`:  func(c map[string]any) { open(c)["mirrors"] = []any{"http://m.example/a.txt"} },
+		`Alt: "https://u:p@m.example/a.txt" is not an HTTPS address`: func(c map[string]any) {
+			keyed(c)["alternate"].([]any)[0].(map[string]any)["mirrors"] = []any{"https://u:p@m.example/a.txt"}
+		},
+		`Open: "https://m.example/a b" is not an HTTPS address`:       func(c map[string]any) { open(c)["mirrors"] = []any{"https://m.example/a b"} },
+		`Open: "https://m.example/{token}" is not an HTTPS address`:   func(c map[string]any) { open(c)["mirrors"] = []any{"https://m.example/{token}"} },
+		`Open: "https://m.example/_API_KEY_" is not an HTTPS address`: func(c map[string]any) { open(c)["mirrors"] = []any{"https://m.example/_API_KEY_"} },
+		`Open: names the address "https://m.example/a.txt" twice`: func(c map[string]any) {
+			open(c)["mirrors"] = []any{"https://m.example/a.txt", "https://n.example/a.txt", "https://m.example/a.txt"}
+		},
+		`Open: names the address "https://open.example/a.txt" twice`: func(c map[string]any) {
+			open(c)["url"], open(c)["mirrors"] = "https://open.example/a.txt", []any{"https://open.example/a.txt"}
+		},
+		"Keyed: a feed with credentials has no mirrors": func(c map[string]any) { keyed(c)["mirrors"] = []any{"https://m.example/a.txt"} },
+		"Old: a feed with credentials has no mirrors": func(c map[string]any) {
+			feed(c, "dnsbl", "D", 0)["mirrors"] = []any{"https://m.example/a.txt"} // its address has _API_KEY_
+		},
+		"Open: a feed with credentials has no mirrors": func(c map[string]any) {
+			open(c)["url"], open(c)["mirrors"] = "https://u:p@open.example/a.txt", []any{"https://m.example/a.txt"}
+		},
+		"by _API_KEY_":             func(c map[string]any) { open(c)["url"] = "https://open.example/_API_KEY_" },
+		"without a credential set": func(c map[string]any) { delete(keyed(c), "credential") },
 		"Alt: the credential set gone": func(c map[string]any) { // Core reads no status of an alternate
 			alt := keyed(c)["alternate"].([]any)[0].(map[string]any)
 			alt["status"], alt["credential"] = "discontinued", "gone"
@@ -518,6 +545,23 @@ func TestChangesNameEveryNewAddress(t *testing.T) {
 		}, []string{
 			`NEW: the feed "new" (ipv4/G4/Open) is now offered and comes from "http://open.example/a.txt"`,
 			`NEW: the feed "old" (dnsbl/D/Old) is now offered and comes from "https://old.example/?k=_API_KEY_"`,
+		}},
+		"mirrors that are new, gone and in another place": {func(before, after map[string]any) {
+			open(before)["mirrors"] = []any{"https://a.example/", "https://b.example/", "https://c.example/"}
+			open(after)["mirrors"] = []any{"https://c.example/", "https://b.example/", "https://\u043e.example/"}
+			alt(before)["mirrors"], alt(after)["mirrors"] = []any{"https://a.example/"}, []any{"https://a.example/"}
+		}, []string{
+			`MIRROR: the feed "open" (ipv4/G4/Open) no longer has the mirror "https://a.example/"`,
+			`MIRROR: the feed "open" (ipv4/G4/Open) has the new mirror "https://\u043e.example/" in place 3`,
+			`MIRROR: the feed "open" (ipv4/G4/Open) has the mirror "https://c.example/" in place 1 instead of 3`,
+		}},
+		"a new feed with a mirror": {func(before, after map[string]any) {
+			open(after)["id"], open(after)["mirrors"] = id("new"), []any{"https://a.example/"}
+			delete(open(after), "legacy_id")
+			open(before)["header"] = "Before"
+		}, []string{
+			`MIRROR: the feed "new" (ipv4/G4/Open) has the new mirror "https://a.example/" in place 1`,
+			`NEW: the feed "new" (ipv4/G4/Open) is now offered and comes from "http://open.example/a.txt"`,
 		}},
 		"credentials for another host": {func(_, after map[string]any) {
 			keyed(after)["url"] = "https://evil.example/list?k={token}"

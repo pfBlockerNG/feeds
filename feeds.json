@@ -4052,6 +4052,11 @@
 					"website":	"https://gitlab.com/hagezi/mirror",
 					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/nsfw.txt",
 					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt"],
+					"mirrors":	[
+						"https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/nsfw.txt",
+						"https://codeberg.org/hagezi/mirror2/raw/branch/main/dns-blocklists/adblock/nsfw.txt",
+						"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt"
+					],
 					"info":		[{"i18n": "feeds.dnsbl.Adult.HaGeZi_NSFW.info"}],
 					"id":		"e2384560-2a86-4c3d-8bb3-c9b2e6995c65",
 					"categories":	["cat.dnsbl.adult"],
@@ -4775,6 +4780,11 @@
 					"website":	"https://gitlab.com/hagezi/mirror/-/blob/main/FAQ.md#referral",
 					"url":		"https://hagezi-mirror.dnsbunker.org/adblock/whitelist-referral.txt",
 					"past_urls":	["https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt"],
+					"mirrors":	[
+						"https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/whitelist-referral.txt",
+						"https://codeberg.org/hagezi/mirror2/raw/branch/main/dns-blocklists/adblock/whitelist-referral.txt",
+						"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt"
+					],
 					"info":		[{"i18n": "feeds.dnsbl.Allow.HaGeZi_Referral_Allowlist.info"}],
 					"id":		"ef6f4f4f-9fa4-40ce-84b0-a3cc9895f80f",
 					"categories":	["cat.dnsbl.allow"],

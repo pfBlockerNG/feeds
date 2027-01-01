@@ -75,6 +75,7 @@ type Feed struct {
 	Header     string            `json:"header"`
 	URL        string            `json:"url"`
 	PastURLs   []string          `json:"past_urls"`
+	Mirrors    []string          `json:"mirrors"` // addresses of the same list, which Core tries in this order when URL fails
 	Info       []Note            `json:"info"`
 	Website    string            `json:"website"`
 	Contact    string            `json:"contact"`
@@ -343,6 +344,16 @@ func Faults(c *Catalog, categories *Categories, scripts map[string]string, texts
 		if strings.ContainsAny(placeholder.ReplaceAllString(feed.URL, ""), "{}") {
 			fault("%s: %q has a brace that is no field", where, feed.URL)
 		}
+		if u, err := url.Parse(feed.URL); len(feed.Mirrors) > 0 && (feed.Credential != "" || !feed.Linked() || err == nil && u.User != nil) {
+			fault("%s: a feed with credentials has no mirrors", where)
+		}
+		for i, mirror := range feed.Mirrors {
+			if !fixedHost.MatchString(mirror) || !isLink(mirror) || !(Feed{URL: mirror}).Linked() {
+				fault("%s: %q is not an HTTPS address that anyone can open", where, mirror)
+			} else if mirror == feed.URL || slices.Contains(feed.Mirrors[:i], mirror) {
+				fault("%s: names the address %q twice", where, mirror)
+			}
+		}
 		for _, link := range []string{feed.Website, feed.Contact, feed.Delist, feed.Donate, feed.Register} {
 			if link != "" && !isLink(link) {
 				fault("%s: %q is not a link", where, link)
@@ -606,11 +617,12 @@ func useFaults(where string, feed Feed, sets map[string]CredentialSet) (faults [
 }
 
 // Changes lists what a reviewer must look at between two catalogs: a feed that is newly offered, a feed whose lists move to
-// another address, and a host that newly receives the values of a credential set. Addresses are in ASCII, so that one with a
-// lookalike letter does not pass for another.
+// another address, a mirror that is new, gone or in another place, and a host that newly receives the values of a credential set.
+// Addresses are in ASCII, so that one with a lookalike letter does not pass for another.
 func Changes(before, after *Catalog) []string {
 	type was struct {
 		url     string
+		mirrors []string
 		offered bool
 	}
 	type sent struct{ credential, origin string }
@@ -620,7 +632,7 @@ func Changes(before, after *Catalog) []string {
 		if key == "" { // from before feeds had IDs
 			key = where
 		}
-		feeds[key] = was{feed.URL, offered}
+		feeds[key] = was{feed.URL, feed.Mirrors, offered}
 		hosts[sent{feed.Credential, origin(feed)}] = true
 	})
 	changes := map[string]bool{} // more than one feed can give the same line
@@ -637,6 +649,21 @@ func Changes(before, after *Catalog) []string {
 		}
 		if ok && old.url != feed.URL {
 			changes[fmt.Sprintf("URL: lists of the feed %+q (%s) move from %+q to %+q", feed.ID, where, old.url, feed.URL)] = true
+		}
+		mirror := func(format string, args ...any) {
+			changes[fmt.Sprintf("MIRROR: the feed %+q (%s) ", feed.ID, where)+fmt.Sprintf(format, args...)] = true
+		}
+		for i, address := range feed.Mirrors {
+			if was := slices.Index(old.mirrors, address); was < 0 {
+				mirror("has the new mirror %+q in place %d", address, i+1)
+			} else if was != i {
+				mirror("has the mirror %+q in place %d instead of %d", address, i+1, was+1)
+			}
+		}
+		for _, address := range old.mirrors {
+			if !slices.Contains(feed.Mirrors, address) {
+				mirror("no longer has the mirror %+q", address)
+			}
 		}
 		if offered && !old.offered {
 			changes[fmt.Sprintf("NEW: the feed %+q (%s) is now offered and comes from %+q", feed.ID, where, feed.URL)] = true
