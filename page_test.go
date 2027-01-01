@@ -39,7 +39,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	feed(c, "ipv4", "G4", 0)["alternate"].([]any)[0].(map[string]any)["feed"] = "<b>Acme\"</b>"
 	open := feed(c, "ipv4", "G4", 1)
 	merge(open, map[string]any{"feed": "Open", "status": "experimental", "info": []any{map[string]any{"i18n": "feeds.shared.experimental"}, map[string]any{"i18n": "large", "warning": true}},
-		"license": "MIT", "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
+		"license": "MIT", "mirrors": []any{"https://m.example/a.txt", "https://n.example/a.txt"}, "included_in": []any{feed(c, "ipv4", "G4", 0)["id"]},
 		"alternate": []any{map[string]any{"id": id("openalt"), "feed": "Open (All)", "header": "OpenAlt", "url": "https://open.example/b.txt"}}})
 	merge(feed(c, "dnsbl", "D", 0), map[string]any{"feed": "Gone", "commercial_use": "yes", "register": "https://old.example/join", "credential": "removed"})
 	merge(feed(c, "ipv6", "G6", 0), map[string]any{"license": "unknown", "license_url": "https://page.example/terms"})
@@ -49,7 +49,7 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 	page := testPage(t, c, texts)
 	// box is the button of a feed and what it opens, with items after the short name.
 	box := func(category, name, id, header, items string) string {
-		return `<span class="nowrap">&nbsp;<button type="button" class="info" popovertarget="info-` + category + `-` + id + `" aria-label="About ` + name + `" title="About ` + name + `">i</button></span><div popover id="info-` + category + `-` + id + `" class="infobox"><ul><li><b>Short name:</b> <code>` + header + `</code></li>` + items + `</ul></div>`
+		return `<span class="nowrap">&nbsp;<button type="button" class="info" popovertarget="info-` + category + `-` + id + `" aria-label="About ` + name + `" title="About ` + name + `">i</button></span><div popover id="info-` + category + `-` + id + `" class="infobox"><ul><li><b>Short Name:</b> <code>` + header + `</code></li>` + items + `</ul></div>`
 	}
 	const (
 		facts   = `data-first="&lt; 2010" data-license="custom" data-commercial="no"`
@@ -60,22 +60,23 @@ func TestThePageShowsTheReleaseAndTheCatalog(t *testing.T) {
 		speak   = `<span class="badge">Norwegian Bokmål</span><span class="badge">Danish</span>`
 	)
 	for _, want := range []string{
-		`<dt>Last updated</dt><dd><time datetime="2026-12-23T18:05:00Z">23 Dec 2026, 18:05 UTC<`,
-		`<dt>GitHub release</dt><dd><a href="https://github.com/pfBlockerNG/feeds/releases/tag/v2026-12-23.1.aaaaaaa">v2026-12-23.1.aaaaaaa</a>`,
+		`<dt>Last Updated</dt><dd><time datetime="2026-12-23T18:05:00Z">23 Dec 2026, 18:05 UTC<`,
+		`<dt>GitHub Release</dt><dd><a href="https://github.com/pfBlockerNG/feeds/releases/tag/v2026-12-23.1.aaaaaaa">v2026-12-23.1.aaaaaaa</a>`,
 		`<a href="./feeds.bundle">`,
 		"<dd>4 feeds and 2 discontinued ones</dd>",
 		`<b>Attackers</b> <span class="badge pfb-count">4</span></summary>` + "\n" + `<p class="blurb">Fish &amp; chips</p>`,
 		`<b>Spam</b> <span class="badge pfb-count">2</span></summary>`, // the first feed and its alternate again
-		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt;" data-short="Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + box("cat.ip.attackers", "&lt;b&gt;Acme&#34;&lt;/b&gt;", id("keyed"), "Keyed", `<li><b>Description:</b><span>About</span><span class="warning">Warning: Large</span></li><li><b>Needs credentials:</b> <a href="https://acme.example/">Acme</a></li>`+links) + speak + "</td>",
+		`" data-name="&lt;b&gt;Acme&#34;&lt;/b&gt;" data-short="Keyed https://acme.example/list?k={token}" ` + facts + ` data-account="yes" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + box("cat.ip.attackers", "&lt;b&gt;Acme&#34;&lt;/b&gt;", id("keyed"), "Keyed", `<li><b>Description:</b><span>About</span><span class="warning">Warning: Large</span></li><li><b>Needs Credentials:</b> <a href="https://acme.example/">Acme</a></li>`+links) + speak + "</td>",
 		"<code>https://acme.example/list?k={token}</code></td>" + known, // no link, as the address is not complete
 		// An alternate has what it does not say itself from its feed.
 		facts + ` data-account="no" data-languages="nb da" data-discontinued="no"><td class="feed">` + names + box("cat.ip.attackers", "&lt;b&gt;Acme&#34;&lt;/b&gt;", id("alt"), "Alt", `<li><b>Description:</b><span>Alternate</span></li>`+links) + `<span class="badge">Alternative</span>` + speak + `</td><td class="addr"><a href="https://alt.example/list">https://alt.example/list</a></td>` + known,
-		`>Open` + box("cat.ip.attackers", "Open", id("open"), "Open", `<li><b>Description:</b><span>Experimental</span><span class="warning">Warning: Large</span></li><li><b>Included in:</b> &lt;b&gt;Acme&#34;&lt;/b&gt;</li>`) + `<span class="badge">Experimental</span></td>`,
+		`>Open` + box("cat.ip.attackers", "Open", id("open"), "Open", `<li><b>Description:</b><span>Experimental</span><span class="warning">Warning: Large</span></li><li><b>Included In:</b> &lt;b&gt;Acme&#34;&lt;/b&gt;</li><li><b>Mirrors:</b><ol><li><a href="https://m.example/a.txt">https://m.example/a.txt</a></li><li><a href="https://n.example/a.txt">https://n.example/a.txt</a></li></ol></li>`) + `<span class="badge">Experimental</span></td>`,
+		`data-short="Open http://open.example/a.txt https://m.example/a.txt https://n.example/a.txt" `,
 		`>Open (All)` + box("cat.ip.attackers", "Open (All)", id("openalt"), "OpenAlt", `<li><b>Description:</b><span>Experimental</span><span class="warning">Warning: Large</span></li>`) + `<span class="badge">Alternative</span><span class="badge">Experimental</span></td><td class="addr"><a href="https://open.example/b.txt">https://open.example/b.txt</a></td>`,
 		`<td>` + unknown + `</td><td>` + unknown + `</td><td>` + unknown + `</td><td>MIT</td><td class="use"><span class="unknown" role="img" aria-label="Commercial use: unknown" title="Commercial use: unknown">?</span></td>`,
 		`<td>` + unknown + `</td><td class="use">`,                          // a license that is not known
 		`<td><a href="https://page.example/terms">` + unknown + `</a></td>`, // terms that nobody could classify
-		`<th scope="col">Update frequency</th><th scope="col">First published</th><th scope="col">License</th><th scope="col">Commercial use</th></tr>`,
+		`<th scope="col">Update Frequency</th><th scope="col">First Published</th><th scope="col">License</th><th scope="col">Commercial Use</th></tr>`,
 		`<span class="yes" role="img" aria-label="Commercial use: allowed" title="Commercial use: allowed">✓</span>`,
 		`data-first="" data-license="unknown" data-commercial="unknown" data-account="no" data-languages="" data-discontinued="yes"><td class="feed">Page<span class="nowrap">&nbsp;<button`,
 		`<li><b>Script:</b> <a href="https://github.com/pfBlockerNG/feeds/blob/v2026-12-23.1.aaaaaaa/scripts/ip_pre_pfB_Page.star">`,
@@ -221,7 +222,7 @@ commercial = IPv4 Attackers 1 open: Open []
 not commercial = IPv4 Attackers 2 open: Keyed Alt Spam 2 open: Keyed Alt []
 account = IPv4 Attackers 1 open: Keyed Spam 1 open: Keyed []
 discontinued = IPv4 Attackers 3 open: Open Keyed Alt Spam 2 open: Keyed Alt IPv6 Attackers 1 open: Open DNSBL Ads 1 open: Old []
-box = 1 Short name: Open inside, below
+box = 1 Short Name: Open inside, below
 at the bottom = above the name
 on another line than the name = 0
 on a phone = circle 20, to touch 40px
