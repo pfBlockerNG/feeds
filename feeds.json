@@ -1017,7 +1017,7 @@
 					"update_frequency":	"PT1H",
 					"license":	"custom",
 					"license_url":	"https://whatoblock.com/terms",
-					"commercial_use":	"unknown",
+					"commercial_use":	"yes",
 					"header":	"Whatoblock"
 				}
 			]
