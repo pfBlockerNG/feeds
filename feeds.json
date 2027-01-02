@@ -72,6 +72,14 @@
 			"fields": {
 				"api_key": {"label": {"i18n": "credentials.sixint.api_key.label"}, "secret": true}
 			}
+		},
+		"whatoblock": {
+			"label":	{"i18n": "credentials.whatoblock.label"},
+			"register":	"https://dash.whatoblock.com/blocklists/new?tool=pf",
+			"fields": {
+				"feed_code": {"label": {"i18n": "credentials.whatoblock.feed_code.label"}, "secret": true},
+				"api_key": {"label": {"i18n": "credentials.whatoblock.api_key.label"}, "secret": true}
+			}
 		}
 	},
 	"ipv4": {
@@ -992,6 +1000,25 @@
 					"commercial_use":	"yes",
 					"legacy_id":	"maltrail_scanners_all",
 					"header":	"Maltrail_Scanners_All"
+				},
+				{
+					"feed":		"Whatoblock",
+					"website":	"https://whatoblock.com/",
+					"contact":	"https://whatoblock.com/contact",
+					"url":		"https://api.whatoblock.com/v1/blocklists/{feed_code}/feed?apiKey={api_key}",
+					"credential":	"whatoblock",
+					"info": [
+						{"i18n": "feeds.ipv4.SCANNERS.Whatoblock.info.1"},
+						{"i18n": "feeds.ipv4.SCANNERS.Whatoblock.info.2", "warning": true}
+					],
+					"id":		"c52e0e13-d754-4da3-9eac-787c52ef6004",
+					"categories":	["cat.ip.attackers", "cat.ip.malware", "cat.ip.scanners"],
+					"method":	"honeypot",
+					"update_frequency":	"PT1H",
+					"license":	"custom",
+					"license_url":	"https://whatoblock.com/terms",
+					"commercial_use":	"unknown",
+					"header":	"Whatoblock"
 				}
 			]
 		},
